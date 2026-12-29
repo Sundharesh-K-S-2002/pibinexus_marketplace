@@ -71,7 +71,7 @@ export function Navbar() {
             href="#ourServicesSection"
             className="whitespace-nowrap text-[clamp(15px,1.15vw,17px)] font-medium leading-tight tracking-[-0.01em] text-[#101415] no-underline transition-all duration-200 hover:-translate-y-px hover:opacity-70"
           >
-            Our Services
+            Our Solutions
           </a>
           <a
             href="#sectorsSection"

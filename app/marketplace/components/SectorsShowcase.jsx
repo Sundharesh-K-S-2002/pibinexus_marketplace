@@ -256,7 +256,7 @@ export function SectorsShowcase() {
               key={`${idx}-${sector.name}`}
               className={`flex min-h-[420px] flex-col items-start justify-between px-[clamp(24px,2.5vw,32px)] py-[clamp(28px,3vw,38px)] transition-all duration-250 lg:h-[490px] lg:min-h-[490px] ${
                 featured
-                  ? "border border-white/16 border-b-4 border-b-[#0022a8] bg-cover bg-center text-white shadow-[0_24px_54px_rgba(0,0,0,0.42)]"
+                  ? "border border-white/16 border-b-4 border-b-[#2ec4b6] bg-cover bg-center text-white shadow-[0_24px_54px_rgba(0,0,0,0.42)]"
                   : "border border-[#101820]/6 bg-[#f6f7f9] text-[#181c20]"
               }`}
               style={
@@ -275,7 +275,7 @@ export function SectorsShowcase() {
                 <div className="mb-[18px] flex items-center gap-4">
                   <span
                     aria-hidden="true"
-                    className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-md bg-[#0022a8] text-white"
+                    className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-md bg-[linear-gradient(135deg,#1f6fb2,#2ec4b6)] text-white"
                   >
                     <SectorIcon iconKey={sector.icon} />
                   </span>
@@ -299,7 +299,7 @@ export function SectorsShowcase() {
 
               <a
                 href={href}
-                className={`inline-flex items-center gap-2 rounded bg-[#0022a8] px-5 py-2.5 text-[13px] font-medium text-white no-underline transition-all duration-200 hover:-translate-y-px hover:bg-[#001a85] ${
+                className={`inline-flex items-center gap-2 rounded bg-[linear-gradient(135deg,#1f6fb2,#2ec4b6)] px-5 py-2.5 text-[13px] font-medium text-white no-underline transition-all duration-200 hover:-translate-y-px hover:brightness-105 hover:shadow-[0_10px_24px_rgba(31,111,178,0.28)] ${
                   isSwapping ? "opacity-20" : "opacity-100"
                 }`}
               >

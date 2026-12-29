@@ -34,8 +34,8 @@ export function HomeClient() {
       <StatsSection />
       <PartnersMarquee />
       <SectorsShowcase />
-      <OurServicesSection onShowToast={showToast} />
       <ZigZagShowcase />
+      <OurServicesSection onShowToast={showToast} />
       <TodayNewsSection />
       <FaqSection onShowToast={showToast} />
       <Footer />

@@ -52,7 +52,9 @@ export function TodayNewsSection() {
               className="animate-live-pulse h-2.5 w-2.5 rounded-full bg-[#dc2626] shadow-[0_0_0_4px_rgba(220,38,38,0.16)]"
               aria-hidden="true"
             />
-            <span>Global Deal Network Intelligence</span>
+            <span className="bg-[linear-gradient(135deg,#1f6fb2,#2ec4b6)] bg-clip-text text-transparent">
+              Global Deal Network Intelligence
+            </span>
           </h2>
         </div>
 

@@ -4,7 +4,7 @@ export function OurServicesSection({ onShowToast }) {
   return (
     <section
       id="ourServicesSection"
-      aria-label="Our Services"
+      aria-label="Our Solutions"
       className="flex w-full scroll-mt-20 flex-col items-center bg-white px-4 py-[clamp(56px,6.5vw,92px)] text-[#101415] sm:px-6 lg:px-10"
     >
       <div className="w-full">
@@ -13,8 +13,8 @@ export function OurServicesSection({ onShowToast }) {
           {/* Left Column: Heading + Virtual Data Room Card */}
           <div className="flex flex-col justify-between gap-8 lg:self-stretch">
             <div>
-              <h2 className="text-[clamp(36px,4vw,52px)] font-semibold leading-[1.08] tracking-[-0.03em] text-[#101415]">
-                <span className="font-normal text-[#000000]">Our</span> Services
+              <h2 className="bg-[linear-gradient(135deg,#1f6fb2,#2ec4b6)] bg-clip-text text-[clamp(36px,4vw,52px)] font-semibold leading-[1.08] tracking-[-0.03em] text-transparent">
+                <span className="font-normal">Our</span> Solutions
               </h2>
               <p className="mt-3 max-w-[260px] text-[14px] leading-[1.55] text-[#4b5563]">
                 Manage documents and buyer access at every stage of a deal.

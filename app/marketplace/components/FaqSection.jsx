@@ -15,10 +15,16 @@ export function FaqSection({ onShowToast }) {
       <div className="grid w-full max-w-[1240px] grid-cols-1 items-start gap-[clamp(36px,5vw,72px)] lg:grid-cols-[0.85fr_1.15fr]">
         <div className="flex min-h-full flex-col items-start justify-between">
           <div>
-            <span className="mb-3.5 inline-flex items-center gap-1.5 text-[13px] font-medium text-[#e05d44] before:content-['•'] before:text-base before:leading-none">
-              FAQs
+            <span className="mb-3.5 inline-flex items-center gap-1.5 text-[13px] font-medium">
+              <span
+                aria-hidden="true"
+                className="h-1.5 w-1.5 rounded-full bg-[linear-gradient(135deg,#1f6fb2,#2ec4b6)]"
+              />
+              <span className="bg-[linear-gradient(135deg,#1f6fb2,#2ec4b6)] bg-clip-text text-transparent">
+                FAQs
+              </span>
             </span>
-            <h2 className="mb-8 text-[clamp(30px,3.4vw,46px)] font-medium leading-[1.14] tracking-[-0.03em] text-[#101415] lg:mb-[clamp(48px,7vw,96px)]">
+            <h2 className="mb-8 bg-[linear-gradient(135deg,#1f6fb2,#2ec4b6)] bg-clip-text text-[clamp(30px,3.4vw,46px)] font-medium leading-[1.14] tracking-[-0.03em] text-transparent lg:mb-[clamp(48px,7vw,96px)]">
               Got questions?
               <br />
               We have got answers.
@@ -38,7 +44,7 @@ export function FaqSection({ onShowToast }) {
                 e.preventDefault();
                 onShowToast("Our M&A advisory team will reach out shortly!");
               }}
-              className="inline-flex h-11 items-center justify-center rounded-full bg-gradient-to-b from-[#2b2d30] to-[#0d0e10] px-[26px] text-[13.5px] font-medium text-white no-underline shadow-[0_10px_24px_rgba(13,14,16,0.22)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_14px_30px_rgba(13,14,16,0.3)]"
+              className="inline-flex h-11 items-center justify-center rounded-full bg-[linear-gradient(135deg,#1f6fb2,#2ec4b6)] px-[26px] text-[13.5px] font-medium text-white no-underline shadow-[0_10px_24px_rgba(31,111,178,0.28)] transition-all duration-200 hover:-translate-y-0.5 hover:brightness-105 hover:shadow-[0_14px_30px_rgba(31,111,178,0.38)]"
             >
               Contact us
             </a>
