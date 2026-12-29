@@ -4,6 +4,7 @@ import { useCallback, useRef, useState } from "react";
 import { FaqSection } from "./FaqSection";
 import { Footer } from "./Footer";
 import { HeroSection } from "./HeroSection";
+import { IntroSplash } from "./IntroSplash";
 import { Navbar } from "./Navbar";
 import { OurServicesSection } from "./OurServicesSection";
 import { PartnersMarquee } from "./PartnersMarquee";
@@ -29,6 +30,7 @@ export function HomeClient() {
 
   return (
     <>
+      <IntroSplash />
       <Navbar />
       <HeroSection onShowToast={showToast} />
       <StatsSection />

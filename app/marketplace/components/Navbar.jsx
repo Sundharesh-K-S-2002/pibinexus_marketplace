@@ -32,9 +32,10 @@ export function Navbar() {
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src="/assets/pibi-logo.png"
+            id="navbar-brand-logo"
+            src="/assets/icon-transparent.webp"
             alt="PiBi Nexus Logo"
-            className="h-8 w-auto object-contain"
+            className="h-9 w-auto object-contain"
           />
           <span>PiBi Nexus</span>
         </a>
