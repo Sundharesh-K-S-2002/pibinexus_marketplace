@@ -1,0 +1,60 @@
+@keyframes navLiveBlink {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.25; transform: scale(0.75); }
+}
+
+@keyframes scrollPulse {
+  0%, 100% { transform: translateY(0); opacity: 0.95; }
+  50% { transform: translateY(4px); opacity: 0.35; }
+}
+
+@keyframes marqueeScroll {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+@keyframes livePulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.55; transform: scale(0.85); }
+}
+
+@keyframes verticalScrollUp {
+  0% { transform: translateY(0); }
+  100% { transform: translateY(-50%); }
+}
+
+.animate-nav-live-blink { animation: navLiveBlink 1.1s ease-in-out infinite; }
+.animate-scroll-pulse { animation: scrollPulse 1.8s ease-in-out infinite; }
+.animate-marquee-scroll { animation: marqueeScroll 30s linear infinite; }
+.marquee-wrapper:hover .animate-marquee-scroll { animation-play-state: paused; }
+.animate-live-pulse { animation: livePulse 1.8s ease-in-out infinite; }
+.animate-vertical-scroll { animation: verticalScrollUp 24s linear infinite; }
+.animate-vertical-scroll-slow { animation: verticalScrollUp 28s linear infinite; }
+
+.news-col-feed:hover .animate-vertical-scroll,
+.news-col-feed:hover .animate-vertical-scroll-slow,
+.vertical-marquee:hover .animate-vertical-scroll {
+  animation-play-state: paused;
+}
+
+.mask-fade-x {
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 12%, #000 88%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0%, #000 12%, #000 88%, transparent 100%);
+}
+
+.mask-fade-y {
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 6%, #000 92%, transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0%, #000 6%, #000 92%, transparent 100%);
+}
+
+.clip-chamfer-bl {
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 42px 100%, 0 calc(100% - 42px));
+}
+
+.clip-chamfer-tr-br {
+  clip-path: polygon(0 0, calc(100% - 42px) 0, 100% 42px, 100% calc(100% - 42px), calc(100% - 42px) 100%, 0 100%);
+}
+
+.clip-chamfer-tl {
+  clip-path: polygon(42px 0, 100% 0, 100% 100%, 0 100%, 0 42px);
+}

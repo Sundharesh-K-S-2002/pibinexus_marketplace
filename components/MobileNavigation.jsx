@@ -3,7 +3,6 @@
 import { useEffect, useId, useState } from "react";
 import { usePathname } from "next/navigation";
 import { Menu, X } from "lucide-react";
-import NotificationBell from "@/components/communication/NotificationBell";
 
 export default function MobileNavigation({ label, variant = "section", children }) {
   const pathname = usePathname();
@@ -32,26 +31,8 @@ export default function MobileNavigation({ label, variant = "section", children 
           localStorage.getItem("active_workspace_id") ||
           "";
 
-        if (wsId) {
-          const res = await fetch(`/api/dms/deals/${encodeURIComponent(wsId)}`);
-          if (res.ok) {
-            const data = await res.json();
-            if (data?.deal?.dealName && active) {
-              setDealName(data.deal.dealName);
-              return;
-            }
-          }
-        }
-
-        if (!cachedName) {
-          const stageRes = await fetch("/api/deal-workflow/active-stage");
-          if (stageRes.ok) {
-            const stageData = await stageRes.json();
-            const resolved = stageData?.dealMeta?.dealName;
-            if (resolved && active) {
-              setDealName(resolved);
-            }
-          }
+        if (!cachedName && active) {
+          setDealName("Marketplace");
         }
       } catch (_) {}
     };
@@ -80,7 +61,6 @@ export default function MobileNavigation({ label, variant = "section", children 
             <span>{label}</span>
           </button>
           <div className="flex items-center gap-2 ml-auto shrink-0">
-            <NotificationBell placement="dropdown" dropdownAlign="right" />
             <div
               title={dealName || "Active Deal"}
               aria-label={dealName || "Active Deal"}

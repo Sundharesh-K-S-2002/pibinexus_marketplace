@@ -1,64 +1,56 @@
 import { NextResponse } from 'next/server';
 import { db } from '@/db';
-import { dmsProjects, dmsDeals, dmsTeasers } from '@/db/schema';
-import { eq, inArray } from 'drizzle-orm';
+import { dmsProjects, projectCompanies, dmsTeasers } from '@/db/schema';
+import { eq } from 'drizzle-orm';
+import { getSession } from '@/lib/session';
 
 export const dynamic = 'force-dynamic';
 
 export async function GET(req) {
   try {
+    const session = await getSession();
+    if (!session?.sub) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
     const { searchParams } = new URL(req.url);
     const companyId = searchParams.get('companyId');
     const userId = searchParams.get('userId');
-    const role = searchParams.get('role');
 
-    // Run independent queries in parallel and select only needed columns
     const teasersPromise = db
       .select({ id: dmsTeasers.id })
       .from(dmsTeasers)
       .where(eq(dmsTeasers.status, 'active'));
 
-    const projectsPromise = companyId
-      ? db.select().from(dmsProjects).where(eq(dmsProjects.companyId, companyId))
-      : db.select().from(dmsProjects);
-
-    const buyerDealsPromise = (role === 'buyer' && userId)
-      ? db.select().from(dmsDeals).where(eq(dmsDeals.buyerId, userId))
-      : null;
-
-    const [teasers, projects, buyerDeals] = await Promise.all([
-      teasersPromise,
-      projectsPromise,
-      buyerDealsPromise ?? Promise.resolve(null),
-    ]);
-
-    const opportunitiesCount = teasers.length;
-    const projectIds = projects.map(p => p.id);
-
-    // 3. Deals in scope
-    let deals = buyerDeals;
-    if (deals === null) {
-      if (projectIds.length > 0) {
-        deals = await db.select().from(dmsDeals).where(inArray(dmsDeals.projectId, projectIds));
-      } else {
-        deals = await db.select().from(dmsDeals);
-      }
+    let projectsPromise;
+    if (companyId) {
+      projectsPromise = db
+        .select({
+          id: dmsProjects.id,
+          ownerUserId: dmsProjects.ownerUserId,
+          name: dmsProjects.name,
+          status: dmsProjects.status,
+          projectType: dmsProjects.projectType,
+          description: dmsProjects.description,
+          createdAt: dmsProjects.createdAt,
+          updatedAt: dmsProjects.updatedAt,
+        })
+        .from(dmsProjects)
+        .innerJoin(projectCompanies, eq(dmsProjects.id, projectCompanies.projectId))
+        .where(eq(projectCompanies.companyId, companyId));
+    } else if (userId) {
+      projectsPromise = db.select().from(dmsProjects).where(eq(dmsProjects.ownerUserId, userId));
+    } else {
+      projectsPromise = db.select().from(dmsProjects);
     }
 
-    // Filter out trashed deals
-    const activeDeals = deals.filter(d => d.status !== 'trashed');
-
-    // 4. Exact NDA status counts from dms_deals
-    const pendingNdaCount = activeDeals.filter(d => d.ndaStatus === 'pending').length;
-    const completedNdaCount = activeDeals.filter(d => d.ndaStatus === 'signed').length;
-    const activePipelinesCount = projects.length || activeDeals.length;
+    const [teasers, projects] = await Promise.all([teasersPromise, projectsPromise]);
 
     return NextResponse.json({
-      opportunitiesCount,
-      activePipelinesCount,
-      pendingNdaCount,
-      completedNdaCount,
-      deals: activeDeals,
+      opportunitiesCount: teasers.length,
+      activePipelinesCount: projects.length,
+      pendingNdaCount: 0,
+      completedNdaCount: 0,
+      deals: [],
       projects
     }, { status: 200 });
   } catch (error) {

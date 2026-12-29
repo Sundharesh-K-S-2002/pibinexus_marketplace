@@ -4,6 +4,7 @@ import { users } from '@/db/schema';
 import { eq } from 'drizzle-orm';
 import { createClient } from '@supabase/supabase-js';
 import { logAuthActivity } from '@/lib/auth-audit';
+import bcrypt from 'bcryptjs';
 
 const supabaseAdmin = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL,
@@ -58,7 +59,6 @@ export async function POST(req) {
       .select({
         id: users.id,
         email: users.email,
-        companyId: users.companyId,
       })
       .from(users)
       .where(eq(users.email, cleanEmail))
@@ -73,11 +73,12 @@ export async function POST(req) {
       );
     }
 
-    // 4. Update user's password in PostgreSQL / Supabase
+    // 4. Hash and update user's password in PostgreSQL / Supabase
+    const hashedPassword = await bcrypt.hash(newPassword, 12);
     await db
       .update(users)
       .set({
-        passwordHash: newPassword,
+        passwordHash: hashedPassword,
         updatedAt: new Date(),
       })
       .where(eq(users.id, user.id));

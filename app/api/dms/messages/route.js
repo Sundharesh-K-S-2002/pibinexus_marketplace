@@ -1,32 +1,46 @@
 import { NextResponse } from 'next/server';
 import { db } from '../../../../db/index.js';
 import { dmsInboxMessages, users } from '../../../../db/schema.js';
-import { eq, desc, or, and } from 'drizzle-orm';
+import { eq, desc, or, and, inArray } from 'drizzle-orm';
+import { getSession } from '@/lib/session';
 
-export async function GET(request) {
+export async function GET() {
   try {
-    const { searchParams } = new URL(request.url);
-    const userId = searchParams.get('userId');
-
-    if (!userId) {
-      return NextResponse.json({ error: 'Missing userId' }, { status: 400 });
+    const session = await getSession();
+    if (!session?.sub) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
+    const userId = session.sub;
 
-    const messages = await db
+    const rawMessages = await db
       .select({
         id: dmsInboxMessages.id,
         senderId: dmsInboxMessages.senderId,
-        senderName: dmsInboxMessages.senderName,
-        senderRole: dmsInboxMessages.senderRole,
         recipientId: dmsInboxMessages.recipientId,
-        recipientName: dmsInboxMessages.recipientName,
         text: dmsInboxMessages.text,
-        timestamp: dmsInboxMessages.timestamp,
+        timestamp: dmsInboxMessages.createdAt,
         isRead: dmsInboxMessages.isRead,
       })
       .from(dmsInboxMessages)
       .where(or(eq(dmsInboxMessages.recipientId, userId), eq(dmsInboxMessages.senderId, userId)))
-      .orderBy(desc(dmsInboxMessages.timestamp));
+      .orderBy(desc(dmsInboxMessages.createdAt));
+
+    const userIds = Array.from(new Set(rawMessages.flatMap((m) => [m.senderId, m.recipientId])));
+    const userMap = new Map();
+    if (userIds.length > 0) {
+      const userRows = await db
+        .select({ id: users.id, name: users.name, role: users.role })
+        .from(users)
+        .where(inArray(users.id, userIds));
+      userRows.forEach((u) => userMap.set(u.id, u));
+    }
+
+    const messages = rawMessages.map((m) => ({
+      ...m,
+      senderName: userMap.get(m.senderId)?.name || 'User',
+      senderRole: userMap.get(m.senderId)?.role || 'buyer',
+      recipientName: userMap.get(m.recipientId)?.name || 'User',
+    }));
 
     return NextResponse.json({ messages });
   } catch (error) {
@@ -37,24 +51,27 @@ export async function GET(request) {
 
 export async function POST(request) {
   try {
+    const session = await getSession();
+    if (!session?.sub) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
     const body = await request.json();
-    const { senderId, senderName, senderRole, recipientId, recipientName, text } = body;
+    const { recipientId, text } = body;
+    const senderId = session.sub;
 
-    if (!senderId || !recipientId || !text) {
+    if (!recipientId || !text) {
       return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
     }
 
-    const newMessage = await db.insert(dmsInboxMessages).values({
-      senderId,
-      senderName,
-      senderRole,
-      recipientId,
-      recipientName,
-      text,
-      timestamp: new Date()
-    }).returning();
+    const [created] = await db
+      .insert(dmsInboxMessages)
+      .values({ senderId, recipientId, text })
+      .returning();
 
-    return NextResponse.json({ success: true, message: newMessage[0] }, { status: 201 });
+    return NextResponse.json(
+      { success: true, message: { ...created, timestamp: created.createdAt } },
+      { status: 201 }
+    );
   } catch (error) {
     console.error('Error creating message:', error);
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
@@ -63,19 +80,23 @@ export async function POST(request) {
 
 export async function PATCH(request) {
   try {
+    const session = await getSession();
+    if (!session?.sub) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+    const userId = session.sub;
     const body = await request.json();
-    const { messageIds, userId } = body;
+    const { messageIds } = body;
 
     if (messageIds && Array.isArray(messageIds)) {
       for (const id of messageIds) {
-        await db.update(dmsInboxMessages).set({ isRead: true }).where(eq(dmsInboxMessages.id, id));
+        await db
+          .update(dmsInboxMessages)
+          .set({ isRead: true })
+          .where(and(eq(dmsInboxMessages.id, id), eq(dmsInboxMessages.recipientId, userId)));
       }
-    } else if (userId) {
-      // For fallback matching if recipientId doesn't exactly match but recipientName does,
-      // it's safest to just mark all unread where recipientId matches for this MVP.
-      await db.update(dmsInboxMessages).set({ isRead: true }).where(eq(dmsInboxMessages.recipientId, userId));
     } else {
-      return NextResponse.json({ error: 'Missing messageIds or userId' }, { status: 400 });
+      await db.update(dmsInboxMessages).set({ isRead: true }).where(eq(dmsInboxMessages.recipientId, userId));
     }
 
     return NextResponse.json({ success: true }, { status: 200 });
@@ -87,12 +108,16 @@ export async function PATCH(request) {
 
 export async function DELETE(request) {
   try {
+    const session = await getSession();
+    if (!session?.sub) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+    const userId = session.sub;
     const { searchParams } = new URL(request.url);
-    const userId = searchParams.get('userId');
     const partnerId = searchParams.get('partnerId');
 
-    if (!userId || !partnerId) {
-      return NextResponse.json({ error: 'Missing userId or partnerId' }, { status: 400 });
+    if (!partnerId) {
+      return NextResponse.json({ error: 'Missing partnerId' }, { status: 400 });
     }
 
     await db.delete(dmsInboxMessages).where(

@@ -1,8 +1,9 @@
 import { NextResponse } from 'next/server';
 import { db } from '@/db';
-import { dmsProjects, dmsDeals, userGroups, groups, companies, dmsTeasers, dmsDealProposals } from '@/db/schema';
+import { dmsProjects, projectCompanies, companyMembers, companies, dmsTeasers } from '@/db/schema';
 import { eq, inArray, and, gte } from 'drizzle-orm';
 import { createClient } from '@supabase/supabase-js';
+import { getSession } from '@/lib/session';
 
 const supabase = createClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL,
@@ -11,127 +12,49 @@ const supabase = createClient(
 
 export async function GET(req) {
   try {
+    const session = await getSession();
+    if (!session?.sub) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
     const { searchParams } = new URL(req.url);
     const companyId = searchParams.get('companyId');
     const userId = searchParams.get('userId');
     const role = searchParams.get('role');
 
-    if (!companyId) {
-      return NextResponse.json({ error: 'Missing companyId' }, { status: 400 });
+    if (!companyId && !userId) {
+      return NextResponse.json({ error: 'Missing companyId or userId' }, { status: 400 });
     }
 
-    const attachPendingProposalCounts = async (projectList) => {
-      if (!projectList || projectList.length === 0) return [];
-      try {
-        const projectIds = projectList.map(p => p.id).filter(Boolean);
-        if (projectIds.length === 0) {
-          return projectList.map(p => ({ ...p, pendingProposalsCount: 0, approvedDealsCount: 0, latestProposalTime: 0, pendingProposalIds: [] }));
-        }
+    const attachEmptyCounts = (projectList) =>
+      (projectList || []).map((project) => ({
+        ...project,
+        pendingProposalsCount: 0,
+        approvedDealsCount: 0,
+        latestProposalTime: 0,
+        pendingProposalIds: [],
+      }));
 
-        // 1. Batch fetch all teasers for all projects
-        const allTeasers = await db
-          .select({ id: dmsTeasers.id, projectId: dmsTeasers.projectId })
-          .from(dmsTeasers)
-          .where(inArray(dmsTeasers.projectId, projectIds));
-
-        const teaserByProjectId = new Map();
-        const teaserIds = [];
-        allTeasers.forEach(t => {
-          if (t.projectId) {
-            teaserByProjectId.set(t.projectId, t.id);
-            teaserIds.push(t.id);
-          }
-        });
-
-        // 2. Batch fetch all proposals for all teasers
-        let allProposals = [];
-        if (teaserIds.length > 0) {
-          allProposals = await db
-            .select({
-              id: dmsDealProposals.id,
-              teaserId: dmsDealProposals.teaserId,
-              status: dmsDealProposals.status,
-              createdAt: dmsDealProposals.createdAt
-            })
-            .from(dmsDealProposals)
-            .where(inArray(dmsDealProposals.teaserId, teaserIds));
-        }
-
-        const proposalsByTeaserId = new Map();
-        allProposals.forEach(p => {
-          if (!proposalsByTeaserId.has(p.teaserId)) {
-            proposalsByTeaserId.set(p.teaserId, []);
-          }
-          proposalsByTeaserId.get(p.teaserId).push(p);
-        });
-
-        // 3. Map in-memory
-        return projectList.map(project => {
-          const teaserId = teaserByProjectId.get(project.id);
-          if (!teaserId) {
-            return { ...project, pendingProposalsCount: 0, approvedDealsCount: 0, latestProposalTime: 0, pendingProposalIds: [] };
-          }
-
-          const proposals = proposalsByTeaserId.get(teaserId) || [];
-          const pendingProposals = proposals.filter(p => (p.status || '').toLowerCase() === 'pending');
-          const approvedProposals = proposals.filter(p => (p.status || '').toLowerCase() === 'approved');
-
-          const latestProposalTime = pendingProposals.length > 0
-            ? Math.max(...pendingProposals.map(p => new Date(p.createdAt).getTime()))
-            : 0;
-
-          return {
-            ...project,
-            pendingProposalsCount: pendingProposals.length,
-            approvedDealsCount: approvedProposals.length,
-            latestProposalTime,
-            pendingProposalIds: pendingProposals.map(p => p.id)
-          };
-        });
-      } catch (e) {
-        console.error('Error attaching proposal counts:', e);
-        return projectList.map(p => ({ ...p, pendingProposalsCount: 0, approvedDealsCount: 0, latestProposalTime: 0, pendingProposalIds: [] }));
-      }
-    };
-
-    if (role === 'super_admin' || !userId) {
-      const projects = await db.select().from(dmsProjects).where(eq(dmsProjects.companyId, companyId));
-      const projectsWithCounts = await attachPendingProposalCounts(projects);
-      return NextResponse.json({ projects: projectsWithCounts }, { status: 200 });
+    let projects = [];
+    if (companyId) {
+      projects = await db
+        .select({
+          id: dmsProjects.id,
+          ownerUserId: dmsProjects.ownerUserId,
+          name: dmsProjects.name,
+          status: dmsProjects.status,
+          projectType: dmsProjects.projectType,
+          description: dmsProjects.description,
+          createdAt: dmsProjects.createdAt,
+          updatedAt: dmsProjects.updatedAt,
+        })
+        .from(dmsProjects)
+        .innerJoin(projectCompanies, eq(dmsProjects.id, projectCompanies.projectId))
+        .where(eq(projectCompanies.companyId, companyId));
+    } else if (userId) {
+      projects = await db.select().from(dmsProjects).where(eq(dmsProjects.ownerUserId, userId));
     }
 
-    const userGroupsQuery = await db.select().from(userGroups).where(eq(userGroups.userId, userId));
-    const groupIds = userGroupsQuery.map(ug => ug.groupId);
-
-    if (groupIds.length === 0) {
-      return NextResponse.json({ projects: [] }, { status: 200 });
-    }
-
-    const groupsQuery = await db.select().from(groups).where(inArray(groups.id, groupIds));
-    const workspaceIds = groupsQuery.map(g => g.workspaceId).filter(id => id != null);
-
-    if (workspaceIds.length === 0) {
-      return NextResponse.json({ projects: [] }, { status: 200 });
-    }
-
-    const deals = await db.select().from(dmsDeals).where(inArray(dmsDeals.id, workspaceIds));
-    const projectIds = deals.map(d => d.projectId);
-
-    if (projectIds.length === 0) {
-      return NextResponse.json({ projects: [] }, { status: 200 });
-    }
-
-    const projects = await db.select()
-      .from(dmsProjects)
-      .where(
-        and(
-          eq(dmsProjects.companyId, companyId),
-          inArray(dmsProjects.id, projectIds)
-        )
-      );
-
-    const projectsWithCounts = await attachPendingProposalCounts(projects);
-    return NextResponse.json({ projects: projectsWithCounts }, { status: 200 });
+    return NextResponse.json({ projects: attachEmptyCounts(projects) }, { status: 200 });
   } catch (error) {
     console.error('Failed to fetch projects:', error);
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
@@ -140,9 +63,14 @@ export async function GET(req) {
 
 export async function POST(req) {
   try {
+    const session = await getSession();
+    if (!session?.sub) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
     const formData = await req.formData();
     const name = formData.get('name');
     const companyId = formData.get('companyId');
+    const ownerUserId = formData.get('userId') || formData.get('ownerUserId');
     const dealType = formData.get('dealType');
     const projectType = formData.get('projectType');
     const description = formData.get('description');
@@ -179,26 +107,55 @@ export async function POST(req) {
     const profitAndLossFile = formData.get('profitAndLossFile');
     const balanceSheetFile = formData.get('balanceSheetFile');
 
-    if (!name || !companyId) {
-      return NextResponse.json({ error: 'Missing name or companyId' }, { status: 400 });
+    if (!name || (!companyId && !ownerUserId)) {
+      return NextResponse.json({ error: 'Missing name or owner identifier' }, { status: 400 });
     }
 
     // Prevent accidental duplicate project creation from double-clicks
     const tenSecondsAgo = new Date(Date.now() - 10000);
-    const [recentDuplicate] = await db
-      .select()
-      .from(dmsProjects)
-      .where(
-        and(
-          eq(dmsProjects.companyId, companyId),
-          eq(dmsProjects.name, name),
-          gte(dmsProjects.createdAt, tenSecondsAgo)
+    let recentDuplicate = null;
+    if (companyId) {
+      const [dup] = await db
+        .select({ id: dmsProjects.id, name: dmsProjects.name })
+        .from(dmsProjects)
+        .innerJoin(projectCompanies, eq(dmsProjects.id, projectCompanies.projectId))
+        .where(
+          and(
+            eq(projectCompanies.companyId, companyId),
+            eq(dmsProjects.name, name),
+            gte(dmsProjects.createdAt, tenSecondsAgo)
+          )
         )
-      )
-      .limit(1);
+        .limit(1);
+      recentDuplicate = dup;
+    } else if (ownerUserId) {
+      const [dup] = await db
+        .select()
+        .from(dmsProjects)
+        .where(
+          and(
+            eq(dmsProjects.ownerUserId, ownerUserId),
+            eq(dmsProjects.name, name),
+            gte(dmsProjects.createdAt, tenSecondsAgo)
+          )
+        )
+        .limit(1);
+      recentDuplicate = dup;
+    }
 
     if (recentDuplicate) {
       return NextResponse.json({ project: recentDuplicate, duplicatePrevented: true }, { status: 200 });
+    }
+
+    // Resolve ownerUserId from company_members if only companyId was passed
+    let resolvedOwnerId = ownerUserId || null;
+    if (!resolvedOwnerId && companyId) {
+      const [ownerMember] = await db
+        .select({ userId: companyMembers.userId })
+        .from(companyMembers)
+        .where(eq(companyMembers.companyId, companyId))
+        .limit(1);
+      resolvedOwnerId = ownerMember?.userId || null;
     }
 
     // Parse JSON strings
@@ -209,11 +166,19 @@ export async function POST(req) {
 
     const [newProject] = await db.insert(dmsProjects).values({
       name,
-      companyId,
+      ownerUserId: resolvedOwnerId,
       projectType: dealType || projectType,
       description,
-      status: 'inactive'
+      status: 'draft'
     }).returning();
+
+    // Link project to company ONLY when a real company exists (Zero-NULL join table)
+    if (companyId) {
+      await db.insert(projectCompanies).values({
+        projectId: newProject.id,
+        companyId,
+      }).onConflictDoNothing();
+    }
 
     // Fetch company name for the bucket folder structure
     let companyName = 'Unknown_Company';
@@ -295,7 +260,7 @@ export async function POST(req) {
         reasonForSale: reasonForSale || '',
         profitAndLossUrl: profitAndLossUrl || null,
         balanceSheetUrl: balanceSheetUrl || null,
-        status: 'inactive'
+        status: 'draft'
       });
     } catch(teaserErr) {
       console.error('Failed to create initial teaser:', teaserErr);
@@ -310,6 +275,10 @@ export async function POST(req) {
 
 export async function DELETE(req) {
   try {
+    const session = await getSession();
+    if (!session?.sub) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
     const { searchParams } = new URL(req.url);
     const id = searchParams.get('id');
 
@@ -317,20 +286,7 @@ export async function DELETE(req) {
       return NextResponse.json({ error: 'Missing project id' }, { status: 400 });
     }
 
-    const { dmsTeasers, dmsDeals, dmsDealProposals, riskIssues, approvals, auditLogs } = require('@/db/schema');
-    
-    const teasers = await db.select().from(dmsTeasers).where(eq(dmsTeasers.projectId, id));
-    if (teasers.length > 0) {
-      const teaserIds = teasers.map(t => t.id);
-      await db.delete(dmsDealProposals).where(inArray(dmsDealProposals.teaserId, teaserIds));
-    }
-
-    if (dmsDeals) await db.delete(dmsDeals).where(eq(dmsDeals.projectId, id));
-    if (riskIssues) await db.delete(riskIssues).where(eq(riskIssues.projectId, id));
-    if (approvals) await db.delete(approvals).where(eq(approvals.projectId, id));
-    if (auditLogs) await db.delete(auditLogs).where(eq(auditLogs.projectId, id));
-    if (dmsTeasers) await db.delete(dmsTeasers).where(eq(dmsTeasers.projectId, id));
-
+    await db.delete(dmsTeasers).where(eq(dmsTeasers.projectId, id));
     await db.delete(dmsProjects).where(eq(dmsProjects.id, id));
 
     return NextResponse.json({ success: true }, { status: 200 });

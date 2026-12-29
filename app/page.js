@@ -91,7 +91,7 @@ export default function Home() {
                     <div className="text-xs text-gray-500">Secure document sharing</div>
                   </div>
                 </Link>
-                <Link href="/dms" className="flex items-center px-4 py-3 hover:bg-gray-50 transition-colors border-t border-gray-50 group/item">
+                <Link href="/marketplace" className="flex items-center px-4 py-3 hover:bg-gray-50 transition-colors border-t border-gray-50 group/item">
                   <div className="w-10 h-10 rounded-full bg-[var(--brand)]/10 text-[var(--brand)] flex items-center justify-center mr-3 group-hover/item:scale-110 transition-transform">
                     <FaBriefcase />
                   </div>
@@ -137,7 +137,7 @@ export default function Home() {
                 <Link href="/" className="flex items-center px-5 py-2 text-gray-600 hover:text-[var(--brand)] font-medium">
                   <FaServer className="mr-3 text-[var(--brand)]" /> Virtual Data Room
                 </Link>
-                <Link href="/dms" className="flex items-center px-5 py-2 text-gray-600 hover:text-[var(--brand)] font-medium">
+                <Link href="/marketplace" className="flex items-center px-5 py-2 text-gray-600 hover:text-[var(--brand)] font-medium">
                   <FaBriefcase className="mr-3 text-[var(--brand)]" /> Deal Management System
                 </Link>
               </div>
@@ -156,7 +156,7 @@ export default function Home() {
         primaryActionText="Sell your business"
         primaryActionHref="/business-owner/login"
         secondaryActionText="Find a deal"
-        secondaryActionHref="/dms/marketplace/find_deal"
+        secondaryActionHref="/marketplace/find_deal"
         supportsPrivateByDefault={true}
         supportsAccessControls={true}
       />

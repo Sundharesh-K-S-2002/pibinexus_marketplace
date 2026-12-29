@@ -21,22 +21,7 @@ const nextConfig = {
     return [
       {
         source: '/',
-        destination: '/dms',
-        permanent: isProd,
-      },
-      {
-        source: '/dms/tracker',
-        destination: '/dms/marketplace/tracker',
-        permanent: isProd,
-      },
-      {
-        source: '/tasks',
-        destination: '/deal-workflow',
-        permanent: isProd,
-      },
-      {
-        source: '/tasks/:path*',
-        destination: '/deal-workflow',
+        destination: '/marketplace',
         permanent: isProd,
       },
     ]

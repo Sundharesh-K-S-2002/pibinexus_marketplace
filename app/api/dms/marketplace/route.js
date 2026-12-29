@@ -1,17 +1,24 @@
 import { db } from '../../../../db';
-import { dmsTeasers, dmsProjects, users, companies, buyerProfiles } from '../../../../db/schema';
-import { eq, or, and } from 'drizzle-orm';
+import { dmsTeasers, dmsProjects, projectCompanies, users, companies, companyMembers, buyerProfiles } from '../../../../db/schema';
+import { eq, inArray } from 'drizzle-orm';
 import { NextResponse } from 'next/server';
+import { getSession } from '@/lib/session';
 
 export const dynamic = 'force-dynamic';
 
-export async function GET(req) {
+export async function GET() {
   try {
+    const session = await getSession();
+    if (!session?.sub) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+
     const activeTeasersPromise = db
       .select({
         id: dmsTeasers.id,
         projectId: dmsTeasers.projectId,
-        companyId: dmsProjects.companyId,
+        ownerUserId: dmsProjects.ownerUserId,
+        companyId: projectCompanies.companyId,
         projectName: dmsProjects.name,
         projectType: dmsProjects.projectType,
         projectDescription: dmsProjects.description,
@@ -48,23 +55,24 @@ export async function GET(req) {
         reasonForSale: dmsTeasers.reasonForSale,
         profitAndLossUrl: dmsTeasers.profitAndLossUrl,
         balanceSheetUrl: dmsTeasers.balanceSheetUrl,
-        status: dmsTeasers.status
+        status: dmsTeasers.status,
       })
       .from(dmsTeasers)
       .innerJoin(dmsProjects, eq(dmsTeasers.projectId, dmsProjects.id))
-      .where(or(eq(dmsTeasers.status, 'active'), eq(dmsTeasers.status, 'Active')));
+      .leftJoin(projectCompanies, eq(dmsProjects.id, projectCompanies.projectId))
+      .where(eq(dmsTeasers.status, 'active'));
 
     const activeBuyersPromise = db
       .select({
         id: users.id,
-        name: companies.name,
         userName: users.name,
         companyName: companies.name,
+        accountType: users.accountType,
+        role: users.role,
+        dmsRole: users.role,
         investorType: companies.operationType,
-        investmentRange: users.investmentRange,
         companyType: companies.companyType,
-        jobTitle: users.jobTitle,
-        verificationStatus: companies.status,
+        verificationStatus: users.status,
         email: users.email,
         phone: users.phoneNumber,
         city: companies.city,
@@ -72,7 +80,7 @@ export async function GET(req) {
         stateRegion: companies.stateRegion,
         websiteUrl: companies.websiteUrl,
         linkedinUrl: companies.linkedinUrl,
-        createdAt: companies.createdAt,
+        createdAt: users.createdAt,
         companyDescription: buyerProfiles.companyDescription,
         foundedYear: buyerProfiles.foundedYear,
         headquarters: buyerProfiles.headquarters,
@@ -87,23 +95,20 @@ export async function GET(req) {
         equityRange: buyerProfiles.equityRange,
         geography: buyerProfiles.geography,
         ownershipStakeSought: buyerProfiles.ownershipStakeSought,
-        businessTraitsWanted: buyerProfiles.businessTraitsWanted
+        businessTraitsWanted: buyerProfiles.businessTraitsWanted,
       })
       .from(users)
-      .leftJoin(companies, eq(users.companyId, companies.id))
-      .leftJoin(buyerProfiles, or(eq(users.id, buyerProfiles.userId), eq(companies.id, buyerProfiles.companyId)))
-      .where(
-        and(
-          or(eq(companies.dmsRole, 'buyer'), eq(companies.dmsRole, 'Buyer')),
-          eq(users.role, 'guest_admin')
-        )
-      );
+      .leftJoin(companyMembers, eq(users.id, companyMembers.userId))
+      .leftJoin(companies, eq(companyMembers.companyId, companies.id))
+      .leftJoin(buyerProfiles, eq(users.id, buyerProfiles.userId))
+      .where(inArray(users.role, ['buyer', 'fund_investor']));
 
     const [activeTeasers, activeBuyersRaw] = await Promise.all([activeTeasersPromise, activeBuyersPromise]);
 
-    const activeBuyers = activeBuyersRaw.map(buyer => ({
+    const activeBuyers = activeBuyersRaw.map((buyer) => ({
       ...buyer,
-      location: [buyer.city, buyer.stateRegion, buyer.country].filter(Boolean).join(', ')
+      name: buyer.companyName || buyer.userName,
+      location: [buyer.city, buyer.stateRegion, buyer.country].filter(Boolean).join(', ') || buyer.geography || '',
     }));
 
     return NextResponse.json({ teasers: activeTeasers, buyers: activeBuyers }, { status: 200 });

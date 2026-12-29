@@ -32,7 +32,6 @@ export async function POST(req) {
         name: users.name,
         email: users.email,
         passwordHash: users.passwordHash,
-        companyId: users.companyId,
       })
       .from(users)
       .where(eq(users.email, cleanEmail))
@@ -85,7 +84,7 @@ export async function POST(req) {
 
     // 3. Construct the password reset link
     const appUrl = (process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000').replace(/\/$/, '');
-    const resetUrl = `${appUrl}/dms/reset-password?token=${token}&email=${encodeURIComponent(user.email)}`;
+    const resetUrl = `${appUrl}/marketplace/reset-password?token=${token}&email=${encodeURIComponent(user.email)}`;
 
     // 4. Configure email transporter (Nodemailer with SMTP credentials from .env)
     const transporter = nodemailer.createTransport({

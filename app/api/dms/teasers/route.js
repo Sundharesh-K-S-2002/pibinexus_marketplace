@@ -2,6 +2,7 @@ import { db } from '../../../../db';
 import { dmsTeasers, dmsProjects } from '../../../../db/schema';
 import { eq } from 'drizzle-orm';
 import { NextResponse } from 'next/server';
+import { getSession } from '@/lib/session';
 
 export async function GET(req) {
   try {
@@ -23,6 +24,10 @@ export async function GET(req) {
 
 export async function POST(req) {
   try {
+    const session = await getSession();
+    if (!session?.sub) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
     const data = await req.json();
     const { projectId, dealName, sector, geography, companyOverview, revenue, ebitda, yoyGrowth, employees, status } = data;
 
@@ -74,6 +79,10 @@ export async function POST(req) {
 
 export async function PUT(req) {
   try {
+    const session = await getSession();
+    if (!session?.sub) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
     const data = await req.json();
     const { projectId } = data;
 
@@ -182,6 +191,10 @@ export async function PUT(req) {
 
 export async function DELETE(req) {
   try {
+    const session = await getSession();
+    if (!session?.sub) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
     const { searchParams } = new URL(req.url);
     const projectId = searchParams.get('projectId');
 

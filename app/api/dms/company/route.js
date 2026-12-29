@@ -2,9 +2,14 @@ import { NextResponse } from 'next/server';
 import { db } from '@/db';
 import { companies } from '@/db/schema';
 import { eq } from 'drizzle-orm';
+import { getSession } from '@/lib/session';
 
 export async function GET(req) {
   try {
+    const session = await getSession();
+    if (!session?.sub) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
     const { searchParams } = new URL(req.url);
     const companyId = searchParams.get('companyId');
 
