@@ -41,7 +41,10 @@ export async function POST(req) {
     }
 
     if (new Date(record.expiresAt) < new Date()) {
-      await db.delete(emailOtps).where(eq(emailOtps.email, email));
+      await db
+        .update(emailOtps)
+        .set({ otp: '' })
+        .where(eq(emailOtps.id, record.id));
       return NextResponse.json(
         { error: 'This code has expired. Please request a new one.' },
         { status: 400 }
@@ -52,7 +55,11 @@ export async function POST(req) {
     if (!isValid) {
       const attempts = recordFailedOtpAttempt(email);
       if (attempts >= OTP_MAX_ATTEMPTS) {
-        await db.delete(emailOtps).where(eq(emailOtps.email, email));
+        // Lock out & invalidate hash while keeping row for audit trail
+        await db
+          .update(emailOtps)
+          .set({ otp: '', expiresAt: new Date(0) })
+          .where(eq(emailOtps.id, record.id));
         clearFailedOtpAttempts(email);
         return NextResponse.json(
           { error: 'Too many failed attempts. Please request a new verification code.' },

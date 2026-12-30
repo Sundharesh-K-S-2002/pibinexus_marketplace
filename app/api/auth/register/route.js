@@ -153,8 +153,11 @@ export async function POST(req) {
       });
     }
 
-    // Consume verified OTP row so it cannot be replayed
-    await db.delete(emailOtps).where(eq(emailOtps.email, email));
+    // Mark verified OTP as consumed (expire immediately) while keeping row for audit trail
+    await db
+      .update(emailOtps)
+      .set({ expiresAt: new Date(0) })
+      .where(eq(emailOtps.id, verifiedOtp.id));
 
     await logAuthActivity({
       userId: newUser.id,

@@ -2,13 +2,14 @@ import { NextResponse } from 'next/server';
 import nodemailer from 'nodemailer';
 import { db } from '@/db';
 import { emailOtps, users } from '@/db/schema';
-import { desc, eq } from 'drizzle-orm';
+import { and, desc, eq, lt } from 'drizzle-orm';
 import {
   clearFailedOtpAttempts,
   generateOtp,
   hashOtp,
   normalizeEmail,
   OTP_RESEND_COOLDOWN_MS,
+  OTP_RETENTION_MS,
   OTP_TTL_MS,
 } from '@/lib/otp';
 
@@ -67,8 +68,17 @@ export async function POST(req) {
     const otpHash = hashOtp(email, otp);
     const expiresAt = new Date(Date.now() + OTP_TTL_MS);
 
-    // Invalidate any previous OTPs for this email before inserting the new one
-    await db.delete(emailOtps).where(eq(emailOtps.email, email));
+    // Automatically erase OTP audit records older than 15 days (non-blocking)
+    const retentionCutoff = new Date(Date.now() - OTP_RETENTION_MS);
+    db.delete(emailOtps)
+      .where(lt(emailOtps.createdAt, retentionCutoff))
+      .catch((cleanupErr) => console.warn('OTP cleanup warning:', cleanupErr));
+
+    // Soft-invalidate any previous unverified OTPs (keep rows for 15-day audit trail)
+    await db
+      .update(emailOtps)
+      .set({ otp: '', expiresAt: new Date(0) })
+      .where(and(eq(emailOtps.email, email), eq(emailOtps.verified, false)));
     await db.insert(emailOtps).values({
       email,
       otp: otpHash,
