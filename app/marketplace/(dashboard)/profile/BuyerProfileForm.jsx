@@ -296,9 +296,14 @@ export function BuyerProfileForm() {
 
       {/* Section 1: About & Financial Capacity */}
       <div className="space-y-4">
-        <h4 className="text-sm font-bold text-gray-900">
-          {isIndividual ? "About You & Capital" : "Company Overview & Capital"}
-        </h4>
+        <div>
+          <h4 className="text-sm font-bold text-gray-900">
+            {isIndividual ? "About You & Capital" : "Company Overview & Capital"}
+          </h4>
+          <p className="text-xs text-gray-500 mt-0.5">
+            Helps sellers understand your background and confirm your buying readiness so you get faster responses.
+          </p>
+        </div>
         <div>
           <label className={labelClass}>
             {isIndividual ? "About / Investment Bio" : "Company Description"}
@@ -339,6 +344,9 @@ export function BuyerProfileForm() {
               placeholder="e.g. $500K – $2M"
               className={inputClass}
             />
+            <p className="text-[11px] text-gray-400 mt-1">
+              Matches you with deals within your real buying budget.
+            </p>
           </div>
 
           <div>
@@ -350,6 +358,9 @@ export function BuyerProfileForm() {
               placeholder="e.g. Personal savings, Private equity, Debt"
               className={inputClass}
             />
+            <p className="text-[11px] text-gray-400 mt-1">
+              Shows sellers whether your capital is ready or financing-backed.
+            </p>
           </div>
 
           <div>
@@ -402,7 +413,12 @@ export function BuyerProfileForm() {
 
       {/* Section 2: Target Deal Criteria */}
       <div className="space-y-4 border-t border-gray-100 pt-5">
-        <h4 className="text-sm font-bold text-gray-900">Target Deal Criteria</h4>
+        <div>
+          <h4 className="text-sm font-bold text-gray-900">Target Deal Criteria</h4>
+          <p className="text-xs text-gray-500 mt-0.5">
+            Used to recommend matching deals, send relevant alerts, and pre-fill your access requests so sellers can quickly confirm fit.
+          </p>
+        </div>
 
         <ChipMultiSelect
           label="Target Industries"
@@ -487,6 +503,9 @@ export function BuyerProfileForm() {
               placeholder="e.g. Recurring revenue, low churn, profitable..."
               className={inputClass}
             />
+            <p className="text-[11px] text-gray-400 mt-1">
+              Highlights the strengths you prioritize when matching deals.
+            </p>
           </div>
           <div>
             <label className={labelClass}>Deal Breakers</label>
@@ -497,6 +516,9 @@ export function BuyerProfileForm() {
               placeholder="e.g. Heavy debt, pending litigation, declining revenue..."
               className={inputClass}
             />
+            <p className="text-[11px] text-gray-400 mt-1">
+              Helps filter out mismatched deals so you save time.
+            </p>
           </div>
         </div>
       </div>
@@ -504,9 +526,14 @@ export function BuyerProfileForm() {
       {/* Section 3: Company-Only Verification / Regulatory Details */}
       {!isIndividual && (
         <div className="space-y-4 border-t border-gray-100 pt-5">
-          <h4 className="text-sm font-bold text-gray-900">
-            Company Verification &amp; Proof of Funds (Optional)
-          </h4>
+          <div>
+            <h4 className="text-sm font-bold text-gray-900">
+              Company Verification &amp; Proof of Funds (Optional)
+            </h4>
+            <p className="text-xs text-gray-500 mt-0.5">
+              Boosts seller trust when you request access to confidential deal documents.
+            </p>
+          </div>
           <div>
             <label className={labelClass}>SEC / Regulatory ID</label>
             <input
