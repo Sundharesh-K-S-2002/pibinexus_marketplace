@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { db } from '@/db';
-import { users, companies, companyMembers, buyerProfiles } from '@/db/schema';
+import { users, companies, companyMembers, buyerProfiles, sellerProfiles } from '@/db/schema';
 import { eq } from 'drizzle-orm';
 import { getSession } from '@/lib/session';
 
@@ -72,6 +72,12 @@ export async function GET() {
       .where(eq(buyerProfiles.userId, userId))
       .limit(1);
 
+    const [sp] = await db
+      .select()
+      .from(sellerProfiles)
+      .where(eq(sellerProfiles.userId, userId))
+      .limit(1);
+
     const userData = {
       id: user.id,
       name: user.name,
@@ -113,6 +119,15 @@ export async function GET() {
             dealBreakers: bp.dealBreakers || '',
           }
         : null,
+      // Full seller_profiles fields
+      sellerProfile: sp
+        ? {
+            sellerRole: sp.sellerRole || '',
+            licenseNumber: sp.licenseNumber || '',
+            proofOfAuthorityUrl: sp.proofOfAuthorityUrl || '',
+            additionalDocumentUrl: sp.additionalDocumentUrl || '',
+          }
+        : null,
       // Top-level convenience fields kept for existing UI compatibility
       companyDescription: bp?.companyDescription || '',
       foundedYear: bp?.foundedYear || '',
@@ -147,14 +162,43 @@ export async function PATCH(req) {
       return NextResponse.json({ error: 'User not found' }, { status: 404 });
     }
 
+    const body = await req.json().catch(() => ({}));
+
+    // Seller / Fund Raiser profile update
+    if (user.role === 'seller' || user.role === 'fund_raiser') {
+      const sellerValues = {
+        sellerRole: sanitizeString(body.sellerRole, 120) || user.role,
+        licenseNumber: sanitizeString(body.licenseNumber, 120),
+        proofOfAuthorityUrl: sanitizeUrl(body.proofOfAuthorityUrl),
+        additionalDocumentUrl: sanitizeUrl(body.additionalDocumentUrl),
+        updatedAt: new Date(),
+      };
+
+      const [existingSeller] = await db
+        .select({ id: sellerProfiles.id })
+        .from(sellerProfiles)
+        .where(eq(sellerProfiles.userId, userId))
+        .limit(1);
+
+      if (existingSeller) {
+        await db.update(sellerProfiles).set(sellerValues).where(eq(sellerProfiles.userId, userId));
+      } else {
+        await db.insert(sellerProfiles).values({ userId, ...sellerValues });
+      }
+
+      return NextResponse.json(
+        { success: true, message: 'Seller profile saved successfully.', data: sellerValues },
+        { status: 200 }
+      );
+    }
+
     if (user.role !== 'buyer' && user.role !== 'fund_investor') {
       return NextResponse.json(
-        { error: 'Buyer profile details apply only to Buyer and Fund Investor accounts.' },
+        { error: 'Unsupported account role for profile updates.' },
         { status: 403 }
       );
     }
 
-    const body = await req.json().catch(() => ({}));
     const isIndividual = user.accountType === 'individual';
 
     const values = {

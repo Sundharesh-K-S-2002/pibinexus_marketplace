@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { BuyerProfileForm } from "./BuyerProfileForm";
+import { SellerProfileForm } from "./SellerProfileForm";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { FaArrowLeft, FaSearch, FaCheck, FaShieldAlt, FaLink, FaArrowRight, FaLock, FaBriefcase, FaPowerOff, FaEllipsisV, FaMapMarkerAlt, FaRegBookmark, FaFilter, FaChevronDown, FaRedoAlt, FaThLarge, FaUser, FaUserCircle, FaSignOutAlt, FaRegBell, FaBell, FaHandshake, FaEnvelope, FaBuilding, FaPhone, FaGlobe, FaEdit, FaCheckCircle, FaTimes, FaChartLine, FaFolderOpen, FaRegClock, FaPlus, FaDatabase, FaCog, FaCalendarAlt } from "react-icons/fa";
@@ -705,6 +706,7 @@ export default function ProfilePage() {
               {/* Right Column: Detailed Sections */}
               <div className="lg:w-2/3 flex flex-col gap-4 md:gap-6">
                 <BuyerProfileForm />
+                <SellerProfileForm />
 
                 {/* Company Details */}
                 <div className="bg-white rounded-2xl shadow-[0_4px_20px_rgb(0,0,0,0.04)] border border-gray-200/80 p-4 sm:p-5 md:p-8">
