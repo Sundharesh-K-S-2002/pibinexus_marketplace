@@ -1,5 +1,5 @@
 import { db } from '../../../../db';
-import { dmsTeasers, dmsProjects, projectCompanies, users, companies, companyMembers, buyerProfiles } from '../../../../db/schema';
+import { dmsTeasers, dmsProjects, projectCompanies, users, companies, companyMembers, buyerProfiles, buyerCompanyProfiles } from '../../../../db/schema';
 import { eq, inArray } from 'drizzle-orm';
 import { NextResponse } from 'next/server';
 import { getSession } from '@/lib/session';
@@ -82,10 +82,10 @@ export async function GET() {
         linkedinUrl: companies.linkedinUrl,
         createdAt: users.createdAt,
         companyDescription: buyerProfiles.companyDescription,
-        foundedYear: buyerProfiles.foundedYear,
+        foundedYear: buyerCompanyProfiles.foundedYear,
         headquarters: buyerProfiles.headquarters,
         capitalValue: buyerProfiles.capitalValue,
-        teamSize: buyerProfiles.teamSize,
+        teamSize: buyerCompanyProfiles.teamSize,
         timelineToCloseDays: buyerProfiles.timelineToCloseDays,
         dealBreakers: buyerProfiles.dealBreakers,
         buyerRole: buyerProfiles.buyerRole,
@@ -101,6 +101,7 @@ export async function GET() {
       .leftJoin(companyMembers, eq(users.id, companyMembers.userId))
       .leftJoin(companies, eq(companyMembers.companyId, companies.id))
       .leftJoin(buyerProfiles, eq(users.id, buyerProfiles.userId))
+      .leftJoin(buyerCompanyProfiles, eq(users.id, buyerCompanyProfiles.userId))
       .where(inArray(users.role, ['buyer', 'fund_investor']));
 
     const [activeTeasers, activeBuyersRaw] = await Promise.all([activeTeasersPromise, activeBuyersPromise]);

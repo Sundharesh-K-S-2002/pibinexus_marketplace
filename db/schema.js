@@ -28,6 +28,7 @@ export const companies = pgTable('companies', {
   id: uuid('id').defaultRandom().primaryKey(),
   name: text('name').notNull(),
   companyType: text('company_type'),
+  description: text('description'),
   websiteUrl: text('website_url'),
   linkedinUrl: text('linkedin_url'),
   operationType: text('operation_type'),
@@ -54,15 +55,9 @@ export const buyerProfiles = pgTable('buyer_profiles', {
   id: uuid('id').defaultRandom().primaryKey(),
   userId: uuid('user_id').references(() => users.id, { onDelete: 'cascade' }).notNull().unique(),
   buyerRole: text('buyer_role'),
-  secId: text('sec_id'),
-  aumStatementUrl: text('aum_statement_url'),
-  secRegistrationUrl: text('sec_registration_url'),
   companyDescription: text('company_description'),
-  foundedYear: text('founded_year'),
   headquarters: text('headquarters'),
   capitalValue: text('capital_value'),
-  teamSize: text('team_size'),
-  keyPartners: jsonb('key_partners').default([]).notNull(),
   fundingSource: text('funding_source'),
   targetIndustries: jsonb('target_industries').default([]).notNull(),
   revenueRange: text('revenue_range'),
@@ -79,10 +74,24 @@ export const buyerProfiles = pgTable('buyer_profiles', {
   updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
 });
 
+// Company-only buyer/investor details (individuals have NO row here -> Zero-NULL)
+export const buyerCompanyProfiles = pgTable('buyer_company_profiles', {
+  id: uuid('id').defaultRandom().primaryKey(),
+  userId: uuid('user_id').references(() => users.id, { onDelete: 'cascade' }).notNull().unique(),
+  companyId: uuid('company_id').references(() => companies.id, { onDelete: 'cascade' }).notNull(),
+  secId: text('sec_id'),
+  aumStatementUrl: text('aum_statement_url'),
+  secRegistrationUrl: text('sec_registration_url'),
+  foundedYear: text('founded_year'),
+  teamSize: text('team_size'),
+  keyPartners: jsonb('key_partners').default([]).notNull(),
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
+});
+
 export const sellerProfiles = pgTable('seller_profiles', {
   id: uuid('id').defaultRandom().primaryKey(),
   userId: uuid('user_id').references(() => users.id, { onDelete: 'cascade' }).notNull().unique(),
-  sellerRole: text('seller_role'),
   licenseNumber: text('license_number'),
   proofOfAuthorityUrl: text('proof_of_authority_url'),
   additionalDocumentUrl: text('additional_document_url'),

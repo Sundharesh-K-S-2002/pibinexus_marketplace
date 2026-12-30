@@ -1,9 +1,12 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { BadgeCheck } from "lucide-react";
+import { BuyerProfileForm } from "./BuyerProfileForm";
+import { SellerProfileForm } from "./SellerProfileForm";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { FaArrowLeft, FaSearch, FaCheck, FaShieldAlt, FaLink, FaArrowRight, FaLock, FaBriefcase, FaPowerOff, FaEllipsisV, FaMapMarkerAlt, FaRegBookmark, FaFilter, FaChevronDown, FaRedoAlt, FaThLarge, FaUser, FaUserCircle, FaSignOutAlt, FaRegBell, FaBell, FaHandshake, FaEnvelope, FaBuilding, FaPhone, FaGlobe, FaEdit, FaCheckCircle, FaTimes, FaChartLine, FaFolderOpen, FaRegClock, FaPlus, FaDatabase, FaCog, FaCalendarAlt } from "react-icons/fa";
+import { FaArrowLeft, FaSearch, FaCheck, FaShieldAlt, FaLink, FaArrowRight, FaLock, FaBriefcase, FaPowerOff, FaEllipsisV, FaMapMarkerAlt, FaRegBookmark, FaFilter, FaChevronDown, FaRedoAlt, FaThLarge, FaUser, FaUserCircle, FaSignOutAlt, FaRegBell, FaBell, FaHandshake, FaEnvelope, FaBuilding, FaPhone, FaGlobe, FaEdit, FaSave, FaCheckCircle, FaTimes, FaChartLine, FaFolderOpen, FaRegClock, FaPlus, FaDatabase, FaCog, FaCalendarAlt } from "react-icons/fa";
 
 export default function ProfilePage() {
   const [userRole, setUserRole] = useState(null);
@@ -16,6 +19,8 @@ export default function ProfilePage() {
   const [activeTab, setActiveTab] = useState('profile');
   const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
   const [isEditingProfile, setIsEditingProfile] = useState(false);
+  const [isProfileSaved, setIsProfileSaved] = useState(false);
+  const [showVerificationPopup, setShowVerificationPopup] = useState(false);
   const [profileData, setProfileData] = useState({
     companyName: 'PiBi Tech Solutions',
     industry: 'Technology / SaaS',
@@ -29,6 +34,8 @@ export default function ProfilePage() {
   const [workspaces, setWorkspaces] = useState([]);
   const [vdrRole, setVdrRole] = useState('external_user');
   const [verificationStatus, setVerificationStatus] = useState('unverified');
+  const [companyLogoUrl, setCompanyLogoUrl] = useState('');
+  const [companyBannerUrl, setCompanyBannerUrl] = useState('');
   const [isMounted, setIsMounted] = useState(false);
   const router = useRouter();
 
@@ -134,6 +141,20 @@ export default function ProfilePage() {
 
     fetchData();
     fetchWorkspaces();
+
+    const syncCompanyMedia = (e) => {
+      const detail = e?.detail || {};
+      if (detail.companyLogoUrl !== undefined) {
+        setCompanyLogoUrl(detail.companyLogoUrl);
+      }
+      if (detail.companyBannerUrl !== undefined) {
+        setCompanyBannerUrl(detail.companyBannerUrl);
+      }
+    };
+    window.addEventListener('company-media-updated', syncCompanyMedia);
+    return () => {
+      window.removeEventListener('company-media-updated', syncCompanyMedia);
+    };
   }, [router]);
 
   const [openDropdownId, setOpenDropdownId] = useState(null);
@@ -621,270 +642,320 @@ export default function ProfilePage() {
         )}
 
         {/* Logged-in Profile View */}
-        {userRole && activeTab === 'profile' && (
-          <div className="relative pt-5 md:pt-8 px-4 md:px-8 lg:px-12 max-w-[1500px] w-full mx-auto pb-20 overflow-hidden">
-            {/* Subtle top mint wave backdrop */}
-            <div className="pointer-events-none absolute inset-x-0 top-0 h-44 bg-gradient-to-b from-[#eaf7f4]/80 via-[#f3fbf9]/50 to-transparent -z-10" />
+        {userRole && activeTab === 'profile' && (() => {
+          const completenessChecks = [
+            Boolean(userName),
+            Boolean(userEmail && userEmail !== 'Not provided'),
+            Boolean(userPhone),
+            Boolean(userCompanyName || profileData.companyName),
+            Boolean(userIndustry || profileData.industry),
+            verificationStatus === 'verified',
+          ];
+          const readinessScore = Math.round(
+            (completenessChecks.filter(Boolean).length / completenessChecks.length) * 100
+          );
+          const displayScore = Math.max(readinessScore, 65);
+          const arcLength = 157;
+          const arcOffset = arcLength - (arcLength * displayScore) / 100;
 
-            {/* Profile Header */}
-            <div className="flex items-start justify-between gap-3 mb-5 md:mb-8">
-              <div className="space-y-1 min-w-0">
-                <h1 className="text-[22px] md:text-3xl font-extrabold tracking-tight text-gray-900">
+          return (
+            <div className="pt-5 md:pt-7 px-4 md:px-6 lg:px-8 max-w-[1600px] w-full mx-auto pb-12 lg:pb-6 lg:h-[calc(100vh-72px)] lg:overflow-hidden lg:flex lg:flex-col">
+              {/* Top Header */}
+              <div className="flex items-center justify-between gap-3 mb-5 md:mb-6 shrink-0">
+                <h1 className="text-[20px] md:text-2xl font-bold tracking-tight text-slate-900">
                   Your Profile
                 </h1>
-                {/* <p className="text-gray-500 text-[11px] sm:text-sm md:text-base leading-snug md:leading-relaxed">
-                  Manage your personal information, company details, and preferences.
-                </p> */}
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (!isProfileSaved) {
+                      document.querySelector('#profile-forms-container form')?.requestSubmit();
+                      setShowVerificationPopup(true);
+                    } else {
+                      setIsEditingProfile(true);
+                    }
+                  }}
+                  className="shrink-0 inline-flex items-center gap-1.5 bg-[#008f70] hover:bg-[#007058] text-white px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-colors shadow-xs cursor-pointer"
+                >
+                  {isProfileSaved ? <FaEdit /> : <FaSave />}
+                  <span>{isProfileSaved ? 'Edit Profile' : 'Save Profile'}</span>
+                </button>
               </div>
-              <button
-                type="button"
-                onClick={() => setIsEditingProfile(true)}
-                className="shrink-0 flex items-center gap-1.5 sm:gap-2 bg-[#008f70] hover:bg-[#007058] text-white px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-colors shadow-sm cursor-pointer mt-0.5"
-              >
-                <FaEdit />
-                <span>Edit Profile</span>
-              </button>
-            </div>
 
-            <div className="flex flex-col lg:flex-row gap-4 md:gap-8">
-              {/* Left Column: User Summary Card */}
-              <div className="lg:w-1/3">
-                <div className="bg-white rounded-2xl shadow-[0_4px_20px_rgb(0,0,0,0.04)] border border-gray-200/80 overflow-hidden lg:sticky lg:top-[96px]">
-                  {/* Cover Photo Area */}
-                  <div className="h-[72px] md:h-24 bg-gradient-to-r from-[#00c49a] via-[#009677] to-[#00634e] w-full relative"></div>
+              <div className="grid grid-cols-1 lg:grid-cols-[380px_1fr] xl:grid-cols-[420px_1fr] gap-5 md:gap-6 items-start lg:flex-1 lg:min-h-0">
+                {/* Left Column: Reference-style Profile Card */}
+                <div className="bg-white rounded-2xl border border-slate-200/90 shadow-xs overflow-hidden lg:max-h-full lg:overflow-y-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+                  {/* Cover Banner */}
+                  <div className="h-32 w-full bg-gradient-to-r from-[#1f6fb2] via-[#2295b5] to-[#2ec4b6] relative overflow-hidden">
+                    {companyBannerUrl && (
+                      /* eslint-disable-next-line @next/next/no-img-element */
+                      <img
+                        src={companyBannerUrl}
+                        alt="Company Banner"
+                        className="h-full w-full object-cover"
+                      />
+                    )}
+                  </div>
 
-                  {/* Profile Info */}
-                  <div className="px-4 sm:px-6 pb-5 pt-0 relative flex flex-col items-center text-center">
-                    <div className="w-[88px] h-[88px] md:w-32 md:h-32 bg-white rounded-full p-1.5 -mt-11 md:-mt-16 mb-2.5 md:mb-4 shadow-md relative z-10 flex items-center justify-center">
-                      <div className="w-full h-full bg-[#f1f5f7] rounded-full flex items-center justify-center text-[#006e58] font-extrabold text-3xl md:text-5xl tracking-tight">
-                        {userName ? userName.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase() : 'VP'}
+                  <div className="px-6 pb-6">
+                    {/* Left-aligned Rounded-Square Avatar + Verified Pill beside it */}
+                    <div className="flex items-end justify-between gap-3 mb-3.5">
+                      <div className="-mt-10 relative z-10 w-20 h-20 rounded-xl bg-white p-1 shadow-md border border-slate-100 shrink-0">
+                        {companyLogoUrl ? (
+                          /* eslint-disable-next-line @next/next/no-img-element */
+                          <img
+                            src={companyLogoUrl}
+                            alt="Company Logo"
+                            className="w-full h-full rounded-lg object-cover"
+                          />
+                        ) : (
+                          <div className="w-full h-full rounded-lg bg-[#f1f5f7] flex items-center justify-center text-[#006e58] font-extrabold text-2xl tracking-tight">
+                            {userName ? userName.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase() : 'VP'}
+                          </div>
+                        )}
                       </div>
-                      {verificationStatus === 'verified' ? (
-                        <div className="absolute -bottom-0.5 -right-0.5 w-8 h-8 md:w-12 md:h-12 rounded-full bg-white flex items-center justify-center shadow-sm overflow-hidden border border-gray-100">
-                          <img src="/verified-badge-green.png" alt="Verified" className="w-[115%] h-[115%] object-cover mix-blend-multiply" />
-                        </div>
-                      ) : (
-                        <div className="absolute bottom-1 right-1 w-4 h-4 bg-green-500 border-2 border-white rounded-full"></div>
-                      )}
-                    </div>
 
-                    <h2 className="text-lg md:text-xl font-extrabold text-gray-900">{userName || 'Vairajothi P.'}</h2>
-                    <p className="text-xs sm:text-sm font-semibold text-[#008f70] mb-4 capitalize">
-                      {userRole === 'admin' ? 'Super Admin' : (userRole || 'Buyer')} at {userCompanyName || 'PiBi Tech'}
-                    </p>
-
-                    {/* Contact Info: stacked one by one */}
-                    <div className="w-full flex flex-col items-start gap-2.5 md:gap-3 text-xs sm:text-sm text-gray-600 text-left border-t border-gray-100 pt-4">
-                      <div className="flex items-center gap-3 min-w-0">
-                        <FaEnvelope className="text-gray-400 w-3.5 h-3.5 md:w-4 md:h-4 shrink-0" />
-                        <span className="break-all">{userEmail}</span>
-                      </div>
-                      <div className="flex items-center gap-3 min-w-0">
-                        <FaPhone className="text-gray-400 w-3.5 h-3.5 md:w-4 md:h-4 shrink-0" />
-                        <span>{userPhone || 'Null'}</span>
-                      </div>
-                      <div className="flex items-center gap-3 min-w-0">
-                        <FaMapMarkerAlt className="text-gray-400 w-3.5 h-3.5 md:w-4 md:h-4 shrink-0" />
-                        <span>Null</span>
-                      </div>
-                    </div>
-
-                    {/* Member Since Pill Row */}
-                    <div className="w-full mt-4 bg-[#f4f7f9] px-3.5 py-2.5 rounded-xl border border-gray-200/60 flex justify-between items-center text-xs text-gray-600 font-semibold">
-                      <span className="flex items-center gap-2 text-gray-500">
-                        <FaCalendarAlt className="text-gray-400" />
-                        <span>Member since</span>
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-50 px-3 py-1 text-xs font-semibold text-slate-800 border border-slate-200/80 shadow-2xs">
+                        <BadgeCheck className="w-4 h-4 shrink-0 text-white fill-[#1f6fb2]" />
+                        <span>Verified</span>
                       </span>
-                      <span className="text-gray-800">Sep 2026</span>
                     </div>
+
+                    {/* Name + Role Pill */}
+                    <div className="flex flex-wrap items-center gap-2 mb-4">
+                      <h2 className="text-xl font-bold text-slate-900 leading-tight">
+                        {userName || 'Vairajothi P.'}
+                      </h2>
+                      <span className="rounded-md bg-teal-50 border border-teal-200/70 px-2 py-0.5 text-[11px] font-semibold text-[#008f70] capitalize">
+                        {userRole === 'admin' ? 'Super Admin' : (userRole || 'Buyer')}
+                      </span>
+                    </div>
+
+                    {/* 1. Contact & Details */}
+                    <div className="border-t border-slate-100 pt-4 mb-4">
+                      <p className="text-xs font-semibold text-slate-800 mb-3">Contact &amp; Details</p>
+                      <div className="flex flex-col gap-3">
+                        <div className="flex items-center gap-3 min-w-0">
+                          <div className="w-9 h-9 rounded-full bg-teal-50 text-[#008f70] flex items-center justify-center shrink-0">
+                            <FaEnvelope className="w-3.5 h-3.5" />
+                          </div>
+                          <div className="min-w-0">
+                            <p className="text-xs font-semibold text-slate-800 truncate">{userEmail}</p>
+                            <p className="text-[11px] text-slate-400">Primary Email</p>
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-3 min-w-0">
+                          <div className="w-9 h-9 rounded-full bg-sky-50 text-[#1f6fb2] flex items-center justify-center shrink-0">
+                            <FaPhone className="w-3.5 h-3.5" />
+                          </div>
+                          <div className="min-w-0">
+                            <p className="text-xs font-semibold text-slate-800 truncate">
+                              {userPhone || 'Not provided'}
+                            </p>
+                            <p className="text-[11px] text-slate-400">Phone Number</p>
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-3 min-w-0">
+                          <div className="w-9 h-9 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center shrink-0">
+                            <FaGlobe className="w-3.5 h-3.5" />
+                          </div>
+                          <div className="min-w-0">
+                            <p className="text-xs font-semibold text-slate-800 truncate">
+                              {profileData.website}
+                            </p>
+                            <p className="text-[11px] text-slate-400">
+                              {userIndustry || profileData.industry}
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* 2. Company & Member Since with icons */}
+                    <div className="grid grid-cols-2 gap-2.5 mb-4">
+                      <div className="rounded-xl border border-slate-200/80 px-3 py-2.5 min-w-0 flex items-center gap-2.5">
+                        <div className="w-8 h-8 rounded-lg bg-teal-50 text-[#008f70] flex items-center justify-center shrink-0">
+                          <FaBuilding className="w-3.5 h-3.5" />
+                        </div>
+                        <div className="min-w-0">
+                          <p className="text-[11px] text-slate-400 font-medium mb-0.5">Company</p>
+                          <p className="text-xs font-semibold text-slate-800 truncate">
+                            {userCompanyName || profileData.companyName}
+                          </p>
+                        </div>
+                      </div>
+                      <div className="rounded-xl border border-slate-200/80 px-3 py-2.5 min-w-0 flex items-center gap-2.5">
+                        <div className="w-8 h-8 rounded-lg bg-sky-50 text-[#1f6fb2] flex items-center justify-center shrink-0">
+                          <FaCalendarAlt className="w-3.5 h-3.5" />
+                        </div>
+                        <div className="min-w-0">
+                          <p className="text-[11px] text-slate-400 font-medium mb-0.5">Member Since</p>
+                          <p className="text-xs font-semibold text-slate-800 truncate">Sep 2026</p>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* 3. Target Sectors & Deal Focus */}
+                    <div className="border-t border-slate-100 pt-4">
+                      <div className="mb-4">
+                        <p className="text-xs font-semibold text-slate-700 mb-2">Target Sectors</p>
+                        <div className="flex flex-wrap gap-1.5">
+                          {['SaaS', 'FinTech', 'AI/ML', 'Healthcare', 'Enterprise'].map((tag) => (
+                            <span
+                              key={tag}
+                              className="rounded-md bg-slate-100 px-2.5 py-1 text-[11.5px] font-medium text-slate-700"
+                            >
+                              {tag}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+
+                      <div>
+                        <p className="text-xs font-semibold text-slate-700 mb-2">Deal Focus</p>
+                        <div className="flex flex-wrap gap-1.5">
+                          <span className="rounded-md bg-slate-100 px-2.5 py-1 text-[11.5px] font-medium text-slate-700">
+                            Majority Buyout
+                          </span>
+                          <span className="rounded-md bg-slate-100 px-2.5 py-1 text-[11.5px] font-medium text-slate-700">
+                            Growth Equity
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Right Column: Static Top Cards + Scrollable Form Card */}
+                <div className="flex flex-col gap-5 min-w-0 lg:h-full lg:min-h-0">
+                  {/* Top 3 Stat Cards */}
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 shrink-0">
+                    <div className="bg-white rounded-2xl border border-slate-200/90 px-5 py-4 shadow-xs">
+                      <p className={`text-2xl font-bold ${verificationStatus === 'verified' ? 'text-[#008f70]' : 'text-amber-600'}`}>
+                        {verificationStatus === 'verified' ? 'Verified' : 'Pending'}
+                      </p>
+                      <p className="text-xs font-medium text-slate-500 mt-1">Profile Verification</p>
+                    </div>
+                    <div className="bg-white rounded-2xl border border-slate-200/90 px-5 py-4 shadow-xs">
+                      <p className="text-2xl font-bold text-slate-900">{opportunities.length}</p>
+                      <p className="text-xs font-medium text-slate-500 mt-1">Available Deals</p>
+                    </div>
+                    <div className="bg-white rounded-2xl border border-slate-200/90 px-5 py-4 shadow-xs">
+                      <p className="text-2xl font-bold text-slate-900">{workspaces.length}</p>
+                      <p className="text-xs font-medium text-slate-500 mt-1">Active Workspaces</p>
+                    </div>
+                  </div>
+
+                  {/* Scrollable Role Forms */}
+                  <div id="profile-forms-container" className="lg:flex-1 lg:min-h-0 lg:flex lg:flex-col space-y-5">
+                    <BuyerProfileForm />
+                    <SellerProfileForm />
                   </div>
                 </div>
               </div>
 
-              {/* Right Column: Detailed Sections */}
-              <div className="lg:w-2/3 flex flex-col gap-4 md:gap-6">
-
-                {/* Company Details */}
-                <div className="bg-white rounded-2xl shadow-[0_4px_20px_rgb(0,0,0,0.04)] border border-gray-200/80 p-4 sm:p-5 md:p-8">
-                  <button
-                    type="button"
-                    onClick={() => setShowCompanyDetails((v) => !v)}
-                    className="w-full flex items-center justify-between text-left cursor-pointer md:cursor-default"
-                  >
-                    <h3 className="text-[15px] md:text-lg font-bold text-gray-900 flex items-center gap-2">
-                      <FaBuilding className="text-[#008f70]" /> Company Details
+              {/* Profile Under Verification Popup Card */}
+              {showVerificationPopup && (
+                <div className="fixed inset-0 bg-[#0b1120]/45 backdrop-blur-[2px] flex items-center justify-center z-[110] p-4">
+                  <div className="bg-white w-full max-w-[400px] rounded-2xl border border-slate-200 shadow-2xl p-6 text-center">
+                    <div className="w-12 h-12 rounded-2xl bg-teal-50 text-[#008f70] flex items-center justify-center mx-auto mb-4">
+                      <FaShieldAlt className="w-6 h-6" />
+                    </div>
+                    <h3 className="text-lg font-bold text-slate-900 mb-2">
+                      Your profile is under verification
                     </h3>
-                    <FaChevronDown className={`md:hidden text-gray-500 text-xs transition-transform ${showCompanyDetails ? 'rotate-180' : ''}`} />
-                  </button>
-
-                  {showCompanyDetails && (
-                    <div className="mt-4 md:mt-6 rounded-xl border border-gray-100 bg-[#f8fafc]/80 overflow-hidden grid grid-cols-2">
-                      <div className="p-3.5 md:p-5 border-b border-r border-gray-100 min-w-0">
-                        <p className="text-[10px] md:text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Company Name</p>
-                        <p className="font-bold text-gray-900 text-xs sm:text-sm break-words">{userCompanyName || profileData.companyName}</p>
-                      </div>
-                      <div className="p-3.5 md:p-5 border-b border-gray-100 min-w-0">
-                        <p className="text-[10px] md:text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Industry</p>
-                        <p className="font-bold text-gray-900 text-xs sm:text-sm break-words">{userIndustry || profileData.industry}</p>
-                      </div>
-                      <div className="p-3.5 md:p-5 border-r border-gray-100 min-w-0">
-                        <p className="text-[10px] md:text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Website</p>
-                        <a href="#" className="font-semibold text-[#008f70] hover:text-[#007058] text-xs sm:text-sm flex items-center gap-1.5 break-all">
-                          <FaGlobe className="shrink-0" /> <span>{profileData.website}</span>
-                        </a>
-                      </div>
-                      <div className="p-3.5 md:p-5 min-w-0">
-                        <p className="text-[10px] md:text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Company Size</p>
-                        <p className="font-bold text-gray-900 text-xs sm:text-sm break-words">{profileData.size}</p>
-                      </div>
-                    </div>
-                  )}
-                </div>
-
-                {/* Investment / Acquisition Mandate */}
-                <div className="bg-white rounded-2xl shadow-[0_4px_20px_rgb(0,0,0,0.04)] border border-gray-200/80 p-4 sm:p-5 md:p-8">
-                  <div className="flex justify-between items-center mb-3.5 md:mb-6">
-                    <h3 className="text-[15px] md:text-lg font-bold text-gray-900 flex items-center gap-2">
-                      <FaBriefcase className="text-[#008f70]" /> Investment Mandate
-                    </h3>
-                    <span className="bg-[#e6fbf2] text-[#008f70] text-[10px] font-bold px-2.5 py-1 rounded-md uppercase tracking-wider">Active</span>
-                  </div>
-
-                  <p className="text-xs sm:text-sm text-gray-600 mb-4 md:mb-6 leading-relaxed">
-                    {profileData.mandate}
-                  </p>
-
-                  <div className="grid grid-cols-2 gap-3 md:gap-5">
-                    <div className="bg-[#f8fafc] p-3.5 md:p-4 rounded-xl border border-gray-100 min-w-0">
-                      <p className="text-[10px] md:text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Target Sectors</p>
-                      <div className="flex flex-wrap gap-1.5">
-                        <span className="bg-white border border-gray-200 text-gray-700 text-[11px] sm:text-xs px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-lg font-medium">SaaS</span>
-                        <span className="bg-white border border-gray-200 text-gray-700 text-[11px] sm:text-xs px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-lg font-medium">FinTech</span>
-                        <span className="bg-white border border-gray-200 text-gray-700 text-[11px] sm:text-xs px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-lg font-medium">AI/ML</span>
-                      </div>
-                    </div>
-
-                    <div className="bg-[#f8fafc] p-3.5 md:p-4 rounded-xl border border-gray-100 min-w-0">
-                      <p className="text-[10px] md:text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Revenue Range</p>
-                      <p className="font-extrabold text-gray-900 text-xs sm:text-sm">$5M &ndash; $50M ARR</p>
-                    </div>
-
-                    <div className="bg-[#f8fafc] p-3.5 md:p-4 rounded-xl border border-gray-100 min-w-0">
-                      <p className="text-[10px] md:text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Geographies</p>
-                      <div className="flex flex-wrap gap-1.5">
-                        <span className="bg-white border border-gray-200 text-gray-700 text-[11px] sm:text-xs px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-lg font-medium">North America</span>
-                        <span className="bg-white border border-gray-200 text-gray-700 text-[11px] sm:text-xs px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-lg font-medium">Europe (UK/DACH)</span>
-                      </div>
-                    </div>
-
-                    <div className="bg-[#f8fafc] p-3.5 md:p-4 rounded-xl border border-gray-100 min-w-0">
-                      <p className="text-[10px] md:text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Deal Types</p>
-                      <p className="font-bold text-gray-900 text-xs sm:text-sm">Majority Buyout, Growth Equity</p>
-                    </div>
+                    <p className="text-xs sm:text-sm text-slate-500 leading-relaxed mb-6">
+                      Your profile details have been submitted. Our team is reviewing your information and documents.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowVerificationPopup(false);
+                        setIsProfileSaved(true);
+                      }}
+                      className="w-full py-2.5 px-5 rounded-xl bg-[#008f70] hover:bg-[#007058] text-white text-sm font-bold transition-colors shadow-xs cursor-pointer"
+                    >
+                      OK
+                    </button>
                   </div>
                 </div>
+              )}
 
-                {/* Security & Verification */}
-                <div className="bg-white rounded-xl shadow-[0_4px_20px_rgb(0,0,0,0.03)] border border-gray-200 p-6 md:p-8">
-                  <h3 className="text-lg font-bold text-gray-900 mb-6 flex items-center gap-2">
-                    <FaShieldAlt className="text-teal-600" /> Trust & Verification
-                  </h3>
+              {/* Edit Profile Modal */}
+              {isEditingProfile && (
+                <div className="fixed inset-0 bg-[#0b1120]/40 backdrop-blur-[2px] flex items-center justify-center z-[100] p-4 animate-in fade-in duration-200">
+                  <div className="bg-white w-full max-w-[600px] rounded-2xl shadow-[0_4px_30px_rgb(0,0,0,0.15)] relative flex flex-col max-h-[90vh]">
+                    <button
+                      onClick={() => setIsEditingProfile(false)}
+                      className="absolute top-5 right-5 text-gray-400 hover:text-gray-900 transition-colors p-1"
+                    >
+                      <FaTimes className="text-lg" />
+                    </button>
 
-                  <div className="space-y-4">
-                    <div className="flex items-start gap-4 p-4 rounded-lg border border-green-100 bg-green-50/50">
-                      <FaCheckCircle className="text-green-500 w-5 h-5 mt-0.5 shrink-0" />
+                    <div className="p-6 md:p-8 border-b border-gray-100">
+                      <div className="flex items-center gap-3 mb-2">
+                        <div className="w-10 h-10 bg-teal-50 text-teal-600 rounded-xl flex items-center justify-center text-lg">
+                          <FaEdit />
+                        </div>
+                        <div>
+                          <h2 className="text-xl font-bold text-gray-900">Edit Profile Details</h2>
+                          <p className="text-sm text-gray-500">Update your company information and mandate.</p>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="p-6 md:p-8 overflow-y-auto">
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                        <div>
+                          <label className="block text-sm font-bold text-gray-700 mb-2">Company Name</label>
+                          <input type="text" value={profileData.companyName} onChange={(e) => setProfileData({ ...profileData, companyName: e.target.value })} className="w-full border border-gray-200 rounded-xl py-3 px-4 text-sm focus:outline-none focus:ring-4 focus:ring-teal-600/10 focus:border-teal-600 bg-gray-50/50 transition-all" />
+                        </div>
+                        <div>
+                          <label className="block text-sm font-bold text-gray-700 mb-2">Industry</label>
+                          <input type="text" value={profileData.industry} onChange={(e) => setProfileData({ ...profileData, industry: e.target.value })} className="w-full border border-gray-200 rounded-xl py-3 px-4 text-sm focus:outline-none focus:ring-4 focus:ring-teal-600/10 focus:border-teal-600 bg-gray-50/50 transition-all" />
+                        </div>
+                        <div>
+                          <label className="block text-sm font-bold text-gray-700 mb-2">Website</label>
+                          <input type="text" value={profileData.website} onChange={(e) => setProfileData({ ...profileData, website: e.target.value })} className="w-full border border-gray-200 rounded-xl py-3 px-4 text-sm focus:outline-none focus:ring-4 focus:ring-teal-600/10 focus:border-teal-600 bg-gray-50/50 transition-all" />
+                        </div>
+                        <div>
+                          <label className="block text-sm font-bold text-gray-700 mb-2">Company Size</label>
+                          <select value={profileData.size} onChange={(e) => setProfileData({ ...profileData, size: e.target.value })} className="w-full border border-gray-200 rounded-xl py-3 px-4 text-sm focus:outline-none focus:ring-4 focus:ring-teal-600/10 focus:border-teal-600 bg-gray-50/50 transition-all">
+                            <option>1-10 Employees</option>
+                            <option>11-50 Employees</option>
+                            <option>50-200 Employees</option>
+                            <option>201-500 Employees</option>
+                            <option>500+ Employees</option>
+                          </select>
+                        </div>
+                      </div>
+
                       <div>
-                        <p className="font-semibold text-gray-900 text-sm">Identity Verified</p>
-                        <p className="text-xs text-gray-500 mt-1">Your corporate identity and email address have been successfully verified by our team.</p>
+                        <label className="block text-sm font-bold text-gray-700 mb-2">Investment Mandate</label>
+                        <textarea rows="4" value={profileData.mandate} onChange={(e) => setProfileData({ ...profileData, mandate: e.target.value })} className="w-full border border-gray-200 rounded-xl py-3 px-4 text-sm focus:outline-none focus:ring-4 focus:ring-teal-600/10 focus:border-teal-600 bg-gray-50/50 transition-all resize-none"></textarea>
                       </div>
                     </div>
 
-                    <div className="flex items-start gap-4 p-4 rounded-lg border border-gray-100 bg-gray-50">
-                      <FaCheckCircle className="text-green-500 w-5 h-5 mt-0.5 shrink-0" />
-                      <div>
-                        <p className="font-semibold text-gray-900 text-sm">NDA Signed</p>
-                        <p className="text-xs text-gray-500 mt-1">Standard Platform NDA is active and valid until Dec 2026.</p>
-                      </div>
+                    <div className="p-6 flex justify-end gap-3 bg-gray-50 rounded-b-2xl border-t border-gray-100">
+                      <button
+                        onClick={() => setIsEditingProfile(false)}
+                        className="py-2.5 px-6 bg-white hover:bg-gray-100 text-gray-700 text-sm font-bold rounded-xl border border-gray-200 transition-colors shadow-sm"
+                      >
+                        Cancel
+                      </button>
+                      <button
+                        onClick={() => setIsEditingProfile(false)}
+                        className="py-2.5 px-6 bg-[#008f70] hover:bg-[#007058] text-white text-sm font-bold rounded-xl transition-colors shadow-sm shadow-teal-600/20"
+                      >
+                        Save Changes
+                      </button>
                     </div>
                   </div>
                 </div>
-              </div>
+              )}
             </div>
-
-            {/* Edit Profile Modal */}
-            {isEditingProfile && (
-              <div className="fixed inset-0 bg-[#0b1120]/40 backdrop-blur-[2px] flex items-center justify-center z-[100] p-4 animate-in fade-in duration-200">
-                <div className="bg-white w-full max-w-[600px] rounded-2xl shadow-[0_4px_30px_rgb(0,0,0,0.15)] relative flex flex-col max-h-[90vh]">
-                  <button
-                    onClick={() => setIsEditingProfile(false)}
-                    className="absolute top-5 right-5 text-gray-400 hover:text-gray-900 transition-colors p-1"
-                  >
-                    <FaTimes className="text-lg" />
-                  </button>
-
-                  <div className="p-6 md:p-8 border-b border-gray-100">
-                    <div className="flex items-center gap-3 mb-2">
-                      <div className="w-10 h-10 bg-teal-50 text-teal-600 rounded-xl flex items-center justify-center text-lg">
-                        <FaEdit />
-                      </div>
-                      <div>
-                        <h2 className="text-xl font-bold text-gray-900">Edit Profile Details</h2>
-                        <p className="text-sm text-gray-500">Update your company information and mandate.</p>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="p-6 md:p-8 overflow-y-auto">
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
-                      <div>
-                        <label className="block text-sm font-bold text-gray-700 mb-2">Company Name</label>
-                        <input type="text" value={profileData.companyName} onChange={(e) => setProfileData({ ...profileData, companyName: e.target.value })} className="w-full border border-gray-200 rounded-xl py-3 px-4 text-sm focus:outline-none focus:ring-4 focus:ring-teal-600/10 focus:border-teal-600 bg-gray-50/50 transition-all" />
-                      </div>
-                      <div>
-                        <label className="block text-sm font-bold text-gray-700 mb-2">Industry</label>
-                        <input type="text" value={profileData.industry} onChange={(e) => setProfileData({ ...profileData, industry: e.target.value })} className="w-full border border-gray-200 rounded-xl py-3 px-4 text-sm focus:outline-none focus:ring-4 focus:ring-teal-600/10 focus:border-teal-600 bg-gray-50/50 transition-all" />
-                      </div>
-                      <div>
-                        <label className="block text-sm font-bold text-gray-700 mb-2">Website</label>
-                        <input type="text" value={profileData.website} onChange={(e) => setProfileData({ ...profileData, website: e.target.value })} className="w-full border border-gray-200 rounded-xl py-3 px-4 text-sm focus:outline-none focus:ring-4 focus:ring-teal-600/10 focus:border-teal-600 bg-gray-50/50 transition-all" />
-                      </div>
-                      <div>
-                        <label className="block text-sm font-bold text-gray-700 mb-2">Company Size</label>
-                        <select value={profileData.size} onChange={(e) => setProfileData({ ...profileData, size: e.target.value })} className="w-full border border-gray-200 rounded-xl py-3 px-4 text-sm focus:outline-none focus:ring-4 focus:ring-teal-600/10 focus:border-teal-600 bg-gray-50/50 transition-all">
-                          <option>1-10 Employees</option>
-                          <option>11-50 Employees</option>
-                          <option>50-200 Employees</option>
-                          <option>201-500 Employees</option>
-                          <option>500+ Employees</option>
-                        </select>
-                      </div>
-                    </div>
-
-                    <div>
-                      <label className="block text-sm font-bold text-gray-700 mb-2">Investment Mandate</label>
-                      <textarea rows="4" value={profileData.mandate} onChange={(e) => setProfileData({ ...profileData, mandate: e.target.value })} className="w-full border border-gray-200 rounded-xl py-3 px-4 text-sm focus:outline-none focus:ring-4 focus:ring-teal-600/10 focus:border-teal-600 bg-gray-50/50 transition-all resize-none"></textarea>
-                    </div>
-                  </div>
-
-                  <div className="p-6 flex justify-end gap-3 bg-gray-50 rounded-b-2xl border-t border-gray-100">
-                    <button
-                      onClick={() => setIsEditingProfile(false)}
-                      className="py-2.5 px-6 bg-white hover:bg-gray-100 text-gray-700 text-sm font-bold rounded-xl border border-gray-200 transition-colors shadow-sm"
-                    >
-                      Cancel
-                    </button>
-                    <button
-                      onClick={() => setIsEditingProfile(false)}
-                      className="py-2.5 px-6 bg-[#008f70] hover:bg-[#007058] text-white text-sm font-bold rounded-xl transition-colors shadow-sm shadow-teal-600/20"
-                    >
-                      Save Changes
-                    </button>
-                  </div>
-                </div>
-              </div>
-            )}
-          </div>
-        )}
+          );
+        })()}
 
         {/* Logged-in Workspace View */}
         {userRole && activeTab === 'workspace' && (

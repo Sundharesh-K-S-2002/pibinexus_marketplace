@@ -36,7 +36,6 @@ export async function POST(req) {
     const country = getVal(payload, 'country')?.toString() || null;
     const stateRegion = getVal(payload, 'stateRegion')?.toString() || null;
     const city = getVal(payload, 'city')?.toString() || null;
-    const sellerRole = getVal(payload, 'sellerRole')?.toString() || null;
     const buyerSubRole = getVal(payload, 'buyerSubRole')?.toString() || null;
 
     attemptedEmail = email;
@@ -144,7 +143,6 @@ export async function POST(req) {
     if (isSellerSide) {
       await db.insert(sellerProfiles).values({
         userId: newUser.id,
-        sellerRole: sellerRole || normalizedRole,
       });
     } else {
       await db.insert(buyerProfiles).values({
@@ -153,8 +151,11 @@ export async function POST(req) {
       });
     }
 
-    // Consume verified OTP row so it cannot be replayed
-    await db.delete(emailOtps).where(eq(emailOtps.email, email));
+    // Mark verified OTP as consumed (expire immediately) while keeping row for audit trail
+    await db
+      .update(emailOtps)
+      .set({ expiresAt: new Date(0) })
+      .where(eq(emailOtps.id, verifiedOtp.id));
 
     await logAuthActivity({
       userId: newUser.id,
