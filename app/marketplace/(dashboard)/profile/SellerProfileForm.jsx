@@ -1,6 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { Country, State, City } from "country-state-city";
+import { Eye, X } from "lucide-react";
 import {
   FaBriefcase,
   FaBuilding,
@@ -8,7 +10,6 @@ import {
   FaCloudUploadAlt,
   FaExternalLinkAlt,
   FaFileAlt,
-  FaSave,
   FaSpinner,
 } from "react-icons/fa";
 
@@ -17,6 +18,9 @@ const EMPTY_FORM = {
   licenseNumber: "",
   proofOfAuthorityUrl: "",
   additionalDocumentUrl: "",
+  // company media
+  companyLogoUrl: "",
+  companyBannerUrl: "",
   // companies
   companyName: "",
   companyType: "",
@@ -34,6 +38,7 @@ export function SellerProfileForm() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [uploadingDoc, setUploadingDoc] = useState(null);
+  const [previewDoc, setPreviewDoc] = useState(null);
   const [feedback, setFeedback] = useState({ type: "", text: "" });
 
   useEffect(() => {
@@ -50,6 +55,8 @@ export function SellerProfileForm() {
           licenseNumber: u.sellerProfile?.licenseNumber || "",
           proofOfAuthorityUrl: u.sellerProfile?.proofOfAuthorityUrl || "",
           additionalDocumentUrl: u.sellerProfile?.additionalDocumentUrl || "",
+          companyLogoUrl: u.company?.logoUrl || "",
+          companyBannerUrl: u.company?.bannerUrl || "",
           companyName: u.company?.name || u.companyName || "",
           companyType: u.company?.companyType || "",
           companyDescription: u.company?.description || "",
@@ -67,6 +74,27 @@ export function SellerProfileForm() {
       active = false;
     };
   }, []);
+
+  const allCountries = useMemo(() => Country.getAllCountries(), []);
+  const selectedCountry = useMemo(
+    () => allCountries.find((c) => c.name === form.country),
+    [allCountries, form.country]
+  );
+  const availableStates = useMemo(
+    () => (selectedCountry ? State.getStatesOfCountry(selectedCountry.isoCode) : []),
+    [selectedCountry]
+  );
+  const selectedState = useMemo(
+    () => availableStates.find((s) => s.name === form.stateRegion),
+    [availableStates, form.stateRegion]
+  );
+  const availableCities = useMemo(
+    () =>
+      selectedCountry && selectedState
+        ? City.getCitiesOfState(selectedCountry.isoCode, selectedState.isoCode)
+        : [],
+    [selectedCountry, selectedState]
+  );
 
   if (loading) {
     return (
@@ -110,6 +138,29 @@ export function SellerProfileForm() {
     }
   };
 
+  const handleCompanyImageSelect = (file, fieldKey, label) => {
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      setFeedback({ type: "error", text: `Please select a valid image file for ${label}.` });
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      setFeedback({ type: "error", text: `${label} must be under 5 MB.` });
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      const dataUrl = typeof reader.result === "string" ? reader.result : "";
+      if (!dataUrl) return;
+      setForm((prev) => ({ ...prev, [fieldKey]: dataUrl }));
+      window.dispatchEvent(
+        new CustomEvent("company-media-updated", { detail: { [fieldKey]: dataUrl } })
+      );
+      setFeedback({ type: "success", text: `${label} updated.` });
+    };
+    reader.readAsDataURL(file);
+  };
+
   const handleSave = async (e) => {
     e.preventDefault();
     setFeedback({ type: "", text: "" });
@@ -137,12 +188,9 @@ export function SellerProfileForm() {
   const labelClass = "block text-xs font-bold text-gray-600 uppercase tracking-wider mb-1.5";
 
   return (
-    <form
-      onSubmit={handleSave}
-      className="bg-white rounded-2xl shadow-[0_4px_20px_rgb(0,0,0,0.04)] border border-gray-200/80 p-5 sm:p-6 md:p-8 space-y-6"
-    >
-      {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-gray-100 pb-4">
+    <div className="flex flex-col lg:h-full lg:min-h-0">
+      {/* Header outside the card */}
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-3 px-1 shrink-0">
         <div>
           <h3 className="text-base md:text-lg font-bold text-gray-900 flex items-center gap-2">
             <FaBriefcase className="text-[#1f6fb2]" />
@@ -157,6 +205,11 @@ export function SellerProfileForm() {
         </span>
       </div>
 
+      <form
+        onSubmit={handleSave}
+        className="bg-white rounded-2xl shadow-[0_4px_20px_rgb(0,0,0,0.04)] border border-gray-200/80 p-5 sm:p-6 md:p-8 space-y-6 lg:flex-1 lg:min-h-0 lg:overflow-y-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
+      >
+
       {feedback.text && (
         <div
           className={`flex items-center gap-2 px-4 py-3 rounded-xl text-sm font-medium border ${
@@ -170,16 +223,79 @@ export function SellerProfileForm() {
         </div>
       )}
 
-      {/* License / Registration Number */}
-      <div>
-        <label className={labelClass}>License / Registration Number</label>
-        <input
-          type="text"
-          value={form.licenseNumber}
-          onChange={(e) => setForm({ ...form, licenseNumber: e.target.value })}
-          placeholder="e.g. CIN / SEBI / Broker License No."
-          className={inputClass}
-        />
+      {/* Company Profile Photo: Logo & Banner */}
+      <div className="space-y-4 border-t border-gray-100 pt-5">
+        <h4 className="text-sm font-bold text-gray-900 flex items-center gap-2">
+          <FaCloudUploadAlt className="text-[#1f6fb2] text-xs" />
+          <span>Company Profile Photo</span>
+        </h4>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          {[
+            {
+              key: "company_logo",
+              fieldKey: "companyLogoUrl",
+              label: "Company Logo",
+              hint: "Square PNG, JPG, or WEBP (recommended 400x400, max 5MB).",
+              previewClass: "w-20 h-20 rounded-xl object-cover border border-gray-200 bg-white",
+            },
+            {
+              key: "company_banner",
+              fieldKey: "companyBannerUrl",
+              label: "Company Banner",
+              hint: "Wide PNG, JPG, or WEBP (recommended 1200x360, max 5MB).",
+              previewClass: "w-full h-20 rounded-xl object-cover border border-gray-200 bg-white",
+            },
+          ].map(({ key, fieldKey, label, hint, previewClass }) => {
+            const imgUrl = form[fieldKey];
+            return (
+              <div
+                key={key}
+                className="rounded-xl border border-dashed border-gray-300 bg-gray-50/70 p-4 flex flex-col justify-between gap-3"
+              >
+                <div>
+                  <p className="text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">
+                    {label}
+                  </p>
+                  <p className="text-[11px] text-gray-400 leading-snug">{hint}</p>
+                </div>
+
+                {imgUrl && (
+                  <div className="flex items-center justify-between gap-3">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={imgUrl} alt={label} className={previewClass} />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setForm((prev) => ({ ...prev, [fieldKey]: "" }));
+                        window.dispatchEvent(
+                          new CustomEvent("company-media-updated", { detail: { [fieldKey]: "" } })
+                        );
+                      }}
+                      className="text-xs font-semibold text-red-600 hover:text-red-700 shrink-0 cursor-pointer"
+                    >
+                      Remove
+                    </button>
+                  </div>
+                )}
+
+                <label className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-gray-200 bg-white hover:bg-gray-50 text-xs font-bold text-gray-700 cursor-pointer transition-colors shadow-xs">
+                  <FaCloudUploadAlt className="text-[#1f6fb2]" />
+                  <span>{imgUrl ? `Change ${label}` : `Upload ${label}`}</span>
+                  <input
+                    type="file"
+                    accept="image/png,image/jpeg,image/webp"
+                    className="hidden"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      e.target.value = "";
+                      handleCompanyImageSelect(file, fieldKey, label);
+                    }}
+                  />
+                </label>
+              </div>
+            );
+          })}
+        </div>
       </div>
 
       {/* Company Information */}
@@ -249,35 +365,89 @@ export function SellerProfileForm() {
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div>
             <label className={labelClass}>Country</label>
-            <input
-              type="text"
+            <select
               value={form.country}
-              onChange={(e) => setForm({ ...form, country: e.target.value })}
-              placeholder="e.g. India"
+              onChange={(e) =>
+                setForm({
+                  ...form,
+                  country: e.target.value,
+                  stateRegion: "",
+                  city: "",
+                })
+              }
               className={inputClass}
-            />
+            >
+              <option value="">Select Country</option>
+              {allCountries.map((c) => (
+                <option key={c.isoCode} value={c.name}>
+                  {c.name}
+                </option>
+              ))}
+            </select>
           </div>
           <div>
             <label className={labelClass}>State / Region</label>
-            <input
-              type="text"
+            <select
               value={form.stateRegion}
-              onChange={(e) => setForm({ ...form, stateRegion: e.target.value })}
-              placeholder="e.g. Tamil Nadu"
-              className={inputClass}
-            />
+              disabled={!selectedCountry || availableStates.length === 0}
+              onChange={(e) =>
+                setForm({
+                  ...form,
+                  stateRegion: e.target.value,
+                  city: "",
+                })
+              }
+              className={`${inputClass} disabled:opacity-60 disabled:cursor-not-allowed`}
+            >
+              <option value="">
+                {!selectedCountry
+                  ? "Select Country first"
+                  : availableStates.length === 0
+                    ? "No states available"
+                    : "Select State / Region"}
+              </option>
+              {availableStates.map((s) => (
+                <option key={s.isoCode} value={s.name}>
+                  {s.name}
+                </option>
+              ))}
+            </select>
           </div>
           <div>
             <label className={labelClass}>City</label>
-            <input
-              type="text"
+            <select
               value={form.city}
+              disabled={!selectedState || availableCities.length === 0}
               onChange={(e) => setForm({ ...form, city: e.target.value })}
-              placeholder="e.g. Chennai"
-              className={inputClass}
-            />
+              className={`${inputClass} disabled:opacity-60 disabled:cursor-not-allowed`}
+            >
+              <option value="">
+                {!selectedState
+                  ? "Select State first"
+                  : availableCities.length === 0
+                    ? "No cities available"
+                    : "Select City"}
+              </option>
+              {availableCities.map((ct) => (
+                <option key={`${ct.name}-${ct.latitude}`} value={ct.name}>
+                  {ct.name}
+                </option>
+              ))}
+            </select>
           </div>
         </div>
+      </div>
+
+      {/* License / Registration Number */}
+      <div className="border-t border-gray-100 pt-5">
+        <label className={labelClass}>License / Registration Number</label>
+        <input
+          type="text"
+          value={form.licenseNumber}
+          onChange={(e) => setForm({ ...form, licenseNumber: e.target.value })}
+          placeholder="e.g. CIN / SEBI / Broker License No."
+          className={inputClass}
+        />
       </div>
 
       {/* Supporting Documents (Supabase Bucket Upload) */}
@@ -315,24 +485,6 @@ export function SellerProfileForm() {
                   <p className="text-[11px] text-gray-400 leading-snug">{hint}</p>
                 </div>
 
-                {currentUrl && (
-                  <div className="flex items-center justify-between gap-2 rounded-lg bg-emerald-50 border border-emerald-200 px-3 py-2 text-xs text-emerald-800">
-                    <span className="inline-flex items-center gap-1.5 font-semibold truncate">
-                      <FaCheckCircle className="text-emerald-600 shrink-0" />
-                      Uploaded
-                    </span>
-                    <a
-                      href={currentUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 font-semibold text-[#1f6fb2] hover:underline shrink-0"
-                    >
-                      <span>View</span>
-                      <FaExternalLinkAlt className="text-[10px]" />
-                    </a>
-                  </div>
-                )}
-
                 <label
                   className={`inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold border transition-all cursor-pointer ${
                     isUploading
@@ -363,22 +515,111 @@ export function SellerProfileForm() {
                     }}
                   />
                 </label>
+
+                {currentUrl && (() => {
+                  const isImage =
+                    /\.(png|jpe?g|webp|gif)(\?.*)?$/i.test(currentUrl) ||
+                    currentUrl.startsWith("data:image/");
+                  return (
+                    <button
+                      type="button"
+                      onClick={() => setPreviewDoc({ url: currentUrl, label })}
+                      className="group w-full text-left rounded-lg border border-emerald-200 bg-white hover:border-[#1f6fb2]/50 overflow-hidden transition-all shadow-2xs cursor-pointer"
+                    >
+                      {isImage ? (
+                        <div className="relative h-28 w-full bg-slate-100 overflow-hidden">
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img
+                            src={currentUrl}
+                            alt={label}
+                            className="h-full w-full object-cover group-hover:scale-[1.02] transition-transform duration-200"
+                          />
+                          <div className="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1 text-[11px] font-bold text-slate-800 shadow-xs">
+                              <Eye className="w-3.5 h-3.5 text-[#1f6fb2]" />
+                              Click to Preview
+                            </span>
+                          </div>
+                        </div>
+                      ) : (
+                        <div className="flex items-center justify-between gap-2 px-3 py-2.5 bg-emerald-50/70 group-hover:bg-blue-50/60 transition-colors">
+                          <span className="inline-flex items-center gap-2 text-xs font-semibold text-slate-800 truncate">
+                            <FaFileAlt className="text-[#1f6fb2] shrink-0" />
+                            <span className="truncate">{label} Preview</span>
+                          </span>
+                          <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#1f6fb2] shrink-0">
+                            <Eye className="w-3.5 h-3.5" />
+                            Preview
+                          </span>
+                        </div>
+                      )}
+                    </button>
+                  );
+                })()}
               </div>
             );
           })}
         </div>
       </div>
-
-      <div className="flex justify-end pt-2 border-t border-gray-100">
-        <button
-          type="submit"
-          disabled={saving}
-          className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-gradient-to-r from-[#1f6fb2] to-[#2ec4b6] hover:opacity-95 text-white text-sm font-semibold shadow-sm transition-all cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
-        >
-          <FaSave className="text-xs" />
-          <span>{saving ? "Saving..." : "Save Profile Details"}</span>
-        </button>
-      </div>
     </form>
+
+    {previewDoc && (
+      <div
+        className="fixed inset-0 z-[120] bg-slate-900/60 backdrop-blur-[2px] flex items-center justify-center p-4"
+        onClick={() => setPreviewDoc(null)}
+      >
+        <div
+          className="bg-white w-full max-w-3xl rounded-2xl border border-slate-200 shadow-2xl overflow-hidden flex flex-col max-h-[90vh]"
+          onClick={(e) => e.stopPropagation()}
+        >
+          <div className="flex items-center justify-between gap-3 px-5 py-3.5 border-b border-slate-200 bg-slate-50/70">
+            <div className="flex items-center gap-2 min-w-0">
+              <FaFileAlt className="text-[#1f6fb2] shrink-0" />
+              <h4 className="text-sm font-bold text-slate-900 truncate">
+                {previewDoc.label}
+              </h4>
+            </div>
+            <div className="flex items-center gap-3 shrink-0">
+              <a
+                href={previewDoc.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1f6fb2] hover:underline"
+              >
+                <span>Open in new tab</span>
+                <FaExternalLinkAlt className="text-[10px]" />
+              </a>
+              <button
+                type="button"
+                aria-label="Close preview"
+                onClick={() => setPreviewDoc(null)}
+                className="p-1.5 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-200/70 transition-colors cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+
+          <div className="p-4 bg-slate-100/70 flex-1 overflow-auto flex items-center justify-center">
+            {/\.(png|jpe?g|webp|gif)(\?.*)?$/i.test(previewDoc.url) ||
+            previewDoc.url.startsWith("data:image/") ? (
+              /* eslint-disable-next-line @next/next/no-img-element */
+              <img
+                src={previewDoc.url}
+                alt={previewDoc.label}
+                className="max-h-[72vh] w-auto rounded-lg object-contain shadow-sm"
+              />
+            ) : (
+              <iframe
+                src={previewDoc.url}
+                title={previewDoc.label}
+                className="w-full h-[72vh] rounded-lg border border-slate-200 bg-white"
+              />
+            )}
+          </div>
+        </div>
+      </div>
+    )}
+    </div>
   );
 }

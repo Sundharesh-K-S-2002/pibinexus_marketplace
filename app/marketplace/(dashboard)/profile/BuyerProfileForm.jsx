@@ -6,7 +6,6 @@ import {
   FaCheckCircle,
   FaCloudUploadAlt,
   FaExternalLinkAlt,
-  FaSave,
   FaSpinner,
   FaUser,
 } from "react-icons/fa";
@@ -251,12 +250,9 @@ export function BuyerProfileForm() {
   const labelClass = "block text-xs font-bold text-gray-600 uppercase tracking-wider mb-1.5";
 
   return (
-    <form
-      onSubmit={handleSave}
-      className="bg-white rounded-2xl shadow-[0_4px_20px_rgb(0,0,0,0.04)] border border-gray-200/80 p-5 sm:p-6 md:p-8 space-y-6"
-    >
-      {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-gray-100 pb-4">
+    <div className="flex flex-col lg:h-full lg:min-h-0">
+      {/* Header outside the card */}
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-3 px-1 shrink-0">
         <div>
           <h3 className="text-base md:text-lg font-bold text-gray-900 flex items-center gap-2">
             {isIndividual ? (
@@ -280,6 +276,11 @@ export function BuyerProfileForm() {
           {isIndividual ? "Individual" : "Company"}
         </span>
       </div>
+
+      <form
+        onSubmit={handleSave}
+        className="bg-white rounded-2xl shadow-[0_4px_20px_rgb(0,0,0,0.04)] border border-gray-200/80 p-5 sm:p-6 md:p-8 space-y-6 lg:flex-1 lg:min-h-0 lg:overflow-y-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
+      >
 
       {feedback.text && (
         <div
@@ -600,17 +601,7 @@ export function BuyerProfileForm() {
           </div>
         </div>
       )}
-
-      <div className="flex justify-end pt-2 border-t border-gray-100">
-        <button
-          type="submit"
-          disabled={saving}
-          className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-gradient-to-r from-[#1f6fb2] to-[#2ec4b6] hover:opacity-95 text-white text-sm font-semibold shadow-sm transition-all cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
-        >
-          <FaSave className="text-xs" />
-          <span>{saving ? "Saving..." : "Save Profile Details"}</span>
-        </button>
-      </div>
     </form>
+    </div>
   );
 }
