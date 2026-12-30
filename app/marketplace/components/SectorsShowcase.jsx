@@ -217,12 +217,12 @@ export function SectorsShowcase() {
     <section
       id="sectorsSection"
       aria-label="Our Sectors"
-      className="flex min-h-screen w-full scroll-mt-16 flex-col items-center justify-start bg-cover bg-center px-[clamp(16px,3vw,40px)] pt-[clamp(28px,3vw,42px)] pb-[clamp(36px,4vw,52px)] transition-all duration-700"
+      className="flex min-h-screen w-full scroll-mt-16 flex-col items-center justify-start overflow-hidden bg-cover bg-center px-0 pt-10 pb-10 transition-all duration-700 lg:px-[clamp(16px,3vw,40px)] lg:pt-[clamp(28px,3vw,42px)] lg:pb-[clamp(36px,4vw,52px)]"
       style={{
         backgroundImage: `linear-gradient(180deg, rgba(14, 17, 22, 0.72) 0%, rgba(10, 12, 16, 0.86) 100%), url("${centerSector.img}")`,
       }}
     >
-      <h2 className="mb-[clamp(22px,2.8vw,34px)] text-center text-[22px] sm:text-[clamp(28px,3.2vw,42px)] font-medium tracking-[-0.025em] text-white drop-shadow-[0_2px_16px_rgba(0,0,0,0.45)]">
+      <h2 className="mb-7 px-4 text-center text-[22px] font-semibold leading-tight tracking-[-0.025em] text-white drop-shadow-[0_2px_16px_rgba(0,0,0,0.45)] sm:text-[clamp(28px,3.2vw,42px)] sm:font-medium lg:mb-[clamp(22px,2.8vw,34px)]">
         High-Growth Sectors
       </h2>
 
@@ -234,7 +234,7 @@ export function SectorsShowcase() {
             rotate("prev");
             resetTimer();
           }}
-          className="inline-flex h-[46px] w-[46px] shrink-0 cursor-pointer items-center justify-center rounded-full border border-white/35 bg-white/12 text-white backdrop-blur-md transition-all duration-200 hover:scale-105 hover:border-white/75 hover:bg-white/25 active:scale-95"
+          className="hidden lg:inline-flex h-[46px] w-[46px] shrink-0 cursor-pointer items-center justify-center rounded-full border border-white/35 bg-white/12 text-white backdrop-blur-md transition-all duration-200 hover:scale-105 hover:border-white/75 hover:bg-white/25 active:scale-95"
         >
           <svg
             viewBox="0 0 24 24"
@@ -250,13 +250,13 @@ export function SectorsShowcase() {
           </svg>
         </button>
 
-        <div className="grid min-w-0 max-w-[1060px] flex-1 grid-cols-1 items-stretch gap-[clamp(16px,2vw,24px)] lg:grid-cols-3">
+        <div className="flex w-full min-w-0 items-stretch justify-center gap-3.5 overflow-hidden lg:grid lg:max-w-[1060px] lg:flex-1 lg:grid-cols-3 lg:gap-[clamp(16px,2vw,24px)] lg:overflow-visible">
           {cards.map(({ sector, featured, href }, idx) => (
             <article
               key={`${idx}-${sector.name}`}
-              className={`flex min-h-[420px] flex-col items-start justify-between px-[clamp(24px,2.5vw,32px)] py-[clamp(28px,3vw,38px)] transition-all duration-250 lg:h-[490px] lg:min-h-[490px] ${
+              className={`flex min-h-[430px] w-[68vw] max-w-[265px] shrink-0 flex-col items-start justify-between px-5 py-7 transition-all duration-250 lg:h-[490px] lg:min-h-[490px] lg:w-auto lg:max-w-none lg:shrink lg:px-[clamp(24px,2.5vw,32px)] lg:py-[clamp(28px,3vw,38px)] ${
                 featured
-                  ? "border border-white/16 border-b-4 border-b-[#2ec4b6] bg-cover bg-center text-white shadow-[0_24px_54px_rgba(0,0,0,0.42)]"
+                  ? "border border-white/20 border-b-[3px] border-b-[#2ec4b6] bg-cover bg-center text-white shadow-[0_24px_54px_rgba(0,0,0,0.42)]"
                   : "border border-[#101820]/6 bg-[#f6f7f9] text-[#181c20]"
               }`}
               style={
@@ -272,10 +272,10 @@ export function SectorsShowcase() {
                   isSwapping ? "opacity-20" : "opacity-100"
                 }`}
               >
-                <div className="mb-[18px] flex items-center gap-4">
+                <div className="mb-4 flex items-center gap-3 lg:mb-[18px] lg:gap-4">
                   <span
                     aria-hidden="true"
-                    className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-md bg-[linear-gradient(135deg,#1f6fb2,#2ec4b6)] text-white"
+                    className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-[linear-gradient(135deg,#1f6fb2,#2ec4b6)] text-white lg:h-11 lg:w-11"
                   >
                     <SectorIcon iconKey={sector.icon} />
                   </span>
@@ -284,12 +284,12 @@ export function SectorsShowcase() {
                   </h3>
                 </div>
                 <div
-                  className={`mb-5 h-[1.5px] w-[34px] ${
+                  className={`mb-4 h-[1.5px] w-[30px] lg:mb-5 lg:w-[34px] ${
                     featured ? "bg-white/40" : "bg-[#101820]/25"
                   }`}
                 />
                 <p
-                  className={`mb-7 text-[12.5px] sm:text-[clamp(13px,1vw,14.5px)] leading-[1.65] ${
+                  className={`mb-6 text-[12.5px] sm:text-[clamp(13px,1vw,14.5px)] leading-[1.6] lg:mb-7 lg:leading-[1.65] ${
                     featured ? "text-white/88" : "text-[#555c63]"
                   }`}
                 >
@@ -316,7 +316,7 @@ export function SectorsShowcase() {
             rotate("next");
             resetTimer();
           }}
-          className="inline-flex h-[46px] w-[46px] shrink-0 cursor-pointer items-center justify-center rounded-full border border-white/35 bg-white/12 text-white backdrop-blur-md transition-all duration-200 hover:scale-105 hover:border-white/75 hover:bg-white/25 active:scale-95"
+          className="hidden lg:inline-flex h-[46px] w-[46px] shrink-0 cursor-pointer items-center justify-center rounded-full border border-white/35 bg-white/12 text-white backdrop-blur-md transition-all duration-200 hover:scale-105 hover:border-white/75 hover:bg-white/25 active:scale-95"
         >
           <svg
             viewBox="0 0 24 24"
@@ -326,6 +326,61 @@ export function SectorsShowcase() {
             strokeLinecap="round"
             strokeLinejoin="round"
             className="h-5 w-5"
+          >
+            <line x1="5" y1="12" x2="19" y2="12" />
+            <polyline points="12 5 19 12 12 19" />
+          </svg>
+        </button>
+      </div>
+
+      {/* Mobile Bottom Controls: Arrow + Dots + Arrow */}
+      <div className="mt-7 flex items-center justify-center gap-4 lg:hidden">
+        <button
+          type="button"
+          aria-label="Previous Sector"
+          onClick={() => {
+            rotate("prev");
+            resetTimer();
+          }}
+          className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-white/25 bg-white/10 text-white/90 backdrop-blur-md transition-all duration-200 hover:bg-white/20 active:scale-95"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className="h-4 w-4"
+          >
+            <line x1="19" y1="12" x2="5" y2="12" />
+            <polyline points="12 19 5 12 12 5" />
+          </svg>
+        </button>
+
+        <div className="flex items-center gap-2" aria-hidden="true">
+          <span className="h-1.5 w-1.5 rounded-full bg-white/30" />
+          <span className="h-1.5 w-5 rounded-full bg-[#2ec4b6]" />
+          <span className="h-1.5 w-1.5 rounded-full bg-white/30" />
+        </div>
+
+        <button
+          type="button"
+          aria-label="Next Sector"
+          onClick={() => {
+            rotate("next");
+            resetTimer();
+          }}
+          className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-white/25 bg-white/10 text-white/90 backdrop-blur-md transition-all duration-200 hover:bg-white/20 active:scale-95"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className="h-4 w-4"
           >
             <line x1="5" y1="12" x2="19" y2="12" />
             <polyline points="12 5 19 12 12 19" />

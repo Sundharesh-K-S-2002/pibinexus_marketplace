@@ -32,7 +32,7 @@ export function HeroSection({ onShowToast }) {
   };
 
   return (
-    <main className="relative flex h-screen w-full flex-col items-center justify-center gap-[clamp(12px,1.8vh,20px)] overflow-hidden px-3 pt-[88px] pb-4 sm:px-[clamp(12px,1.8vw,26px)] sm:pt-[clamp(68px,6.2vw,80px)] sm:pb-[clamp(16px,2.4vw,28px)]">
+    <main className="relative flex h-screen w-full flex-col items-center justify-center gap-[clamp(12px,1.8vh,20px)] overflow-hidden px-3 pt-[64px] pb-4 sm:px-[clamp(12px,1.8vw,26px)] sm:pt-[clamp(68px,6.2vw,80px)] sm:pb-[clamp(16px,2.4vw,28px)]">
       <div
         aria-hidden="true"
         className="absolute -inset-8 z-0 scale-[1.06] bg-cover bg-center blur-[22px] saturate-105"
@@ -50,7 +50,7 @@ export function HeroSection({ onShowToast }) {
         />
 
         {/* Center Headline & CTA */}
-        <div className="relative z-[3] flex flex-1 flex-col items-center justify-center pb-[clamp(20px,4vh,48px)] text-center">
+        <div className="relative z-[3] flex flex-1 flex-col items-center justify-center pb-[72px] sm:pb-[clamp(48px,8vh,96px)] text-center">
           <h1 className="inline-flex flex-wrap items-baseline justify-center gap-x-[0.28em] font-display text-[26px] sm:text-[clamp(36px,5.2vw,72px)] font-bold leading-[1.1] tracking-[-0.03em] text-[#101415] select-none">
             <span className="text-[#101415]">Connect With</span>
             <span
@@ -104,14 +104,12 @@ export function HeroSection({ onShowToast }) {
               <polyline points="12 5 19 12 12 19" />
             </svg>
           </a>
-        </div>
 
-        {/* Bottom Scroll Cue */}
-        <footer className="relative z-[3] flex items-center justify-center">
+          {/* Scroll Cue */}
           <button
             type="button"
             onClick={handleScrollHint}
-            className="inline-flex cursor-pointer items-center gap-[7px] border-none bg-transparent text-[11px] font-medium tracking-[0.01em] text-[#101415]/80 transition-opacity duration-200 hover:opacity-65 select-none"
+            className="mt-5 sm:mt-6 inline-flex cursor-pointer items-center gap-[7px] border-none bg-transparent text-[11px] font-medium tracking-[0.01em] text-[#101415]/80 transition-opacity duration-200 hover:opacity-65 select-none"
           >
             <span>keep scrolling</span>
             <span
@@ -121,7 +119,7 @@ export function HeroSection({ onShowToast }) {
               <span className="animate-scroll-pulse h-1 w-0.5 rounded-full bg-[#101415]/85" />
             </span>
           </button>
-        </footer>
+        </div>
       </section>
     </main>
   );
