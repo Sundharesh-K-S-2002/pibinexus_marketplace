@@ -36,7 +36,6 @@ export async function POST(req) {
     const country = getVal(payload, 'country')?.toString() || null;
     const stateRegion = getVal(payload, 'stateRegion')?.toString() || null;
     const city = getVal(payload, 'city')?.toString() || null;
-    const sellerRole = getVal(payload, 'sellerRole')?.toString() || null;
     const buyerSubRole = getVal(payload, 'buyerSubRole')?.toString() || null;
 
     attemptedEmail = email;
@@ -144,7 +143,6 @@ export async function POST(req) {
     if (isSellerSide) {
       await db.insert(sellerProfiles).values({
         userId: newUser.id,
-        sellerRole: sellerRole || normalizedRole,
       });
     } else {
       await db.insert(buyerProfiles).values({

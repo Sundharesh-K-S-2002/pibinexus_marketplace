@@ -1,7 +1,15 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { FaBriefcase, FaCheckCircle, FaSave, FaUser } from "react-icons/fa";
+import {
+  FaBriefcase,
+  FaCheckCircle,
+  FaCloudUploadAlt,
+  FaExternalLinkAlt,
+  FaSave,
+  FaSpinner,
+  FaUser,
+} from "react-icons/fa";
 
 const INDUSTRY_OPTIONS = [
   "SaaS / Software",
@@ -102,6 +110,7 @@ export function BuyerProfileForm() {
   const [accountType, setAccountType] = useState("individual");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [uploadingDoc, setUploadingDoc] = useState(null);
   const [feedback, setFeedback] = useState({ type: "", text: "" });
 
   useEffect(() => {
@@ -175,6 +184,33 @@ export function BuyerProfileForm() {
         [field]: exists ? prev[field].filter((v) => v !== value) : [...prev[field], value],
       };
     });
+  };
+
+  const handleDocUpload = async (file, docType, fieldKey, label) => {
+    if (!file) return;
+    setFeedback({ type: "", text: "" });
+    setUploadingDoc(docType);
+    try {
+      const fd = new FormData();
+      fd.append("file", file);
+      fd.append("docType", docType);
+
+      const res = await fetch("/api/user/upload-document", {
+        method: "POST",
+        body: fd,
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(json.error || `Failed to upload ${label}.`);
+      }
+
+      setForm((prev) => ({ ...prev, [fieldKey]: json.url }));
+      setFeedback({ type: "success", text: `${label} uploaded and saved successfully.` });
+    } catch (err) {
+      setFeedback({ type: "error", text: err.message || "Document upload failed." });
+    } finally {
+      setUploadingDoc(null);
+    }
   };
 
   const handleSave = async (e) => {
@@ -465,12 +501,12 @@ export function BuyerProfileForm() {
         </div>
       </div>
 
-      {/* Section 3: Optional Verification / Regulatory Details */}
-      <div className="space-y-4 border-t border-gray-100 pt-5">
-        <h4 className="text-sm font-bold text-gray-900">
-          Verification &amp; Proof of Funds (Optional)
-        </h4>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      {/* Section 3: Company-Only Verification / Regulatory Details */}
+      {!isIndividual && (
+        <div className="space-y-4 border-t border-gray-100 pt-5">
+          <h4 className="text-sm font-bold text-gray-900">
+            Company Verification &amp; Proof of Funds (Optional)
+          </h4>
           <div>
             <label className={labelClass}>SEC / Regulatory ID</label>
             <input
@@ -481,28 +517,89 @@ export function BuyerProfileForm() {
               className={inputClass}
             />
           </div>
-          <div>
-            <label className={labelClass}>AUM Statement URL</label>
-            <input
-              type="url"
-              value={form.aumStatementUrl}
-              onChange={(e) => setForm({ ...form, aumStatementUrl: e.target.value })}
-              placeholder="https://..."
-              className={inputClass}
-            />
-          </div>
-          <div>
-            <label className={labelClass}>SEC Registration URL</label>
-            <input
-              type="url"
-              value={form.secRegistrationUrl}
-              onChange={(e) => setForm({ ...form, secRegistrationUrl: e.target.value })}
-              placeholder="https://..."
-              className={inputClass}
-            />
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {[
+              {
+                docType: "aum_statement",
+                fieldKey: "aumStatementUrl",
+                label: "AUM Statement",
+                hint: "Upload AUM / Proof of Funds statement (PDF, JPG, PNG, DOC, max 10MB).",
+              },
+              {
+                docType: "sec_registration",
+                fieldKey: "secRegistrationUrl",
+                label: "SEC Registration",
+                hint: "Upload regulatory registration certificate (max 10MB).",
+              },
+            ].map(({ docType, fieldKey, label, hint }) => {
+              const currentUrl = form[fieldKey];
+              const isUploading = uploadingDoc === docType;
+              return (
+                <div
+                  key={docType}
+                  className="rounded-xl border border-dashed border-gray-300 bg-gray-50/70 p-4 flex flex-col justify-between gap-3"
+                >
+                  <div>
+                    <p className="text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">
+                      {label}
+                    </p>
+                    <p className="text-[11px] text-gray-400 leading-snug">{hint}</p>
+                  </div>
+
+                  {currentUrl && (
+                    <div className="flex items-center justify-between gap-2 rounded-lg bg-emerald-50 border border-emerald-200 px-3 py-2 text-xs text-emerald-800">
+                      <span className="inline-flex items-center gap-1.5 font-semibold truncate">
+                        <FaCheckCircle className="text-emerald-600 shrink-0" />
+                        Uploaded
+                      </span>
+                      <a
+                        href={currentUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 font-semibold text-[#1f6fb2] hover:underline shrink-0"
+                      >
+                        <span>View</span>
+                        <FaExternalLinkAlt className="text-[10px]" />
+                      </a>
+                    </div>
+                  )}
+
+                  <label
+                    className={`inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold border transition-all cursor-pointer ${
+                      isUploading
+                        ? "bg-gray-100 text-gray-400 border-gray-200 cursor-not-allowed"
+                        : "bg-white text-[#1f6fb2] border-[#1f6fb2]/40 hover:bg-blue-50"
+                    }`}
+                  >
+                    {isUploading ? (
+                      <>
+                        <FaSpinner className="animate-spin text-xs" />
+                        <span>Uploading...</span>
+                      </>
+                    ) : (
+                      <>
+                        <FaCloudUploadAlt className="text-sm" />
+                        <span>{currentUrl ? "Replace Document" : "Upload Document"}</span>
+                      </>
+                    )}
+                    <input
+                      type="file"
+                      accept=".pdf,.png,.jpg,.jpeg,.webp,.doc,.docx"
+                      disabled={isUploading}
+                      className="hidden"
+                      onChange={(e) => {
+                        const f = e.target.files?.[0];
+                        if (f) handleDocUpload(f, docType, fieldKey, label);
+                        e.target.value = "";
+                      }}
+                    />
+                  </label>
+                </div>
+              );
+            })}
           </div>
         </div>
-      </div>
+      )}
 
       <div className="flex justify-end pt-2 border-t border-gray-100">
         <button

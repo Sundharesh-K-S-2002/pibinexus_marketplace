@@ -1,21 +1,31 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { FaBriefcase, FaCheckCircle, FaFileAlt, FaSave } from "react-icons/fa";
-
-const SELLER_ROLE_OPTIONS = [
-  "Business Owner / Founder",
-  "M&A Advisor / Broker",
-  "Investment Banker",
-  "CFO / Authorized Representative",
-  "Fund Raiser",
-];
+import {
+  FaBriefcase,
+  FaBuilding,
+  FaCheckCircle,
+  FaCloudUploadAlt,
+  FaExternalLinkAlt,
+  FaFileAlt,
+  FaSave,
+  FaSpinner,
+} from "react-icons/fa";
 
 const EMPTY_FORM = {
-  sellerRole: "",
+  // seller_profiles
   licenseNumber: "",
   proofOfAuthorityUrl: "",
   additionalDocumentUrl: "",
+  // companies
+  companyName: "",
+  companyType: "",
+  companyDescription: "",
+  websiteUrl: "",
+  linkedinUrl: "",
+  country: "",
+  stateRegion: "",
+  city: "",
 };
 
 export function SellerProfileForm() {
@@ -23,6 +33,7 @@ export function SellerProfileForm() {
   const [role, setRole] = useState("");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [uploadingDoc, setUploadingDoc] = useState(null);
   const [feedback, setFeedback] = useState({ type: "", text: "" });
 
   useEffect(() => {
@@ -35,15 +46,19 @@ export function SellerProfileForm() {
         const u = json.data;
         if (!active || !u) return;
         setRole(u.role || "");
-        if (u.sellerProfile) {
-          const sp = u.sellerProfile;
-          setForm({
-            sellerRole: sp.sellerRole || "",
-            licenseNumber: sp.licenseNumber || "",
-            proofOfAuthorityUrl: sp.proofOfAuthorityUrl || "",
-            additionalDocumentUrl: sp.additionalDocumentUrl || "",
-          });
-        }
+        setForm({
+          licenseNumber: u.sellerProfile?.licenseNumber || "",
+          proofOfAuthorityUrl: u.sellerProfile?.proofOfAuthorityUrl || "",
+          additionalDocumentUrl: u.sellerProfile?.additionalDocumentUrl || "",
+          companyName: u.company?.name || u.companyName || "",
+          companyType: u.company?.companyType || "",
+          companyDescription: u.company?.description || "",
+          websiteUrl: u.company?.websiteUrl || "",
+          linkedinUrl: u.company?.linkedinUrl || "",
+          country: u.company?.country || "",
+          stateRegion: u.company?.stateRegion || "",
+          city: u.company?.city || "",
+        });
       } finally {
         if (active) setLoading(false);
       }
@@ -67,6 +82,33 @@ export function SellerProfileForm() {
 
   const isFundRaiser = role === "fund_raiser";
   const roleTitle = isFundRaiser ? "Fund Raiser" : "Seller";
+
+  const handleDocUpload = async (file, docType, fieldKey, label) => {
+    if (!file) return;
+    setFeedback({ type: "", text: "" });
+    setUploadingDoc(docType);
+    try {
+      const fd = new FormData();
+      fd.append("file", file);
+      fd.append("docType", docType);
+
+      const res = await fetch("/api/user/upload-document", {
+        method: "POST",
+        body: fd,
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(json.error || `Failed to upload ${label}.`);
+      }
+
+      setForm((prev) => ({ ...prev, [fieldKey]: json.url }));
+      setFeedback({ type: "success", text: `${label} uploaded and saved successfully.` });
+    } catch (err) {
+      setFeedback({ type: "error", text: err.message || "Document upload failed." });
+    } finally {
+      setUploadingDoc(null);
+    }
+  };
 
   const handleSave = async (e) => {
     e.preventDefault();
@@ -107,7 +149,7 @@ export function SellerProfileForm() {
             <span>{roleTitle} Profile &amp; Authority Details</span>
           </h3>
           <p className="text-xs text-gray-500 mt-1">
-            Provide your role, license number, and supporting verification documents to build buyer trust.
+            Provide your role, company information, location, links, and verification documents.
           </p>
         </div>
         <span className="px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-blue-50 text-[#1f6fb2] border border-blue-100">
@@ -128,69 +170,202 @@ export function SellerProfileForm() {
         </div>
       )}
 
-      {/* Role & License */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div>
-          <label className={labelClass}>{roleTitle} Role</label>
-          <select
-            value={form.sellerRole}
-            onChange={(e) => setForm({ ...form, sellerRole: e.target.value })}
-            className={inputClass}
-          >
-            <option value="">Select your role</option>
-            {SELLER_ROLE_OPTIONS.map((opt) => (
-              <option key={opt} value={opt}>
-                {opt}
-              </option>
-            ))}
-          </select>
+      {/* License / Registration Number */}
+      <div>
+        <label className={labelClass}>License / Registration Number</label>
+        <input
+          type="text"
+          value={form.licenseNumber}
+          onChange={(e) => setForm({ ...form, licenseNumber: e.target.value })}
+          placeholder="e.g. CIN / SEBI / Broker License No."
+          className={inputClass}
+        />
+      </div>
+
+      {/* Company Information */}
+      <div className="space-y-4 border-t border-gray-100 pt-5">
+        <h4 className="text-sm font-bold text-gray-900 flex items-center gap-2">
+          <FaBuilding className="text-[#1f6fb2] text-xs" />
+          <span>Company Details</span>
+        </h4>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label className={labelClass}>Company Name</label>
+            <input
+              type="text"
+              value={form.companyName}
+              onChange={(e) => setForm({ ...form, companyName: e.target.value })}
+              placeholder="e.g. Acme Ventures Pvt Ltd"
+              className={inputClass}
+            />
+          </div>
+          <div>
+            <label className={labelClass}>Company Type</label>
+            <input
+              type="text"
+              value={form.companyType}
+              onChange={(e) => setForm({ ...form, companyType: e.target.value })}
+              placeholder="e.g. Private Limited, LLP, M&A Firm"
+              className={inputClass}
+            />
+          </div>
         </div>
 
         <div>
-          <label className={labelClass}>License / Registration Number</label>
-          <input
-            type="text"
-            value={form.licenseNumber}
-            onChange={(e) => setForm({ ...form, licenseNumber: e.target.value })}
-            placeholder="e.g. CIN / SEBI / Broker License No."
+          <label className={labelClass}>Company Description</label>
+          <textarea
+            rows={3}
+            value={form.companyDescription}
+            onChange={(e) => setForm({ ...form, companyDescription: e.target.value })}
+            placeholder="Briefly describe your company, business model, and track record..."
             className={inputClass}
           />
         </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label className={labelClass}>Company Website URL</label>
+            <input
+              type="url"
+              value={form.websiteUrl}
+              onChange={(e) => setForm({ ...form, websiteUrl: e.target.value })}
+              placeholder="https://yourcompany.com"
+              className={inputClass}
+            />
+          </div>
+          <div>
+            <label className={labelClass}>LinkedIn URL</label>
+            <input
+              type="url"
+              value={form.linkedinUrl}
+              onChange={(e) => setForm({ ...form, linkedinUrl: e.target.value })}
+              placeholder="https://linkedin.com/company/..."
+              className={inputClass}
+            />
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <label className={labelClass}>Country</label>
+            <input
+              type="text"
+              value={form.country}
+              onChange={(e) => setForm({ ...form, country: e.target.value })}
+              placeholder="e.g. India"
+              className={inputClass}
+            />
+          </div>
+          <div>
+            <label className={labelClass}>State / Region</label>
+            <input
+              type="text"
+              value={form.stateRegion}
+              onChange={(e) => setForm({ ...form, stateRegion: e.target.value })}
+              placeholder="e.g. Tamil Nadu"
+              className={inputClass}
+            />
+          </div>
+          <div>
+            <label className={labelClass}>City</label>
+            <input
+              type="text"
+              value={form.city}
+              onChange={(e) => setForm({ ...form, city: e.target.value })}
+              placeholder="e.g. Chennai"
+              className={inputClass}
+            />
+          </div>
+        </div>
       </div>
 
-      {/* Supporting Documents */}
+      {/* Supporting Documents (Supabase Bucket Upload) */}
       <div className="space-y-4 border-t border-gray-100 pt-5">
         <h4 className="text-sm font-bold text-gray-900 flex items-center gap-2">
           <FaFileAlt className="text-[#1f6fb2] text-xs" />
           <span>Verification Documents</span>
         </h4>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div>
-            <label className={labelClass}>Proof of Authority URL</label>
-            <input
-              type="url"
-              value={form.proofOfAuthorityUrl}
-              onChange={(e) => setForm({ ...form, proofOfAuthorityUrl: e.target.value })}
-              placeholder="https://..."
-              className={inputClass}
-            />
-            <p className="text-[11px] text-gray-400 mt-1">
-              Board resolution, mandate letter, or authorization document link.
-            </p>
-          </div>
-          <div>
-            <label className={labelClass}>Additional Document URL</label>
-            <input
-              type="url"
-              value={form.additionalDocumentUrl}
-              onChange={(e) => setForm({ ...form, additionalDocumentUrl: e.target.value })}
-              placeholder="https://..."
-              className={inputClass}
-            />
-            <p className="text-[11px] text-gray-400 mt-1">
-              Optional company registration, license copy, or supporting doc.
-            </p>
-          </div>
+          {[
+            {
+              docType: "proof_of_authority",
+              fieldKey: "proofOfAuthorityUrl",
+              label: "Proof of Authority",
+              hint: "Board resolution, mandate letter, or authorization copy (PDF, JPG, PNG, DOC, max 10MB).",
+            },
+            {
+              docType: "additional_document",
+              fieldKey: "additionalDocumentUrl",
+              label: "Additional Document",
+              hint: "Optional company registration, license copy, or supporting doc (max 10MB).",
+            },
+          ].map(({ docType, fieldKey, label, hint }) => {
+            const currentUrl = form[fieldKey];
+            const isUploading = uploadingDoc === docType;
+            return (
+              <div
+                key={docType}
+                className="rounded-xl border border-dashed border-gray-300 bg-gray-50/70 p-4 flex flex-col justify-between gap-3"
+              >
+                <div>
+                  <p className="text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">
+                    {label}
+                  </p>
+                  <p className="text-[11px] text-gray-400 leading-snug">{hint}</p>
+                </div>
+
+                {currentUrl && (
+                  <div className="flex items-center justify-between gap-2 rounded-lg bg-emerald-50 border border-emerald-200 px-3 py-2 text-xs text-emerald-800">
+                    <span className="inline-flex items-center gap-1.5 font-semibold truncate">
+                      <FaCheckCircle className="text-emerald-600 shrink-0" />
+                      Uploaded
+                    </span>
+                    <a
+                      href={currentUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 font-semibold text-[#1f6fb2] hover:underline shrink-0"
+                    >
+                      <span>View</span>
+                      <FaExternalLinkAlt className="text-[10px]" />
+                    </a>
+                  </div>
+                )}
+
+                <label
+                  className={`inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold border transition-all cursor-pointer ${
+                    isUploading
+                      ? "bg-gray-100 text-gray-400 border-gray-200 cursor-not-allowed"
+                      : "bg-white text-[#1f6fb2] border-[#1f6fb2]/40 hover:bg-blue-50"
+                  }`}
+                >
+                  {isUploading ? (
+                    <>
+                      <FaSpinner className="animate-spin text-xs" />
+                      <span>Uploading...</span>
+                    </>
+                  ) : (
+                    <>
+                      <FaCloudUploadAlt className="text-sm" />
+                      <span>{currentUrl ? "Replace Document" : "Upload Document"}</span>
+                    </>
+                  )}
+                  <input
+                    type="file"
+                    accept=".pdf,.png,.jpg,.jpeg,.webp,.doc,.docx"
+                    disabled={isUploading}
+                    className="hidden"
+                    onChange={(e) => {
+                      const f = e.target.files?.[0];
+                      if (f) handleDocUpload(f, docType, fieldKey, label);
+                      e.target.value = "";
+                    }}
+                  />
+                </label>
+              </div>
+            );
+          })}
         </div>
       </div>
 

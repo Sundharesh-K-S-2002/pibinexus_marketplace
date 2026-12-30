@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { db } from '@/db';
-import { users, companies, companyMembers, buyerProfiles, sellerProfiles } from '@/db/schema';
+import { users, companies, companyMembers, buyerProfiles, buyerCompanyProfiles, sellerProfiles } from '@/db/schema';
 import { eq } from 'drizzle-orm';
 import { getSession } from '@/lib/session';
 
@@ -72,6 +72,15 @@ export async function GET() {
       .where(eq(buyerProfiles.userId, userId))
       .limit(1);
 
+    const [bcp] =
+      user.accountType === 'company'
+        ? await db
+            .select()
+            .from(buyerCompanyProfiles)
+            .where(eq(buyerCompanyProfiles.userId, userId))
+            .limit(1)
+        : [null];
+
     const [sp] = await db
       .select()
       .from(sellerProfiles)
@@ -92,19 +101,27 @@ export async function GET() {
       companyType: company?.companyType || '',
       companyName: company?.name || '',
       websiteUrl: company?.websiteUrl || '',
-      // Full buyer_profiles fields
+      company: company
+        ? {
+            id: company.id,
+            name: company.name || '',
+            companyType: company.companyType || '',
+            description: company.description || '',
+            websiteUrl: company.websiteUrl || '',
+            linkedinUrl: company.linkedinUrl || '',
+            operationType: company.operationType || '',
+            country: company.country || '',
+            stateRegion: company.stateRegion || '',
+            city: company.city || '',
+          }
+        : null,
+      // Shared buyer_profiles + company-only buyer_company_profiles (when accountType === 'company')
       buyerProfile: bp
         ? {
             buyerRole: bp.buyerRole || '',
-            secId: bp.secId || '',
-            aumStatementUrl: bp.aumStatementUrl || '',
-            secRegistrationUrl: bp.secRegistrationUrl || '',
             companyDescription: bp.companyDescription || '',
-            foundedYear: bp.foundedYear || '',
             headquarters: bp.headquarters || '',
             capitalValue: bp.capitalValue || '',
-            teamSize: bp.teamSize || '',
-            keyPartners: Array.isArray(bp.keyPartners) ? bp.keyPartners : [],
             fundingSource: bp.fundingSource || '',
             targetIndustries: Array.isArray(bp.targetIndustries) ? bp.targetIndustries : [],
             revenueRange: bp.revenueRange || '',
@@ -117,12 +134,18 @@ export async function GET() {
             financingMethods: Array.isArray(bp.financingMethods) ? bp.financingMethods : [],
             timelineToCloseDays: bp.timelineToCloseDays ?? '',
             dealBreakers: bp.dealBreakers || '',
+            // Company-only fields sourced from buyer_company_profiles
+            secId: bcp?.secId || '',
+            aumStatementUrl: bcp?.aumStatementUrl || '',
+            secRegistrationUrl: bcp?.secRegistrationUrl || '',
+            foundedYear: bcp?.foundedYear || '',
+            teamSize: bcp?.teamSize || '',
+            keyPartners: Array.isArray(bcp?.keyPartners) ? bcp.keyPartners : [],
           }
         : null,
       // Full seller_profiles fields
       sellerProfile: sp
         ? {
-            sellerRole: sp.sellerRole || '',
             licenseNumber: sp.licenseNumber || '',
             proofOfAuthorityUrl: sp.proofOfAuthorityUrl || '',
             additionalDocumentUrl: sp.additionalDocumentUrl || '',
@@ -130,9 +153,9 @@ export async function GET() {
         : null,
       // Top-level convenience fields kept for existing UI compatibility
       companyDescription: bp?.companyDescription || '',
-      foundedYear: bp?.foundedYear || '',
+      foundedYear: bcp?.foundedYear || '',
       headquarters: bp?.headquarters || '',
-      teamSize: bp?.teamSize || '',
+      teamSize: bcp?.teamSize || '',
       dealBreakers: bp?.dealBreakers || '',
       timelineToCloseDays: bp?.timelineToCloseDays ?? null,
     };
@@ -164,10 +187,9 @@ export async function PATCH(req) {
 
     const body = await req.json().catch(() => ({}));
 
-    // Seller / Fund Raiser profile update
+    // Seller / Fund Raiser profile + company details update
     if (user.role === 'seller' || user.role === 'fund_raiser') {
       const sellerValues = {
-        sellerRole: sanitizeString(body.sellerRole, 120) || user.role,
         licenseNumber: sanitizeString(body.licenseNumber, 120),
         proofOfAuthorityUrl: sanitizeUrl(body.proofOfAuthorityUrl),
         additionalDocumentUrl: sanitizeUrl(body.additionalDocumentUrl),
@@ -186,8 +208,38 @@ export async function PATCH(req) {
         await db.insert(sellerProfiles).values({ userId, ...sellerValues });
       }
 
+      // Update linked companies record (location, website, linkedin, description, type)
+      let companyValues = null;
+      const [member] = await db
+        .select({ companyId: companyMembers.companyId })
+        .from(companyMembers)
+        .where(eq(companyMembers.userId, userId))
+        .limit(1);
+
+      if (member?.companyId) {
+        companyValues = {
+          companyType: sanitizeString(body.companyType, 120),
+          description: sanitizeString(body.companyDescription, 2000),
+          websiteUrl: sanitizeUrl(body.websiteUrl),
+          linkedinUrl: sanitizeUrl(body.linkedinUrl),
+          country: sanitizeString(body.country, 100),
+          stateRegion: sanitizeString(body.stateRegion, 100),
+          city: sanitizeString(body.city, 100),
+          updatedAt: new Date(),
+        };
+        const cleanCompanyName = sanitizeString(body.companyName, 200);
+        if (cleanCompanyName) {
+          companyValues.name = cleanCompanyName;
+        }
+        await db.update(companies).set(companyValues).where(eq(companies.id, member.companyId));
+      }
+
       return NextResponse.json(
-        { success: true, message: 'Seller profile saved successfully.', data: sellerValues },
+        {
+          success: true,
+          message: 'Seller profile saved successfully.',
+          data: { ...sellerValues, ...(companyValues || {}) },
+        },
         { status: 200 }
       );
     }
@@ -201,17 +253,12 @@ export async function PATCH(req) {
 
     const isIndividual = user.accountType === 'individual';
 
+    // Shared mandate fields -> buyer_profiles (for both individual and company)
     const values = {
       buyerRole: sanitizeString(body.buyerRole, 80) || (isIndividual ? 'Individual' : 'Company'),
-      secId: sanitizeString(body.secId, 120),
-      aumStatementUrl: sanitizeUrl(body.aumStatementUrl),
-      secRegistrationUrl: sanitizeUrl(body.secRegistrationUrl),
       companyDescription: sanitizeString(body.companyDescription, 2000),
-      foundedYear: isIndividual ? null : sanitizeString(body.foundedYear, 10),
       headquarters: sanitizeString(body.headquarters, 200),
       capitalValue: sanitizeString(body.capitalValue, 120),
-      teamSize: isIndividual ? null : sanitizeString(body.teamSize, 80),
-      keyPartners: isIndividual ? [] : sanitizeStringArray(body.keyPartners),
       fundingSource: sanitizeString(body.fundingSource, 200),
       targetIndustries: sanitizeStringArray(body.targetIndustries),
       revenueRange: sanitizeString(body.revenueRange, 120),
@@ -239,8 +286,50 @@ export async function PATCH(req) {
       await db.insert(buyerProfiles).values({ userId, ...values });
     }
 
+    // Company-only fields -> buyer_company_profiles (ONLY for company accounts -> Zero-NULL)
+    let companyValues = null;
+    if (!isIndividual) {
+      const [member] = await db
+        .select({ companyId: companyMembers.companyId })
+        .from(companyMembers)
+        .where(eq(companyMembers.userId, userId))
+        .limit(1);
+
+      if (member?.companyId) {
+        companyValues = {
+          companyId: member.companyId,
+          secId: sanitizeString(body.secId, 120),
+          aumStatementUrl: sanitizeUrl(body.aumStatementUrl),
+          secRegistrationUrl: sanitizeUrl(body.secRegistrationUrl),
+          foundedYear: sanitizeString(body.foundedYear, 10),
+          teamSize: sanitizeString(body.teamSize, 80),
+          keyPartners: sanitizeStringArray(body.keyPartners),
+          updatedAt: new Date(),
+        };
+
+        const [existingCompanyProfile] = await db
+          .select({ id: buyerCompanyProfiles.id })
+          .from(buyerCompanyProfiles)
+          .where(eq(buyerCompanyProfiles.userId, userId))
+          .limit(1);
+
+        if (existingCompanyProfile) {
+          await db
+            .update(buyerCompanyProfiles)
+            .set(companyValues)
+            .where(eq(buyerCompanyProfiles.userId, userId));
+        } else {
+          await db.insert(buyerCompanyProfiles).values({ userId, ...companyValues });
+        }
+      }
+    }
+
     return NextResponse.json(
-      { success: true, message: 'Profile saved successfully.', data: values },
+      {
+        success: true,
+        message: 'Profile saved successfully.',
+        data: { ...values, ...(companyValues || {}) },
+      },
       { status: 200 }
     );
   } catch (error) {
