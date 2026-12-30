@@ -28,43 +28,40 @@ export function HeroSection({ onShowToast }) {
   }, []);
 
   const handleScrollHint = () => {
-    document.getElementById("statsSection")?.scrollIntoView({ behavior: "smooth" });
+    document.getElementById("roleCardsSection")?.scrollIntoView({ behavior: "smooth" });
   };
 
   return (
-    <main className="relative flex h-screen w-full flex-col items-center justify-center gap-[clamp(12px,1.8vh,20px)] overflow-hidden px-3 pt-[64px] pb-4 sm:px-[clamp(12px,1.8vw,26px)] sm:pt-[clamp(68px,6.2vw,80px)] sm:pb-[clamp(16px,2.4vw,28px)]">
-      <div
-        aria-hidden="true"
-        className="absolute -inset-8 z-0 scale-[1.06] bg-cover bg-center blur-[22px] saturate-105"
-        style={{ backgroundImage: HERO_BG }}
-      />
-
+    <main className="relative flex min-h-[580px] h-[78svh] sm:h-screen w-full flex-col items-center justify-center overflow-hidden bg-white pt-[60px] sm:pt-[72px]">
       <section
         aria-label="Domora Hero"
-        className="relative z-10 flex min-h-0 w-full max-w-[1680px] max-h-[860px] flex-1 flex-col justify-between overflow-hidden rounded-2xl p-[18px] sm:rounded-[20px] sm:px-[clamp(24px,3.2vw,38px)] sm:py-[clamp(22px,3vw,34px)]"
+        className="relative z-10 flex min-h-0 w-full flex-1 flex-col justify-between overflow-hidden px-4 pt-4 pb-6 sm:px-[clamp(24px,3.2vw,38px)] sm:py-[clamp(22px,3vw,34px)]"
       >
         <div
           aria-hidden="true"
           className="absolute inset-0 z-0 bg-cover bg-center transition-transform duration-700 ease-out"
           style={{ backgroundImage: HERO_BG }}
         />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-[1] bg-[linear-gradient(180deg,#ffffff_0%,#ffffff_45%,rgba(255,255,255,0.75)_62%,rgba(255,255,255,0)_78%)] sm:bg-[linear-gradient(180deg,#ffffff_0%,#ffffff_42%,rgba(255,255,255,0.75)_60%,rgba(255,255,255,0)_78%)]"
+        />
 
         {/* Center Headline & CTA */}
-        <div className="relative z-[3] flex flex-1 flex-col items-center justify-center pb-[72px] sm:pb-[clamp(48px,8vh,96px)] text-center">
-          <h1 className="inline-flex flex-wrap items-baseline justify-center gap-x-[0.28em] font-display text-[26px] sm:text-[clamp(36px,5.2vw,72px)] font-bold leading-[1.1] tracking-[-0.03em] text-[#101415] select-none">
+        <div className="relative z-[3] flex flex-1 flex-col items-center justify-start pt-4 pb-[150px] sm:justify-center sm:pt-0 sm:pb-[clamp(48px,8vh,96px)] text-center">
+          <h1 className="flex flex-col items-center justify-center gap-y-1 sm:inline-flex sm:flex-row sm:flex-wrap sm:items-baseline sm:gap-x-[0.28em] font-display text-[40px] leading-[1.12] sm:text-[clamp(36px,5.2vw,72px)] sm:leading-[1.1] font-bold tracking-[-0.03em] text-[#101415] select-none">
             <span className="text-[#101415]">Connect With</span>
             <span
-              className="relative inline-flex min-w-[5.8ch] items-center text-left drop-shadow-[0_4px_24px_rgba(31,111,178,0.35)]"
+              className="relative inline-flex items-center justify-center text-center sm:min-w-[5.8ch] sm:justify-start sm:text-left drop-shadow-[0_4px_24px_rgba(31,111,178,0.35)]"
               aria-live="polite"
             >
               <span
-                className={`inline-block bg-[linear-gradient(135deg,#1f6fb2,#2ec4b6)] bg-clip-text text-transparent ${
-                  animState === "exiting"
-                    ? "-translate-y-[22px] opacity-0 transition-all duration-400 ease-[cubic-bezier(0.22,1,0.36,1)]"
-                    : animState === "entering"
-                      ? "translate-y-[22px] opacity-0 transition-none"
-                      : "translate-y-0 opacity-100 transition-all duration-400 ease-[cubic-bezier(0.22,1,0.36,1)]"
-                }`}
+                className={`inline-block bg-[linear-gradient(135deg,#1f6fb2,#2ec4b6)] bg-clip-text text-transparent ${animState === "exiting"
+                  ? "-translate-y-[22px] opacity-0 transition-all duration-400 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                  : animState === "entering"
+                    ? "translate-y-[22px] opacity-0 transition-none"
+                    : "translate-y-0 opacity-100 transition-all duration-400 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                  }`}
               >
                 {ROLES[roleIndex]}
               </span>

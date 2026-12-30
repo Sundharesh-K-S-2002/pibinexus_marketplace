@@ -60,13 +60,27 @@
 }
 
 .clip-chamfer-bl {
-  clip-path: polygon(0 0, 100% 0, 100% 100%, 42px 100%, 0 calc(100% - 42px));
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 24px 100%, 0 calc(100% - 24px));
 }
 
 .clip-chamfer-tr-br {
-  clip-path: polygon(0 0, calc(100% - 42px) 0, 100% 42px, 100% calc(100% - 42px), calc(100% - 42px) 100%, 0 100%);
+  clip-path: polygon(0 0, calc(100% - 24px) 0, 100% 24px, 100% calc(100% - 24px), calc(100% - 24px) 100%, 0 100%);
 }
 
 .clip-chamfer-tl {
-  clip-path: polygon(42px 0, 100% 0, 100% 100%, 0 100%, 0 42px);
+  clip-path: polygon(24px 0, 100% 0, 100% 100%, 0 100%, 0 24px);
+}
+
+@media (min-width: 1024px) {
+  .clip-chamfer-bl {
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 42px 100%, 0 calc(100% - 42px));
+  }
+
+  .clip-chamfer-tr-br {
+    clip-path: polygon(0 0, calc(100% - 42px) 0, 100% 42px, 100% calc(100% - 42px), calc(100% - 42px) 100%, 0 100%);
+  }
+
+  .clip-chamfer-tl {
+    clip-path: polygon(42px 0, 100% 0, 100% 100%, 0 100%, 0 42px);
+  }
 }

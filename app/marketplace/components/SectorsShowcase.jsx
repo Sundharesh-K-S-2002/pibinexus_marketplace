@@ -217,12 +217,12 @@ export function SectorsShowcase() {
     <section
       id="sectorsSection"
       aria-label="Our Sectors"
-      className="flex min-h-screen w-full scroll-mt-16 flex-col items-center justify-start overflow-hidden bg-cover bg-center px-0 pt-10 pb-10 transition-all duration-700 lg:px-[clamp(16px,3vw,40px)] lg:pt-[clamp(28px,3vw,42px)] lg:pb-[clamp(36px,4vw,52px)]"
+      className="flex w-full scroll-mt-16 flex-col items-center justify-start overflow-hidden bg-cover bg-center px-0 pt-8 pb-8 transition-all duration-700 lg:min-h-screen lg:px-[clamp(16px,3vw,40px)] lg:pt-[clamp(28px,3vw,42px)] lg:pb-[clamp(36px,4vw,52px)]"
       style={{
-        backgroundImage: `linear-gradient(180deg, rgba(14, 17, 22, 0.72) 0%, rgba(10, 12, 16, 0.86) 100%), url("${centerSector.img}")`,
+        backgroundImage: `linear-gradient(180deg, rgba(14, 17, 22, 0.25) 0%, rgba(10, 12, 16, 0.42) 100%), url("${centerSector.img}")`,
       }}
     >
-      <h2 className="mb-7 px-4 text-center text-[22px] font-semibold leading-tight tracking-[-0.025em] text-white drop-shadow-[0_2px_16px_rgba(0,0,0,0.45)] sm:text-[clamp(28px,3.2vw,42px)] sm:font-medium lg:mb-[clamp(22px,2.8vw,34px)]">
+      <h2 className="mb-6 px-4 text-center text-[22px] font-semibold leading-tight tracking-[-0.025em] text-white drop-shadow-[0_2px_16px_rgba(0,0,0,0.65)] sm:text-[clamp(28px,3.2vw,42px)] sm:font-medium lg:mb-[clamp(22px,2.8vw,34px)]">
         High-Growth Sectors
       </h2>
 
@@ -262,7 +262,7 @@ export function SectorsShowcase() {
               style={
                 featured
                   ? {
-                      backgroundImage: `linear-gradient(180deg, rgba(16, 20, 28, 0.52) 0%, rgba(10, 12, 16, 0.88) 100%), url("${sector.img}")`,
+                      backgroundImage: `linear-gradient(180deg, rgba(16, 20, 28, 0.22) 0%, rgba(10, 12, 16, 0.50) 100%), url("${sector.img}")`,
                     }
                   : undefined
               }
@@ -334,7 +334,7 @@ export function SectorsShowcase() {
       </div>
 
       {/* Mobile Bottom Controls: Arrow + Dots + Arrow */}
-      <div className="mt-7 flex items-center justify-center gap-4 lg:hidden">
+      <div className="mt-5 flex items-center justify-center gap-4 lg:hidden">
         <button
           type="button"
           aria-label="Previous Sector"

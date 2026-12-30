@@ -7,8 +7,8 @@ const ROWS = [
     id: "mandatesSection",
     title: (
       <>
-        Source Verified Buy-Side &amp;
-        <br />
+        Source Verified Buy-Side &amp;{" "}
+        <br className="hidden lg:inline" />
         Sell-Side Mandates
       </>
     ),
@@ -77,7 +77,7 @@ function ZigZagItem({ row }) {
 
   const copyBlock = (
     <div
-      className={`flex flex-col py-5 transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+      className={`flex flex-col py-0 lg:py-5 transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${
         visible ? "translate-x-0 opacity-100" : "-translate-x-20 opacity-0"
       } items-center text-center ${
         row.alignRight
@@ -86,14 +86,14 @@ function ZigZagItem({ row }) {
       }`}
     >
       <h2
-        className={`mb-3 sm:mb-4 bg-[linear-gradient(135deg,#1f6fb2,#2ec4b6)] bg-clip-text text-[19px] sm:text-[clamp(22px,2.05vw,31px)] font-semibold leading-[1.2] tracking-[-0.025em] text-transparent lg:whitespace-nowrap ${
+        className={`mb-3 bg-[linear-gradient(135deg,#1f6fb2,#2ec4b6)] bg-clip-text text-[23px] sm:text-[28px] lg:text-[clamp(22px,2.05vw,31px)] font-semibold leading-[1.22] tracking-[-0.025em] text-transparent text-center lg:mb-4 lg:whitespace-nowrap ${
           row.alignRight ? "lg:text-right" : "lg:text-left"
         }`}
       >
         {row.title}
       </h2>
       <p
-        className={`mb-5 sm:mb-6 max-w-[720px] text-[13px] sm:text-[clamp(14.5px,1.1vw,16.5px)] leading-[1.6] sm:leading-[1.65] text-[#525b62] lg:max-w-[520px] ${
+        className={`mb-5 max-w-[380px] sm:max-w-[540px] text-center text-[13.5px] sm:text-[15px] lg:text-[clamp(14.5px,1.1vw,16.5px)] leading-[1.6] lg:mb-6 lg:leading-[1.65] text-[#525b62] lg:max-w-[520px] ${
           row.alignRight ? "lg:text-right" : "lg:text-left"
         }`}
       >
@@ -101,7 +101,7 @@ function ZigZagItem({ row }) {
       </p>
       <a
         href={row.href}
-        className="group inline-flex h-9 sm:h-11 items-center gap-2 rounded-full bg-[linear-gradient(135deg,#1f6fb2,#2ec4b6)] px-5 sm:px-6 text-[12.5px] sm:text-[13.5px] font-medium text-white no-underline transition-all duration-200 hover:-translate-y-px hover:brightness-105 hover:shadow-[0_10px_24px_rgba(31,111,178,0.28)]"
+        className="group inline-flex h-10 lg:h-11 items-center gap-2 rounded-full bg-[linear-gradient(135deg,#1f6fb2,#2ec4b6)] px-6 text-[13.5px] font-medium text-white no-underline shadow-[0_6px_18px_rgba(31,111,178,0.2)] transition-all duration-200 hover:-translate-y-px hover:brightness-105 hover:shadow-[0_10px_24px_rgba(31,111,178,0.28)]"
       >
         <span>Know More</span>
         <svg
@@ -123,7 +123,7 @@ function ZigZagItem({ row }) {
 
   const visualBlock = (
     <div
-      className={`w-full max-w-[660px] justify-self-center overflow-hidden rounded-[14px] drop-shadow-[0_14px_32px_rgba(15,23,42,0.1)] transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+      className={`w-full max-w-[660px] justify-self-center overflow-hidden rounded-[14px] drop-shadow-[0_12px_28px_rgba(15,23,42,0.1)] transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${
         row.reverse ? "order-2 lg:order-none" : ""
       } ${row.clipClass} ${
         visible ? "translate-x-0 opacity-100" : "translate-x-20 opacity-0"
@@ -138,7 +138,7 @@ function ZigZagItem({ row }) {
             setImgUrl(row.fallbackImgSrc);
           }
         }}
-        className="block h-[360px] w-full object-cover"
+        className="block aspect-[16/10] w-full object-cover lg:aspect-auto lg:h-[360px]"
       />
     </div>
   );
@@ -147,7 +147,7 @@ function ZigZagItem({ row }) {
     <div
       ref={ref}
       id={row.id}
-      className="grid w-full max-w-[1380px] grid-cols-1 items-center gap-0 lg:grid-cols-2"
+      className="grid w-full max-w-[1380px] grid-cols-1 items-center gap-6 border-b border-[#eef1f5] pb-9 last:border-b-0 last:pb-0 lg:grid-cols-2 lg:gap-0 lg:border-b-0 lg:pb-0"
     >
       {row.reverse ? (
         <>
@@ -168,7 +168,7 @@ export function ZigZagShowcase() {
   return (
     <section
       aria-label="Deal Network Core Capabilities"
-      className="flex w-full flex-col items-center gap-3.5 overflow-x-hidden bg-white px-[clamp(16px,3vw,40px)] pt-[clamp(56px,6.5vw,88px)] pb-[clamp(28px,3vw,44px)] text-[#111415]"
+      className="flex w-full flex-col items-center gap-9 overflow-x-hidden bg-white px-5 pt-8 pb-9 text-[#111415] sm:px-8 lg:gap-3.5 lg:px-[clamp(16px,3vw,40px)] lg:pt-[clamp(56px,6.5vw,88px)] lg:pb-[clamp(28px,3vw,44px)]"
     >
       {ROWS.map((row) => (
         <ZigZagItem key={row.id} row={row} />

@@ -5,9 +5,11 @@ import { FaqSection } from "./FaqSection";
 import { Footer } from "./Footer";
 import { HeroSection } from "./HeroSection";
 import { IntroSplash } from "./IntroSplash";
+import { LiveDealsShowcase } from "./LiveDealsShowcase";
 import { Navbar } from "./Navbar";
 import { OurServicesSection } from "./OurServicesSection";
 import { PartnersMarquee } from "./PartnersMarquee";
+import { RoleCardsSection } from "./RoleCardsSection";
 import { SectorsShowcase } from "./SectorsShowcase";
 import { StatsSection } from "./StatsSection";
 import { Toast } from "./Toast";
@@ -33,9 +35,11 @@ export function HomeClient() {
       <IntroSplash />
       <Navbar />
       <HeroSection onShowToast={showToast} />
+      <RoleCardsSection />
       <StatsSection />
       <PartnersMarquee />
       <SectorsShowcase />
+      <LiveDealsShowcase onShowToast={showToast} />
       <ZigZagShowcase />
       <OurServicesSection onShowToast={showToast} />
       <TodayNewsSection />

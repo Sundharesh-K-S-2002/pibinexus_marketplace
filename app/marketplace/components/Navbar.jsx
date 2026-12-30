@@ -41,10 +41,10 @@ export function Navbar() {
 
   return (
     <header
-      className={`fixed top-0 left-0 right-0 z-[100] flex w-full flex-col bg-white/97 backdrop-blur-md transition-all duration-300 ${
+      className={`fixed top-0 left-0 right-0 z-[100] flex w-full flex-col transition-all duration-300 ${
         isScrolled
-          ? "shadow-[0_6px_24px_rgba(15,23,42,0.12)]"
-          : "shadow-[0_4px_20px_rgba(15,23,42,0.08)]"
+          ? "bg-white/97 backdrop-blur-md shadow-[0_6px_24px_rgba(15,23,42,0.12)]"
+          : "bg-white shadow-none"
       }`}
     >
       <div className="flex w-full items-center justify-between gap-3 px-4 py-3 transition-all duration-300 sm:py-[18px] lg:grid lg:grid-cols-[1fr_auto_1fr] lg:gap-4 lg:px-[clamp(16px,2.4vw,38px)]">
