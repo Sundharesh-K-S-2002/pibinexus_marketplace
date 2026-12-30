@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { db } from '@/db';
-import { users, companies, companyMembers, buyerProfiles, sellerProfiles } from '@/db/schema';
+import { users, companies, companyMembers, buyerProfiles, sellerProfiles, emailOtps } from '@/db/schema';
+import { and, desc, eq, gt } from 'drizzle-orm';
 import bcrypt from 'bcryptjs';
 import { logAuthActivity } from '@/lib/auth-audit';
 import { registerSchema, mapZodErrors } from '@/lib/validation';
@@ -75,6 +76,27 @@ export async function POST(req) {
     const hasRealCompany = isSellerSide || parsed.data.accountType === 'company';
     const accountType = hasRealCompany ? 'company' : 'individual';
 
+    // Require server-verified email OTP before creating the account (prevents OTP bypass)
+    const [verifiedOtp] = await db
+      .select({ id: emailOtps.id })
+      .from(emailOtps)
+      .where(
+        and(
+          eq(emailOtps.email, email),
+          eq(emailOtps.verified, true),
+          gt(emailOtps.expiresAt, new Date())
+        )
+      )
+      .orderBy(desc(emailOtps.createdAt))
+      .limit(1);
+
+    if (!verifiedOtp) {
+      return NextResponse.json(
+        { error: 'Please verify your email address with the OTP before creating an account.' },
+        { status: 403 }
+      );
+    }
+
     const fullName = `${firstName} ${lastName}`.trim();
     const passwordHash = await bcrypt.hash(password, 12);
 
@@ -88,7 +110,7 @@ export async function POST(req) {
         phoneNumber,
         role: normalizedRole,
         accountType,
-        status: 'pending_verification',
+        status: 'active',
       })
       .returning({ id: users.id });
 
@@ -130,6 +152,9 @@ export async function POST(req) {
         buyerRole: buyerSubRole || (hasRealCompany ? 'Company' : 'Individual'),
       });
     }
+
+    // Consume verified OTP row so it cannot be replayed
+    await db.delete(emailOtps).where(eq(emailOtps.email, email));
 
     await logAuthActivity({
       userId: newUser.id,

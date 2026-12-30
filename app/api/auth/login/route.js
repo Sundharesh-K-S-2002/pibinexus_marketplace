@@ -103,20 +103,6 @@ export async function POST(req) {
       );
     }
 
-    if (user.status === 'pending_verification') {
-      await logAuthActivity({
-        userId: user.id,
-        email: user.email,
-        eventType: 'LOGIN',
-        status: 'FAILURE',
-        failureReason: 'Account under verification',
-      });
-      return NextResponse.json(
-        { error: 'Your account is under verification. Please wait for admin approval.' },
-        { status: 403 }
-      );
-    }
-
     await db.update(users).set({ lastLoginAt: new Date() }).where(eq(users.id, user.id));
 
     await logAuthActivity({

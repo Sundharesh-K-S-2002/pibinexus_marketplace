@@ -1,79 +1,132 @@
 import { NextResponse } from 'next/server';
 import nodemailer from 'nodemailer';
-import { createClient } from '@supabase/supabase-js';
+import { db } from '@/db';
+import { emailOtps, users } from '@/db/schema';
+import { desc, eq } from 'drizzle-orm';
+import {
+  clearFailedOtpAttempts,
+  generateOtp,
+  hashOtp,
+  normalizeEmail,
+  OTP_RESEND_COOLDOWN_MS,
+  OTP_TTL_MS,
+} from '@/lib/otp';
 
-const supabaseAdmin = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL,
-  process.env.SUPABASE_SERVICE_ROLE_KEY
-);
+export const dynamic = 'force-dynamic';
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export async function POST(req) {
   try {
-    const { email } = await req.json();
+    const body = await req.json().catch(() => ({}));
+    const email = normalizeEmail(body.email);
+    const purpose = (body.purpose || 'signup').toString();
 
-    if (!email) {
-      return NextResponse.json({ error: "Email is required" }, { status: 400 });
+    if (!email || !EMAIL_RE.test(email)) {
+      return NextResponse.json({ error: 'Please enter a valid email address.' }, { status: 400 });
     }
 
-    // Generate a 6-digit OTP
-    const otp = Math.floor(100000 + Math.random() * 900000).toString();
+    if (purpose === 'signup') {
+      const existing = await db
+        .select({ id: users.id })
+        .from(users)
+        .where(eq(users.email, email))
+        .limit(1);
 
-    // Set expiration to 10 minutes from now
-    const expiresAt = new Date(Date.now() + 10 * 60000).toISOString();
-
-    // 1. Save OTP to Database
-    const { error: dbError } = await supabaseAdmin
-      .from('email_otps')
-      .upsert({ email, otp, expires_at: expiresAt });
-
-    if (dbError) {
-      console.error("Database error saving OTP:", dbError);
-      return NextResponse.json({ error: "Failed to generate OTP. Make sure email_otps table exists." }, { status: 500 });
+      if (existing.length > 0) {
+        return NextResponse.json(
+          { error: 'An account with this email already exists. Please sign in.' },
+          { status: 409 }
+        );
+      }
     }
 
-    // 2. Log OTP to terminal (crucial for local testing if email fails)
-    console.log(`\n\n========================================`);
-    console.log(`🔑 OTP GENERATED FOR ${email}`);
-    console.log(`OTP CODE: ${otp}`);
-    console.log(`========================================\n\n`);
+    // Resend cooldown check (DB-backed so it works across serverless instances)
+    const [latest] = await db
+      .select({ createdAt: emailOtps.createdAt })
+      .from(emailOtps)
+      .where(eq(emailOtps.email, email))
+      .orderBy(desc(emailOtps.createdAt))
+      .limit(1);
 
-    // 3. Send Email using NodeMailer (only if configured)
+    if (latest?.createdAt) {
+      const elapsed = Date.now() - new Date(latest.createdAt).getTime();
+      if (elapsed < OTP_RESEND_COOLDOWN_MS) {
+        const retryAfterSeconds = Math.ceil((OTP_RESEND_COOLDOWN_MS - elapsed) / 1000);
+        return NextResponse.json(
+          {
+            error: `Please wait ${retryAfterSeconds}s before requesting a new code.`,
+            retryAfterSeconds,
+          },
+          { status: 429 }
+        );
+      }
+    }
+
+    const otp = generateOtp();
+    const otpHash = hashOtp(email, otp);
+    const expiresAt = new Date(Date.now() + OTP_TTL_MS);
+
+    // Invalidate any previous OTPs for this email before inserting the new one
+    await db.delete(emailOtps).where(eq(emailOtps.email, email));
+    await db.insert(emailOtps).values({
+      email,
+      otp: otpHash,
+      expiresAt,
+      verified: false,
+    });
+    clearFailedOtpAttempts(email);
+
+    // Only print OTP to terminal in non-production local dev
+    if (process.env.NODE_ENV !== 'production') {
+      console.log(`\n[DEV ONLY] Email OTP for ${email}: ${otp} (expires in 10 min)\n`);
+    }
+
     const smtpUser = process.env.SMTP_USER || process.env.SMTP_EMAIL;
     const smtpPass = process.env.SMTP_PASS || process.env.SMTP_PASSWORD;
 
     if (smtpUser && smtpPass) {
       const transporter = nodemailer.createTransport({
-        service: 'gmail', // or your preferred service
-        auth: {
-          user: smtpUser,
-          pass: smtpPass,
-        },
+        service: 'gmail',
+        auth: { user: smtpUser, pass: smtpPass },
       });
 
-      const mailOptions = {
-        from: `"VDR Registration" <${smtpUser}>`,
+      await transporter.sendMail({
+        from: `"PiBi Nexus" <${smtpUser}>`,
         to: email,
-        subject: 'Your VDR Verification Code',
+        subject: 'Your PiBi Nexus Verification Code',
         html: `
-          <div style="font-family: Arial, sans-serif; max-w-md; margin: auto; padding: 20px; border: 1px solid #e2e8f0; border-radius: 10px;">
-            <h2 style="color: #0f172a;">Verify Your Email Address</h2>
-            <p style="color: #475569; font-size: 16px;">Please use the verification code below to complete your organization's registration:</p>
-            <div style="background-color: #f8fafc; padding: 15px; border-radius: 8px; text-align: center; margin: 20px 0;">
-              <span style="font-size: 32px; font-weight: bold; letter-spacing: 5px; color: #020617;">${otp}</span>
+          <div style="font-family: Arial, sans-serif; max-width: 480px; margin: auto; padding: 24px; border: 1px solid #e2e8f0; border-radius: 12px;">
+            <h2 style="color: #0f172a; margin: 0 0 8px;">Verify Your Email Address</h2>
+            <p style="color: #475569; font-size: 15px; line-height: 1.5; margin: 0 0 20px;">
+              Use the 6-digit code below to verify your email and complete your PiBi Nexus registration:
+            </p>
+            <div style="background-color: #f1f5f9; padding: 16px; border-radius: 10px; text-align: center; margin: 0 0 20px;">
+              <span style="font-size: 32px; font-weight: bold; letter-spacing: 8px; color: #0f172a;">${otp}</span>
             </div>
-            <p style="color: #94a3b8; font-size: 14px;">This code will expire in 10 minutes.</p>
+            <p style="color: #64748b; font-size: 13px; margin: 0;">
+              This code expires in 10 minutes. If you didn&apos;t request this, you can safely ignore this email.
+            </p>
           </div>
         `,
-      };
-
-      await transporter.sendMail(mailOptions);
+      });
+    } else if (process.env.NODE_ENV !== 'production') {
+      console.warn('[DEV] SMTP credentials missing in .env; OTP logged to terminal only.');
     } else {
-      console.warn("⚠️ SMTP_USER or SMTP_PASS not set in .env. Email was not sent, but OTP was printed above.");
+      return NextResponse.json(
+        { error: 'Email service is not configured. Please contact support.' },
+        { status: 503 }
+      );
     }
 
-    return NextResponse.json({ success: true, message: "OTP Sent" });
+    return NextResponse.json({
+      success: true,
+      message: 'Verification code sent to your email.',
+      expiresInSeconds: Math.floor(OTP_TTL_MS / 1000),
+      resendCooldownSeconds: Math.floor(OTP_RESEND_COOLDOWN_MS / 1000),
+    });
   } catch (err) {
-    console.error("Error sending OTP:", err);
-    return NextResponse.json({ error: err.message }, { status: 500 });
+    console.error('Error sending OTP:', err);
+    return NextResponse.json({ error: 'Failed to send verification code.' }, { status: 500 });
   }
 }

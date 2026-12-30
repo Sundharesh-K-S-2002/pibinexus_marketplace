@@ -30,6 +30,7 @@ export default function MarketplacePage() {
   const [workspaces, setWorkspaces] = useState([]);
   const [vdrRole, setVdrRole] = useState('external_user');
   const [verificationStatus, setVerificationStatus] = useState('unverified');
+  const [isVerifyModalOpen, setIsVerifyModalOpen] = useState(false);
   const [isMounted, setIsMounted] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [selectedBuyer, setSelectedBuyer] = useState(null);
@@ -457,11 +458,18 @@ export default function MarketplacePage() {
       {/* Main Content Area */}
       <div className="w-full">
         {userRole && verificationStatus !== 'verified' && (
-          <div className="bg-amber-50 border-b border-amber-200 px-8 py-3 flex items-center justify-center gap-3">
-            <FaShieldAlt className="text-amber-500 text-lg" />
-            <p className="text-amber-800 text-sm font-medium">
-              Your account is currently <strong>{verificationStatus}</strong>. You must be verified by a Business Owner to submit proposals or list deals.
+          <div className="bg-amber-50 border-b border-amber-200 px-6 py-3 flex flex-wrap items-center justify-center gap-3">
+            <FaShieldAlt className="text-amber-500 text-lg shrink-0" />
+            <p className="text-amber-800 text-sm font-medium text-center">
+              You can browse deals freely. Verify your identity in your profile when you&apos;re ready to contact a deal.
             </p>
+            <button
+              type="button"
+              onClick={() => router.push('/marketplace/profile')}
+              className="px-3.5 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold transition-colors cursor-pointer shrink-0"
+            >
+              Verify Profile
+            </button>
           </div>
         )}        {/* Hero Section */}
         {!userRole && (
@@ -2654,8 +2662,11 @@ export default function MarketplacePage() {
                   ) : (
                     <button
                       type="button"
-                      disabled={verificationStatus !== 'verified'}
                       onClick={() => {
+                        if (verificationStatus !== 'verified') {
+                          setIsVerifyModalOpen(true);
+                          return;
+                        }
                         const buyerId = selectedBuyer.id || selectedBuyer.name;
                         const nextInterests = sentInterests.includes(buyerId) ? sentInterests : [...sentInterests, buyerId];
                         setSentInterests(nextInterests);
@@ -2702,11 +2713,11 @@ export default function MarketplacePage() {
                         setIsViewMoreModalOpen(false);
                       }}
                       className={`w-full text-sm font-bold text-white px-6 py-3.5 rounded-xl transition-all flex items-center justify-center gap-2 shadow-sm cursor-pointer ${verificationStatus !== 'verified'
-                        ? 'bg-gray-400 cursor-not-allowed opacity-50'
+                        ? 'bg-amber-600 hover:bg-amber-700'
                         : 'bg-gradient-to-r from-[#0b63e5] via-[#0e8aa3] to-[#00a884] hover:opacity-95 active:scale-[0.99]'
                         }`}
                     >
-                      <span>{verificationStatus !== 'verified' ? 'Verification Required' : 'Send Interest'}</span>
+                      <span>{verificationStatus !== 'verified' ? 'Verify Identity to Contact' : 'Send Interest'}</span>
                       <FaArrowRight className="text-xs" />
                     </button>
                   )}
@@ -3121,8 +3132,12 @@ export default function MarketplacePage() {
                       </div>
                       {!isRequestFormOpen && (
                         <button
-                          disabled={verificationStatus !== 'verified'}
+                          type="button"
                           onClick={() => {
+                            if (verificationStatus !== 'verified') {
+                              setIsVerifyModalOpen(true);
+                              return;
+                            }
                             loadUserProfile();
                             const currentCompany = localStorage.getItem('companyName') || profileData.companyName || '';
                             if (currentCompany) {
@@ -3132,11 +3147,11 @@ export default function MarketplacePage() {
                           }}
                           className={`px-4 sm:px-6 py-2.5 sm:py-3 text-xs font-bold rounded-xl sm:rounded-lg transition-colors shrink-0 shadow-sm whitespace-nowrap cursor-pointer ${
                             verificationStatus !== 'verified'
-                              ? 'bg-gray-700 text-gray-400 cursor-not-allowed opacity-60'
+                              ? 'bg-amber-500 hover:bg-amber-600 text-white'
                               : 'bg-[#00a870] hover:bg-[#008f70] text-white'
                           }`}
                         >
-                          {verificationStatus !== 'verified' ? 'Verification Required' : 'Request Access'}
+                          {verificationStatus !== 'verified' ? 'Verify Identity' : 'Request Access'}
                         </button>
                       )}
                     </div>
@@ -3144,6 +3159,50 @@ export default function MarketplacePage() {
                 }
               })()}
 
+            </div>
+          </div>
+        )}
+
+        {/* Verify Identity Prompt Modal */}
+        {isVerifyModalOpen && (
+          <div
+            className="fixed inset-0 z-[120] flex items-center justify-center p-4 bg-[#0b1120]/60 backdrop-blur-sm"
+            onClick={() => setIsVerifyModalOpen(false)}
+          >
+            <div
+              className="bg-white rounded-2xl shadow-2xl w-full max-w-md p-6 sm:p-8 text-center border border-gray-100"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="mx-auto mb-4 w-14 h-14 rounded-full bg-amber-50 border border-amber-200 flex items-center justify-center text-amber-500">
+                <FaShieldAlt className="text-2xl" />
+              </div>
+              <h3 className="text-xl font-bold text-gray-900 mb-2">
+                Verify Your Identity
+              </h3>
+              <p className="text-sm text-gray-600 leading-relaxed mb-6">
+                You&apos;re free to explore the marketplace, but to protect deal confidentiality, please verify your identity in your profile before contacting this deal.
+              </p>
+              <div className="flex items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => setIsVerifyModalOpen(false)}
+                  className="flex-1 py-2.5 px-4 rounded-xl border border-gray-200 bg-white hover:bg-gray-50 text-gray-700 text-sm font-semibold transition-colors cursor-pointer"
+                >
+                  Later
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsVerifyModalOpen(false);
+                    setIsDealModalOpen(false);
+                    setIsViewMoreModalOpen(false);
+                    router.push('/marketplace/profile');
+                  }}
+                  className="flex-1 py-2.5 px-4 rounded-xl bg-gradient-to-r from-[#1f6fb2] to-[#2ec4b6] hover:opacity-95 text-white text-sm font-semibold transition-all shadow-sm cursor-pointer"
+                >
+                  Verify Profile
+                </button>
+              </div>
             </div>
           </div>
         )}

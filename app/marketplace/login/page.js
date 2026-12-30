@@ -56,14 +56,7 @@ export default function DMSLogin() {
         const errorData = await res.json().catch(() => ({}));
         const errText = errorData.error || 'Login failed';
 
-        if (res.status === 403 && (errText.includes('verification') || errText.includes('approval'))) {
-          setModal({
-            type: 'info',
-            title: 'Company Verification',
-            message: errText,
-            buttonText: 'OK'
-          });
-        } else if (res.status === 403 && errText.includes('suspended')) {
+        if (res.status === 403 && errText.includes('suspended')) {
           setModal({
             type: 'error',
             title: 'Account Suspended',

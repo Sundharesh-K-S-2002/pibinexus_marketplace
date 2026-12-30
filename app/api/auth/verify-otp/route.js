@@ -1,78 +1,88 @@
-export const dynamic = 'force-dynamic';
 import { NextResponse } from 'next/server';
-import { createClient } from '@supabase/supabase-js';
+import { db } from '@/db';
+import { emailOtps } from '@/db/schema';
+import { desc, eq } from 'drizzle-orm';
+import {
+  clearFailedOtpAttempts,
+  normalizeEmail,
+  OTP_MAX_ATTEMPTS,
+  OTP_VERIFIED_WINDOW_MS,
+  recordFailedOtpAttempt,
+  verifyOtpHash,
+} from '@/lib/otp';
 
-const supabaseAdmin = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL,
-  process.env.SUPABASE_SERVICE_ROLE_KEY
-);
+export const dynamic = 'force-dynamic';
 
 export async function POST(req) {
   try {
-    const { email, otp } = await req.json();
+    const body = await req.json().catch(() => ({}));
+    const email = normalizeEmail(body.email);
+    const otp = (body.otp || '').toString().trim();
 
-    if (!email || !otp) {
-      return NextResponse.json({ error: "Email and OTP are required" }, { status: 400 });
+    if (!email || !/^\d{6}$/.test(otp)) {
+      return NextResponse.json(
+        { error: 'Please enter a valid 6-digit verification code.' },
+        { status: 400 }
+      );
     }
 
-    // 1. Check if OTP exists and is valid
-    const { data: records, error: dbError } = await supabaseAdmin
-      .from('email_otps')
-      .select('*')
-      .eq('email', email)
-      .order('expires_at', { ascending: false })
+    const [record] = await db
+      .select()
+      .from(emailOtps)
+      .where(eq(emailOtps.email, email))
+      .orderBy(desc(emailOtps.createdAt))
       .limit(1);
 
-    if (dbError || !records || records.length === 0) {
-      console.error("DB Error or no record in verify-otp:", dbError);
-      return NextResponse.json({ error: "Invalid or expired OTP." }, { status: 400 });
+    if (!record || record.verified || !record.otp) {
+      return NextResponse.json(
+        { error: 'Invalid or expired code. Please request a new one.' },
+        { status: 400 }
+      );
     }
 
-    const record = records[0];
-
-    // 2. Check if expired
-    if (new Date(record.expires_at) < new Date()) {
-      return NextResponse.json({ error: "This OTP has expired. Please request a new one." }, { status: 400 });
+    if (new Date(record.expiresAt) < new Date()) {
+      await db.delete(emailOtps).where(eq(emailOtps.email, email));
+      return NextResponse.json(
+        { error: 'This code has expired. Please request a new one.' },
+        { status: 400 }
+      );
     }
 
-    // 3. Check if OTP matches
-    if (record.otp !== otp) {
-      return NextResponse.json({ error: "Incorrect OTP code." }, { status: 400 });
+    const isValid = verifyOtpHash(email, otp, record.otp);
+    if (!isValid) {
+      const attempts = recordFailedOtpAttempt(email);
+      if (attempts >= OTP_MAX_ATTEMPTS) {
+        await db.delete(emailOtps).where(eq(emailOtps.email, email));
+        clearFailedOtpAttempts(email);
+        return NextResponse.json(
+          { error: 'Too many failed attempts. Please request a new verification code.' },
+          { status: 429 }
+        );
+      }
+      const remaining = OTP_MAX_ATTEMPTS - attempts;
+      return NextResponse.json(
+        { error: `Incorrect verification code. ${remaining} attempt${remaining === 1 ? '' : 's'} remaining.` },
+        { status: 400 }
+      );
     }
 
-    // 4. If valid, delete the OTP so it can't be reused
-    await supabaseAdmin
-      .from('email_otps')
-      .delete()
-      .eq('email', email);
+    // Mark as verified and wipe hash so the OTP can never be reused
+    clearFailedOtpAttempts(email);
+    await db
+      .update(emailOtps)
+      .set({
+        verified: true,
+        otp: '',
+        expiresAt: new Date(Date.now() + OTP_VERIFIED_WINDOW_MS),
+      })
+      .where(eq(emailOtps.id, record.id));
 
-    // 5. Log LOGIN activity with IP address
-    const forwarded = req.headers.get('x-forwarded-for');
-    const realIp = req.headers.get('x-real-ip');
-    const clientIp = forwarded ? forwarded.split(',')[0].trim() : (realIp || '127.0.0.1');
-
-    const { data: userRec } = await supabaseAdmin
-      .from('users')
-      .select('id, email')
-      .eq('email', email)
-      .single();
-
-    if (userRec?.id) {
-      await supabaseAdmin.from('document_edit_logs').insert([{
-        user_id: userRec.id,
-        document_id: null,
-        action_type: 'LOGIN',
-        metadata: {
-          ip_address: clientIp,
-          email: userRec.email
-        },
-        changed_at: new Date().toISOString()
-      }]);
-    }
-
-    return NextResponse.json({ success: true, message: "OTP Verified" });
+    return NextResponse.json({
+      success: true,
+      message: 'Email verified successfully.',
+    });
   } catch (err) {
-    console.error("Error verifying OTP:", err);
-    return NextResponse.json({ error: err.message }, { status: 500 });
+    console.error('Error verifying OTP:', err);
+    return NextResponse.json({ error: 'Verification failed. Please try again.' }, { status: 500 });
   }
 }

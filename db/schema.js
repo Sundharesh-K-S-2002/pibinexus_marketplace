@@ -16,7 +16,7 @@ export const users = pgTable('users', {
   passwordHash: text('password_hash').notNull(),
   role: marketplaceRoleEnum('role').notNull(),
   accountType: accountTypeEnum('account_type').default('individual').notNull(),
-  status: accountStatusEnum('status').default('pending_verification').notNull(),
+  status: accountStatusEnum('status').default('active').notNull(),
   phoneNumber: text('phone_number'),
   twoFaEnabled: boolean('two_fa_enabled').default(false).notNull(),
   lastLoginAt: timestamp('last_login_at', { withTimezone: true }),
