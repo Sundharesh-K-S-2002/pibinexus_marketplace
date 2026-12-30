@@ -63,7 +63,7 @@ export function StatsSection() {
       aria-label="Platform Growth Metrics"
       className="relative flex w-full flex-col items-center justify-center overflow-hidden bg-[#eff3f4] px-[clamp(12px,1.8vw,26px)] pt-[clamp(36px,4.5vw,56px)] pb-[clamp(48px,6vw,72px)] text-[#111415]"
     >
-      <h2 className="mb-[clamp(28px,3.8vw,46px)] bg-[linear-gradient(135deg,#1f6fb2,#2ec4b6)] bg-clip-text text-center text-[clamp(28px,3.6vw,46px)] font-normal leading-[1.15] tracking-[-0.03em] text-transparent">
+      <h2 className="mb-[clamp(24px,3.8vw,46px)] bg-[linear-gradient(135deg,#1f6fb2,#2ec4b6)] bg-clip-text text-center text-[21px] sm:text-[clamp(28px,3.6vw,46px)] font-normal leading-[1.2] tracking-[-0.03em] text-transparent">
         Trusted Deal Network
         <br />
         Built for Measurable Growth Momentum
@@ -71,11 +71,11 @@ export function StatsSection() {
 
       <div className="relative grid w-full max-w-[1160px] grid-cols-1 gap-5 md:grid-cols-3">
         <article className="flex flex-col items-center justify-center rounded-[10px] bg-white px-6 py-[clamp(34px,4.5vw,56px)] text-center shadow-[0_2px_16px_rgba(16,24,32,0.03)] transition-all duration-250 hover:-translate-y-[3px] hover:shadow-[0_12px_28px_rgba(16,24,32,0.06)] md:bg-[linear-gradient(90deg,rgba(255,255,255,0.12)_0%,#ffffff_42%)]">
-          <div className="mb-3 bg-[linear-gradient(135deg,#1f6fb2,#2ec4b6)] bg-clip-text text-[clamp(36px,4vw,54px)] font-light leading-[1.05] tracking-[-0.02em] text-transparent">
+          <div className="mb-3 bg-[linear-gradient(135deg,#1f6fb2,#2ec4b6)] bg-clip-text text-[28px] sm:text-[clamp(36px,4vw,54px)] font-light leading-[1.05] tracking-[-0.02em] text-transparent">
             <span>{deals}</span>
             <span>+</span>
           </div>
-          <p className="inline-flex items-center justify-center gap-2 text-[clamp(15px,1.3vw,18px)] font-medium tracking-[-0.01em] text-[#545b60]">
+          <p className="inline-flex items-center justify-center gap-2 text-[13px] sm:text-[clamp(15px,1.3vw,18px)] font-medium tracking-[-0.01em] text-[#545b60]">
             <svg
               viewBox="0 0 24 24"
               fill="none"
@@ -94,11 +94,11 @@ export function StatsSection() {
         </article>
 
         <article className="flex flex-col items-center justify-center rounded-[10px] bg-white px-6 py-[clamp(34px,4.5vw,56px)] text-center shadow-[0_2px_16px_rgba(16,24,32,0.03)] transition-all duration-250 hover:-translate-y-[3px] hover:shadow-[0_12px_28px_rgba(16,24,32,0.06)]">
-          <div className="mb-3 bg-[linear-gradient(135deg,#1f6fb2,#2ec4b6)] bg-clip-text text-[clamp(36px,4vw,54px)] font-light leading-[1.05] tracking-[-0.02em] text-transparent">
+          <div className="mb-3 bg-[linear-gradient(135deg,#1f6fb2,#2ec4b6)] bg-clip-text text-[28px] sm:text-[clamp(36px,4vw,54px)] font-light leading-[1.05] tracking-[-0.02em] text-transparent">
             <span>{sectors}</span>
             <span>+</span>
           </div>
-          <p className="inline-flex items-center justify-center gap-2 text-[clamp(15px,1.3vw,18px)] font-medium tracking-[-0.01em] text-[#545b60]">
+          <p className="inline-flex items-center justify-center gap-2 text-[13px] sm:text-[clamp(15px,1.3vw,18px)] font-medium tracking-[-0.01em] text-[#545b60]">
             <svg
               viewBox="0 0 24 24"
               fill="none"
@@ -119,11 +119,11 @@ export function StatsSection() {
         </article>
 
         <article className="flex flex-col items-center justify-center rounded-[10px] bg-white px-6 py-[clamp(34px,4.5vw,56px)] text-center shadow-[0_2px_16px_rgba(16,24,32,0.03)] transition-all duration-250 hover:-translate-y-[3px] hover:shadow-[0_12px_28px_rgba(16,24,32,0.06)] md:bg-[linear-gradient(270deg,rgba(255,255,255,0.12)_0%,#ffffff_42%)]">
-          <div className="mb-3 bg-[linear-gradient(135deg,#1f6fb2,#2ec4b6)] bg-clip-text text-[clamp(36px,4vw,54px)] font-light leading-[1.05] tracking-[-0.02em] text-transparent">
+          <div className="mb-3 bg-[linear-gradient(135deg,#1f6fb2,#2ec4b6)] bg-clip-text text-[28px] sm:text-[clamp(36px,4vw,54px)] font-light leading-[1.05] tracking-[-0.02em] text-transparent">
             <span>{growth}</span>
             <span>x</span>
           </div>
-          <p className="inline-flex items-center justify-center gap-2 text-[clamp(15px,1.3vw,18px)] font-medium tracking-[-0.01em] text-[#545b60]">
+          <p className="inline-flex items-center justify-center gap-2 text-[13px] sm:text-[clamp(15px,1.3vw,18px)] font-medium tracking-[-0.01em] text-[#545b60]">
             <svg
               viewBox="0 0 24 24"
               fill="none"

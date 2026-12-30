@@ -222,7 +222,7 @@ export function SectorsShowcase() {
         backgroundImage: `linear-gradient(180deg, rgba(14, 17, 22, 0.72) 0%, rgba(10, 12, 16, 0.86) 100%), url("${centerSector.img}")`,
       }}
     >
-      <h2 className="mb-[clamp(22px,2.8vw,34px)] text-center text-[clamp(28px,3.2vw,42px)] font-medium tracking-[-0.025em] text-white drop-shadow-[0_2px_16px_rgba(0,0,0,0.45)]">
+      <h2 className="mb-[clamp(22px,2.8vw,34px)] text-center text-[22px] sm:text-[clamp(28px,3.2vw,42px)] font-medium tracking-[-0.025em] text-white drop-shadow-[0_2px_16px_rgba(0,0,0,0.45)]">
         High-Growth Sectors
       </h2>
 
@@ -279,7 +279,7 @@ export function SectorsShowcase() {
                   >
                     <SectorIcon iconKey={sector.icon} />
                   </span>
-                  <h3 className="text-[clamp(16px,1.35vw,19px)] font-semibold leading-tight tracking-[-0.015em]">
+                  <h3 className="text-[15px] sm:text-[clamp(16px,1.35vw,19px)] font-semibold leading-tight tracking-[-0.015em]">
                     {sector.name}
                   </h3>
                 </div>
@@ -289,7 +289,7 @@ export function SectorsShowcase() {
                   }`}
                 />
                 <p
-                  className={`mb-7 text-[clamp(13px,1vw,14.5px)] leading-[1.65] ${
+                  className={`mb-7 text-[12.5px] sm:text-[clamp(13px,1vw,14.5px)] leading-[1.65] ${
                     featured ? "text-white/88" : "text-[#555c63]"
                   }`}
                 >
@@ -299,7 +299,7 @@ export function SectorsShowcase() {
 
               <a
                 href={href}
-                className={`inline-flex items-center gap-2 rounded bg-[linear-gradient(135deg,#1f6fb2,#2ec4b6)] px-5 py-2.5 text-[13px] font-medium text-white no-underline transition-all duration-200 hover:-translate-y-px hover:brightness-105 hover:shadow-[0_10px_24px_rgba(31,111,178,0.28)] ${
+                className={`inline-flex items-center gap-2 rounded bg-[linear-gradient(135deg,#1f6fb2,#2ec4b6)] px-4 py-2 sm:px-5 sm:py-2.5 text-[12px] sm:text-[13px] font-medium text-white no-underline transition-all duration-200 hover:-translate-y-px hover:brightness-105 hover:shadow-[0_10px_24px_rgba(31,111,178,0.28)] ${
                   isSwapping ? "opacity-20" : "opacity-100"
                 }`}
               >

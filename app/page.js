@@ -123,28 +123,31 @@ export default function Home() {
 
       {/* Mobile Menu */}
       {isMobileMenuOpen && (
-        <div className="fixed top-[68px] left-0 w-full bg-white shadow-md z-40 flex flex-col p-6 md:hidden gap-4 border-t border-gray-100 animate-fade-in">
-          <div className="flex flex-col gap-2">
+        <div className="fixed top-[68px] left-0 w-full bg-white shadow-md z-40 flex flex-col p-4 md:hidden gap-3 border-t border-gray-100 animate-fade-in text-[13px]">
+          <div className="flex flex-col gap-1.5">
             <button 
               onClick={() => setIsProductsOpen(!isProductsOpen)} 
-              className="flex justify-between items-center w-full px-5 py-3 font-semibold text-gray-700 bg-gray-50 rounded-lg"
+              className="flex justify-between items-center w-full px-4 py-2.5 font-semibold text-gray-700 bg-gray-50 rounded-lg text-[13px]"
             >
               Products
               <FaChevronDown className={`transition-transform duration-300 ${isProductsOpen ? 'rotate-180' : ''}`} />
             </button>
             {isProductsOpen && (
-              <div className="flex flex-col gap-2 pl-4 animate-fade-in">
-                <Link href="/" className="flex items-center px-5 py-2 text-gray-600 hover:text-[var(--brand)] font-medium">
-                  <FaServer className="mr-3 text-[var(--brand)]" /> Virtual Data Room
+              <div className="flex flex-col gap-1.5 pl-3 animate-fade-in">
+                <Link href="/" className="flex items-center px-4 py-2 text-gray-600 hover:text-[var(--brand)] font-medium text-[13px]">
+                  <FaServer className="mr-2.5 text-[var(--brand)]" /> Virtual Data Room
                 </Link>
-                <Link href="/marketplace" className="flex items-center px-5 py-2 text-gray-600 hover:text-[var(--brand)] font-medium">
-                  <FaBriefcase className="mr-3 text-[var(--brand)]" /> Deal Management System
+                <Link href="/marketplace" className="flex items-center px-4 py-2 text-gray-600 hover:text-[var(--brand)] font-medium text-[13px]">
+                  <FaBriefcase className="mr-2.5 text-[var(--brand)]" /> Deal Management System
                 </Link>
               </div>
             )}
           </div>
-          <a href="/login" className="btn-bo-hover w-full text-center px-5 py-3 border-2 border-[var(--brand)] text-[var(--brand)] rounded-full font-semibold transition-all duration-700" onClick={() => setIsMobileMenuOpen(false)}>Login</a>
-          <Link href="/register" className="btn-bo-hover w-full text-center px-5 py-3 border-2 border-[var(--brand)] text-[var(--brand)] rounded-full font-semibold transition-all duration-700" onClick={() => setIsMobileMenuOpen(false)}>Register</Link>
+          <Link href="/business-owner/login" className="btn-bo-hover w-full text-center px-4 py-2.5 border-2 border-[var(--brand)] text-[var(--brand)] rounded-full font-semibold text-[13px] flex items-center justify-center gap-2 transition-all duration-700" onClick={() => setIsMobileMenuOpen(false)}>
+            <i className="fas fa-chart-line"></i> Business Owner
+          </Link>
+          <a href="/login" className="btn-bo-hover w-full text-center px-4 py-2.5 border-2 border-[var(--brand)] text-[var(--brand)] rounded-full font-semibold text-[13px] transition-all duration-700" onClick={() => setIsMobileMenuOpen(false)}>Login</a>
+          <Link href="/register" className="btn-bo-hover w-full text-center px-4 py-2.5 border-2 border-[var(--brand)] text-[var(--brand)] rounded-full font-semibold text-[13px] transition-all duration-700" onClick={() => setIsMobileMenuOpen(false)}>Register</Link>
         </div>
       )}
 

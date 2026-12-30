@@ -242,18 +242,18 @@ export default function MarketplaceLayout({ children }) {
             onClick={(e) => e.stopPropagation()}
           >
             {/* Drawer Header */}
-            <div className="flex items-center justify-between mb-7">
+            <div className="flex items-center justify-between mb-6">
               <Link
                 href="/marketplace/overview"
                 onClick={() => setIsMobileMenuOpen(false)}
-                className="flex items-center gap-3 min-w-0"
+                className="flex items-center gap-2.5 min-w-0"
               >
-                <div className="w-10 h-10 bg-[#008f70] rounded-lg flex items-center justify-center text-white font-bold text-lg shrink-0 shadow-sm">
+                <div className="w-8 h-8 bg-[#008f70] rounded-lg flex items-center justify-center text-white font-bold text-sm shrink-0 shadow-sm">
                   D
                 </div>
                 <div className="min-w-0">
-                  <div className="text-base font-bold text-white leading-tight">DMS</div>
-                  <div className="text-xs text-slate-400 truncate">Deal Management System</div>
+                  <div className="text-sm font-bold text-white leading-tight">DMS</div>
+                  <div className="text-[11px] text-slate-400 truncate">Deal Management System</div>
                 </div>
               </Link>
               <button
@@ -262,17 +262,17 @@ export default function MarketplaceLayout({ children }) {
                 onClick={() => setIsMobileMenuOpen(false)}
                 className="p-1.5 text-slate-400 hover:text-white rounded-lg hover:bg-white/10 transition-colors cursor-pointer"
               >
-                <X size={20} />
+                <X size={18} />
               </button>
             </div>
 
             {/* Section Label */}
-            <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 px-3 mb-2">
+            <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 px-3 mb-1.5">
               WORKSPACE
             </div>
 
             {/* Menu Items */}
-            <nav className="flex flex-col gap-1.5">
+            <nav className="flex flex-col gap-1">
               {mobileNavItems.map((item) => {
                 const Icon = item.icon;
                 const active = getIsActive(item.href);
@@ -281,38 +281,38 @@ export default function MarketplaceLayout({ children }) {
                     key={item.href}
                     href={item.href}
                     onClick={() => setIsMobileMenuOpen(false)}
-                    className={`flex items-center justify-between px-3.5 py-3 rounded-xl text-sm font-semibold transition-colors ${
+                    className={`flex items-center justify-between px-3 py-2.5 rounded-xl text-[13px] font-semibold transition-colors ${
                       active
                         ? "bg-[#008f70] text-white shadow-sm"
                         : "text-slate-200 hover:bg-white/5 hover:text-white"
                     }`}
                   >
-                    <span className="flex items-center gap-3">
-                      <Icon className="w-4 h-4 shrink-0" />
+                    <span className="flex items-center gap-2.5">
+                      <Icon className="w-3.5 h-3.5 shrink-0" />
                       <span>{item.label}</span>
                     </span>
-                    {active && <ChevronRight size={16} className="shrink-0" />}
+                    {active && <ChevronRight size={15} className="shrink-0" />}
                   </Link>
                 );
               })}
             </nav>
 
             {/* Bottom Profile & Logout */}
-            <div className="mt-auto pt-4 border-t border-slate-800/80 flex flex-col gap-1.5">
+            <div className="mt-auto pt-3 border-t border-slate-800/80 flex flex-col gap-1">
               <Link
                 href="/marketplace/profile"
                 onClick={() => setIsMobileMenuOpen(false)}
-                className={`flex items-center justify-between px-3.5 py-3 rounded-xl text-sm font-semibold transition-colors ${
+                className={`flex items-center justify-between px-3 py-2.5 rounded-xl text-[13px] font-semibold transition-colors ${
                   getIsActive("/marketplace/profile")
                     ? "bg-[#008f70] text-white shadow-sm"
                     : "text-slate-200 hover:bg-white/5 hover:text-white"
                 }`}
               >
-                <span className="flex items-center gap-3">
-                  <FaUser className="w-4 h-4 shrink-0" />
+                <span className="flex items-center gap-2.5">
+                  <FaUser className="w-3.5 h-3.5 shrink-0" />
                   <span>My Profile</span>
                 </span>
-                {getIsActive("/marketplace/profile") && <ChevronRight size={16} className="shrink-0" />}
+                {getIsActive("/marketplace/profile") && <ChevronRight size={15} className="shrink-0" />}
               </Link>
               <button
                 type="button"
@@ -320,9 +320,9 @@ export default function MarketplaceLayout({ children }) {
                   setIsMobileMenuOpen(false);
                   handleLogout();
                 }}
-                className="w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-semibold text-red-400 hover:bg-red-500/10 hover:text-red-300 transition-colors text-left cursor-pointer"
+                className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[13px] font-semibold text-red-400 hover:bg-red-500/10 hover:text-red-300 transition-colors text-left cursor-pointer"
               >
-                <FaPowerOff className="w-4 h-4 shrink-0" />
+                <FaPowerOff className="w-3.5 h-3.5 shrink-0" />
                 <span>Logout</span>
               </button>
             </div>
@@ -342,7 +342,7 @@ export default function MarketplaceLayout({ children }) {
             >
               <Menu size={22} />
             </button>
-            <div className="truncate text-[15px] md:text-[17px] font-bold text-gray-900 tracking-tight capitalize">{title}</div>
+            <div className="truncate text-[13px] md:text-[17px] font-bold text-gray-900 tracking-tight capitalize">{title}</div>
           </div>
           <div className="flex min-w-0 items-center gap-2.5 md:gap-8">
             <div className="relative">
@@ -357,7 +357,13 @@ export default function MarketplaceLayout({ children }) {
               </button>
 
               {showNotifications && (
-                <div className="fixed inset-x-3 top-[58px] md:absolute md:inset-x-auto md:right-0 md:top-full md:mt-3 md:w-80 bg-white border border-gray-200 rounded-xl shadow-lg z-50 overflow-hidden">
+                <>
+                  <div
+                    className="fixed inset-0 z-40"
+                    aria-hidden="true"
+                    onClick={() => setShowNotifications(false)}
+                  />
+                  <div className="fixed inset-x-3 top-[58px] md:absolute md:inset-x-auto md:right-0 md:top-full md:mt-3 md:w-80 bg-white border border-gray-200 rounded-xl shadow-lg z-50 overflow-hidden">
                   <div className="p-4 border-b border-gray-100 flex justify-between items-center bg-gray-50/50">
                     <h3 className="font-bold text-gray-900 text-sm">Notifications</h3>
                     {notifications.length > 0 && (
@@ -440,7 +446,8 @@ export default function MarketplaceLayout({ children }) {
                       <span className="text-xs font-bold text-[#008f70]">Mark all as read</span>
                     </div>
                   )}
-                </div>
+                  </div>
+                </>
               )}
             </div>
             <div className="flex min-w-0 items-center gap-2.5 md:gap-3">

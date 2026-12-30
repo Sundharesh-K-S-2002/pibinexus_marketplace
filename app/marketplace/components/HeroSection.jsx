@@ -51,7 +51,7 @@ export function HeroSection({ onShowToast }) {
 
         {/* Center Headline & CTA */}
         <div className="relative z-[3] flex flex-1 flex-col items-center justify-center pb-[clamp(20px,4vh,48px)] text-center">
-          <h1 className="inline-flex flex-wrap items-baseline justify-center gap-x-[0.28em] font-display text-[clamp(34px,5.2vw,72px)] font-bold leading-[1.08] tracking-[-0.03em] text-[#101415] select-none">
+          <h1 className="inline-flex flex-wrap items-baseline justify-center gap-x-[0.28em] font-display text-[26px] sm:text-[clamp(36px,5.2vw,72px)] font-bold leading-[1.1] tracking-[-0.03em] text-[#101415] select-none">
             <span className="text-[#101415]">Connect With</span>
             <span
               className="relative inline-flex min-w-[5.8ch] items-center text-left drop-shadow-[0_4px_24px_rgba(31,111,178,0.35)]"
@@ -71,7 +71,7 @@ export function HeroSection({ onShowToast }) {
             </span>
           </h1>
 
-          <p className="mt-[clamp(14px,1.8vw,22px)] max-w-[620px] text-[clamp(14px,1.15vw,17px)] font-normal leading-[1.55] text-[#101415]/85">
+          <p className="mt-[clamp(10px,1.8vw,22px)] max-w-[330px] sm:max-w-[620px] text-[13px] sm:text-[clamp(14px,1.15vw,17px)] font-normal leading-[1.55] text-[#101415]/85">
             An M&amp;A-focused marketplace uniting top trusted buyers, sellers,
             investors, and fundraisers to discover, structure, and close
             high-value deals seamlessly.
@@ -83,7 +83,7 @@ export function HeroSection({ onShowToast }) {
               e.preventDefault();
               onShowToast("Let's get started with Deal Network!");
             }}
-            className="group relative mt-[clamp(26px,3.2vw,38px)] inline-flex h-12 cursor-pointer items-center gap-2.5 overflow-hidden rounded-full border border-[#101415]/60 bg-transparent px-7 text-[14.5px] font-semibold tracking-[-0.01em] text-[#101415] no-underline backdrop-blur-xs shadow-[0_10px_24px_rgba(16,20,21,0.1)] transition-all duration-300 hover:-translate-y-0.5 hover:border-transparent hover:text-white hover:shadow-[0_14px_32px_rgba(31,111,178,0.28)]"
+            className="group relative mt-[clamp(20px,3.2vw,38px)] inline-flex h-10 sm:h-12 cursor-pointer items-center gap-2 sm:gap-2.5 overflow-hidden rounded-full border border-[#101415]/60 bg-transparent px-5 sm:px-7 text-[13px] sm:text-[14.5px] font-semibold tracking-[-0.01em] text-[#101415] no-underline backdrop-blur-xs shadow-[0_10px_24px_rgba(16,20,21,0.1)] transition-all duration-300 hover:-translate-y-0.5 hover:border-transparent hover:text-white hover:shadow-[0_14px_32px_rgba(31,111,178,0.28)]"
           >
             <span
               aria-hidden="true"

@@ -47,7 +47,7 @@ export function TodayNewsSection() {
     >
       <div className="flex w-full max-w-[1320px] flex-col gap-[18px]">
         <div className="mb-1.5 flex items-center justify-between">
-          <h2 className="inline-flex items-center gap-2.5 text-[clamp(26px,2.8vw,38px)] font-semibold tracking-[-0.025em] text-[#101415]">
+          <h2 className="inline-flex items-center gap-2 sm:gap-2.5 text-[20px] sm:text-[clamp(26px,2.8vw,38px)] font-semibold tracking-[-0.025em] text-[#101415]">
             <span
               className="animate-live-pulse h-2.5 w-2.5 rounded-full bg-[#dc2626] shadow-[0_0_0_4px_rgba(220,38,38,0.16)]"
               aria-hidden="true"
@@ -79,7 +79,7 @@ export function TodayNewsSection() {
             <span className="inline-block rounded bg-[#dc2626] px-3 py-1 text-[11.5px] font-semibold tracking-[0.03em] text-white">
               {currentStory.tag}
             </span>
-            <h3 className="text-[clamp(24px,3vw,40px)] font-bold leading-[1.15] tracking-[-0.02em] text-white drop-shadow-[0_4px_18px_rgba(0,0,0,0.45)]">
+            <h3 className="text-[18px] sm:text-[clamp(24px,3vw,40px)] font-bold leading-[1.2] tracking-[-0.02em] text-white drop-shadow-[0_4px_18px_rgba(0,0,0,0.45)]">
               {currentStory.headline}
             </h3>
           </div>

@@ -13,10 +13,10 @@ export function OurServicesSection({ onShowToast }) {
           {/* Left Column: Heading + Virtual Data Room Card */}
           <div className="flex flex-col justify-between gap-8 lg:self-stretch">
             <div>
-              <h2 className="bg-[linear-gradient(135deg,#1f6fb2,#2ec4b6)] bg-clip-text text-[clamp(36px,4vw,52px)] font-semibold leading-[1.08] tracking-[-0.03em] text-transparent">
+              <h2 className="bg-[linear-gradient(135deg,#1f6fb2,#2ec4b6)] bg-clip-text text-[26px] sm:text-[clamp(36px,4vw,52px)] font-semibold leading-[1.08] tracking-[-0.03em] text-transparent">
                 <span className="font-normal">Our</span> Solutions
               </h2>
-              <p className="mt-3 max-w-[260px] text-[14px] leading-[1.55] text-[#4b5563]">
+              <p className="mt-2.5 sm:mt-3 max-w-[260px] text-[13px] sm:text-[14px] leading-[1.55] text-[#4b5563]">
                 Manage documents and buyer access at every stage of a deal.
               </p>
             </div>
@@ -32,12 +32,12 @@ export function OurServicesSection({ onShowToast }) {
                 <span className="block text-[11px] font-semibold tracking-[0.06em] uppercase text-white/80">
                   VDR
                 </span>
-                <h3 className="mt-1.5 text-[22px] font-semibold leading-[1.15] tracking-[-0.02em] text-white">
+                <h3 className="mt-1.5 text-[18px] sm:text-[22px] font-semibold leading-[1.15] tracking-[-0.02em] text-white">
                   Virtual
                   <br />
                   Data Room
                 </h3>
-                <p className="mt-2.5 text-[12.5px] leading-[1.45] text-white/85">
+                <p className="mt-2 sm:mt-2.5 text-[12px] sm:text-[12.5px] leading-[1.45] text-white/85">
                   Keep your documents safe and secure, and share them safely with others.
                 </p>
               </div>
@@ -68,12 +68,12 @@ export function OurServicesSection({ onShowToast }) {
               <span className="block text-[11px] font-semibold tracking-[0.06em] uppercase text-white/80">
                 DMS
               </span>
-              <h3 className="mt-1.5 text-[23px] font-semibold leading-[1.15] tracking-[-0.02em] text-white">
+              <h3 className="mt-1.5 text-[18px] sm:text-[23px] font-semibold leading-[1.15] tracking-[-0.02em] text-white">
                 Document
                 <br />
                 Management System
               </h3>
-              <p className="mt-2.5 text-[12.5px] leading-[1.45] text-white/85">
+              <p className="mt-2 sm:mt-2.5 text-[12px] sm:text-[12.5px] leading-[1.45] text-white/85">
                 Use this to verify your documents and keep every file organized.
               </p>
             </div>
@@ -105,12 +105,12 @@ export function OurServicesSection({ onShowToast }) {
               <span className="block text-[11px] font-semibold tracking-[0.06em] uppercase text-white/80">
                 DMS
               </span>
-              <h3 className="mt-1.5 text-[23px] font-semibold leading-[1.15] tracking-[-0.02em] text-white">
+              <h3 className="mt-1.5 text-[18px] sm:text-[23px] font-semibold leading-[1.15] tracking-[-0.02em] text-white">
                 Deal
                 <br />
                 Management System
               </h3>
-              <p className="mt-2.5 text-[12.5px] leading-[1.5] text-white/85">
+              <p className="mt-2 sm:mt-2.5 text-[12px] sm:text-[12.5px] leading-[1.5] text-white/85">
                 Connect the right buyers and sellers to acquire companies securely, while helping investors approach the right businesses with confidence.
               </p>
             </div>

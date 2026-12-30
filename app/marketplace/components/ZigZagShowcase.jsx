@@ -86,14 +86,14 @@ function ZigZagItem({ row }) {
       }`}
     >
       <h2
-        className={`mb-4 bg-[linear-gradient(135deg,#1f6fb2,#2ec4b6)] bg-clip-text text-[clamp(22px,2.05vw,31px)] font-semibold leading-[1.18] tracking-[-0.025em] text-transparent lg:whitespace-nowrap ${
+        className={`mb-3 sm:mb-4 bg-[linear-gradient(135deg,#1f6fb2,#2ec4b6)] bg-clip-text text-[19px] sm:text-[clamp(22px,2.05vw,31px)] font-semibold leading-[1.2] tracking-[-0.025em] text-transparent lg:whitespace-nowrap ${
           row.alignRight ? "lg:text-right" : "lg:text-left"
         }`}
       >
         {row.title}
       </h2>
       <p
-        className={`mb-6 max-w-[720px] text-[clamp(14.5px,1.1vw,16.5px)] leading-[1.65] text-[#525b62] lg:max-w-[520px] ${
+        className={`mb-5 sm:mb-6 max-w-[720px] text-[13px] sm:text-[clamp(14.5px,1.1vw,16.5px)] leading-[1.6] sm:leading-[1.65] text-[#525b62] lg:max-w-[520px] ${
           row.alignRight ? "lg:text-right" : "lg:text-left"
         }`}
       >
@@ -101,7 +101,7 @@ function ZigZagItem({ row }) {
       </p>
       <a
         href={row.href}
-        className="group inline-flex h-11 items-center gap-2 rounded-full bg-[linear-gradient(135deg,#1f6fb2,#2ec4b6)] px-6 text-[13.5px] font-medium text-white no-underline transition-all duration-200 hover:-translate-y-px hover:brightness-105 hover:shadow-[0_10px_24px_rgba(31,111,178,0.28)]"
+        className="group inline-flex h-9 sm:h-11 items-center gap-2 rounded-full bg-[linear-gradient(135deg,#1f6fb2,#2ec4b6)] px-5 sm:px-6 text-[12.5px] sm:text-[13.5px] font-medium text-white no-underline transition-all duration-200 hover:-translate-y-px hover:brightness-105 hover:shadow-[0_10px_24px_rgba(31,111,178,0.28)]"
       >
         <span>Know More</span>
         <svg

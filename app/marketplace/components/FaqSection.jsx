@@ -24,7 +24,7 @@ export function FaqSection({ onShowToast }) {
                 FAQs
               </span>
             </span>
-            <h2 className="mb-8 bg-[linear-gradient(135deg,#1f6fb2,#2ec4b6)] bg-clip-text text-[clamp(30px,3.4vw,46px)] font-medium leading-[1.14] tracking-[-0.03em] text-transparent lg:mb-[clamp(48px,7vw,96px)]">
+            <h2 className="mb-6 sm:mb-8 bg-[linear-gradient(135deg,#1f6fb2,#2ec4b6)] bg-clip-text text-[24px] sm:text-[clamp(30px,3.4vw,46px)] font-medium leading-[1.15] tracking-[-0.03em] text-transparent lg:mb-[clamp(48px,7vw,96px)]">
               Got questions?
               <br />
               We have got answers.
@@ -32,10 +32,10 @@ export function FaqSection({ onShowToast }) {
           </div>
 
           <div>
-            <h3 className="mb-2 text-base font-semibold text-[#101415]">
+            <h3 className="mb-1.5 sm:mb-2 text-[14.5px] sm:text-base font-semibold text-[#101415]">
               Still have a question?
             </h3>
-            <p className="mb-[22px] max-w-[300px] text-sm leading-[1.6] text-[#646c73]">
+            <p className="mb-4 sm:mb-[22px] max-w-[300px] text-[13px] sm:text-sm leading-[1.6] text-[#646c73]">
               Don&rsquo;t worry. We are free for consultation. Just click on the button below.
             </p>
             <a
@@ -67,7 +67,7 @@ export function FaqSection({ onShowToast }) {
                   type="button"
                   aria-expanded={isOpen}
                   onClick={() => setOpenIndex(isOpen ? null : idx)}
-                  className="flex w-full cursor-pointer items-center justify-between gap-4 border-none bg-transparent p-0 text-left font-sans text-[clamp(15px,1.15vw,17px)] font-semibold text-[#14171a]"
+                  className="flex w-full cursor-pointer items-center justify-between gap-4 border-none bg-transparent p-0 text-left font-sans text-[13.5px] sm:text-[clamp(15px,1.15vw,17px)] font-semibold text-[#14171a]"
                 >
                   <span>{item.question}</span>
                   <span
@@ -82,7 +82,7 @@ export function FaqSection({ onShowToast }) {
                     isOpen ? "mt-3 grid-rows-[1fr]" : "grid-rows-[0fr]"
                   }`}
                 >
-                  <div className="overflow-hidden text-sm leading-[1.65] text-[#5b636a]">
+                  <div className="overflow-hidden text-[13px] sm:text-sm leading-[1.65] text-[#5b636a]">
                     {item.answer}
                   </div>
                 </div>
