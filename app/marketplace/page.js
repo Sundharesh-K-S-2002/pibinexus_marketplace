@@ -23,7 +23,7 @@ export const metadata = {
 export default function DMSLandingPage() {
   return (
     <div
-      className={`${inter.variable} ${syne.variable} min-h-screen w-full overflow-x-hidden bg-[#1c1a19] font-sans text-white/95`}
+      className={`${inter.variable} ${syne.variable} min-h-screen w-full overflow-x-hidden bg-white font-sans text-[#101415]`}
     >
       <HomeClient />
     </div>

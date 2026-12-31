@@ -43,21 +43,12 @@ export function IntroSplash({ onComplete }) {
   return (
     <div
       aria-hidden="true"
-      className={`fixed inset-0 z-[200] flex items-center justify-center transition-all duration-[500ms] ease-out ${
+      className={`fixed inset-0 z-[200] flex items-center justify-center bg-white transition-opacity duration-[500ms] ease-out ${
         isExiting
-          ? "pointer-events-none bg-white/0 opacity-0 backdrop-blur-0"
-          : "bg-white/60 opacity-100 backdrop-blur-[22px]"
+          ? "pointer-events-none opacity-0"
+          : "opacity-100"
       }`}
     >
-      {/* Ambient gradient halo behind center animation */}
-      <div
-        className={`pointer-events-none absolute h-[340px] w-[340px] rounded-full bg-[linear-gradient(135deg,#1f6fb2,#2ec4b6)] blur-[90px] transition-all duration-[600ms] ease-out sm:h-[420px] sm:w-[420px] ${
-          isPlaying
-            ? "animate-splash-glow scale-100 opacity-30"
-            : "scale-75 opacity-0"
-        }`}
-      />
-
       <div className="relative flex flex-col items-center justify-center">
         <div
           className={`relative flex h-[200px] w-[300px] items-center justify-center transition-all duration-[500ms] ease-[cubic-bezier(0.22,1,0.36,1)] sm:h-[260px] sm:w-[390px] ${
