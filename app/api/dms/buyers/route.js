@@ -3,6 +3,7 @@ import { users, companies, companyMembers } from '../../../../db/schema';
 import { eq, inArray } from 'drizzle-orm';
 import { NextResponse } from 'next/server';
 import { getSession } from '@/lib/session';
+import { formatFullName } from '@/lib/user-name';
 
 export const dynamic = 'force-dynamic';
 
@@ -16,7 +17,8 @@ export async function GET() {
     const buyersList = await db
       .select({
         id: users.id,
-        name: users.name,
+        firstName: users.firstName,
+        lastName: users.lastName,
         email: users.email,
         accountType: users.accountType,
         role: users.role,
@@ -28,7 +30,12 @@ export async function GET() {
       .leftJoin(companies, eq(companyMembers.companyId, companies.id))
       .where(inArray(users.role, ['buyer', 'fund_investor']));
 
-    return NextResponse.json({ buyers: buyersList }, { status: 200 });
+    const formatted = buyersList.map((b) => ({
+      ...b,
+      name: formatFullName(b.firstName, b.lastName, b.email),
+    }));
+
+    return NextResponse.json({ buyers: formatted }, { status: 200 });
   } catch (error) {
     console.error('Failed to fetch buyers:', error);
     return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });

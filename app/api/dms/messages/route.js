@@ -3,6 +3,7 @@ import { db } from '../../../../db/index.js';
 import { dmsInboxMessages, users } from '../../../../db/schema.js';
 import { eq, desc, or, and, inArray } from 'drizzle-orm';
 import { getSession } from '@/lib/session';
+import { formatFullName } from '@/lib/user-name';
 
 export async function GET() {
   try {
@@ -29,10 +30,20 @@ export async function GET() {
     const userMap = new Map();
     if (userIds.length > 0) {
       const userRows = await db
-        .select({ id: users.id, name: users.name, role: users.role })
+        .select({
+          id: users.id,
+          firstName: users.firstName,
+          lastName: users.lastName,
+          role: users.role,
+        })
         .from(users)
         .where(inArray(users.id, userIds));
-      userRows.forEach((u) => userMap.set(u.id, u));
+      userRows.forEach((u) =>
+        userMap.set(u.id, {
+          ...u,
+          name: formatFullName(u.firstName, u.lastName, 'User'),
+        })
+      );
     }
 
     const messages = rawMessages.map((m) => ({

@@ -1,7 +1,13 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 import { db } from '@/db';
-import { users, companyMembers, sellerProfiles, buyerCompanyProfiles } from '@/db/schema';
+import {
+  users,
+  companies,
+  companyMembers,
+  sellerProfiles,
+  buyerInvestorCompanyProfiles,
+} from '@/db/schema';
 import { eq } from 'drizzle-orm';
 import { getSession } from '@/lib/session';
 
@@ -19,6 +25,8 @@ const ALLOWED_MIME_TYPES = new Set([
   'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
 ]);
 
+const IMAGE_MIME_TYPES = new Set(['image/png', 'image/jpeg', 'image/webp']);
+
 const DOC_TYPE_CONFIG = {
   proof_of_authority: {
     table: 'seller',
@@ -29,12 +37,24 @@ const DOC_TYPE_CONFIG = {
     column: 'additionalDocumentUrl',
   },
   aum_statement: {
-    table: 'buyer_company',
+    table: 'buyer_investor_company',
     column: 'aumStatementUrl',
   },
   sec_registration: {
-    table: 'buyer_company',
+    table: 'buyer_investor_company',
     column: 'secRegistrationUrl',
+  },
+  company_logo: {
+    table: 'company',
+    column: 'logoUrl',
+    imagesOnly: true,
+    maxBytes: 5 * 1024 * 1024,
+  },
+  company_banner: {
+    table: 'company',
+    column: 'bannerUrl',
+    imagesOnly: true,
+    maxBytes: 5 * 1024 * 1024,
   },
 };
 
@@ -51,7 +71,7 @@ function getSupabaseAdmin() {
 
 async function ensureBucketExists(supabase) {
   const { data: buckets, error } = await supabase.storage.listBuckets();
-  if (error) return; // Proceed to upload; surface any storage error there
+  if (error) return;
   const exists = Array.isArray(buckets) && buckets.some((b) => b.name === BUCKET_NAME);
   if (!exists) {
     await supabase.storage.createBucket(BUCKET_NAME, {
@@ -82,9 +102,17 @@ export async function POST(req) {
       return NextResponse.json({ error: 'Please select a file to upload.' }, { status: 400 });
     }
 
-    if (file.size <= 0 || file.size > MAX_FILE_SIZE_BYTES) {
+    const maxBytes = config.maxBytes || MAX_FILE_SIZE_BYTES;
+    if (file.size <= 0 || file.size > maxBytes) {
       return NextResponse.json(
-        { error: 'File size must be between 1 byte and 10 MB.' },
+        { error: `File size must be between 1 byte and ${Math.round(maxBytes / (1024 * 1024))} MB.` },
+        { status: 400 }
+      );
+    }
+
+    if (config.imagesOnly && !IMAGE_MIME_TYPES.has(file.type)) {
+      return NextResponse.json(
+        { error: 'Unsupported image type. Upload PNG, JPG, or WEBP.' },
         { status: 400 }
       );
     }
@@ -111,10 +139,13 @@ export async function POST(req) {
       return NextResponse.json({ error: 'Not allowed for your account role.' }, { status: 403 });
     }
     if (
-      config.table === 'buyer_company' &&
+      config.table === 'buyer_investor_company' &&
       (user.accountType !== 'company' || (user.role !== 'buyer' && user.role !== 'fund_investor'))
     ) {
       return NextResponse.json({ error: 'Not allowed for your account type.' }, { status: 403 });
+    }
+    if (config.table === 'company' && user.accountType !== 'company') {
+      return NextResponse.json({ error: 'Only company accounts can upload company media.' }, { status: 403 });
     }
 
     const supabase = getSupabaseAdmin();
@@ -148,7 +179,7 @@ export async function POST(req) {
       return NextResponse.json({ error: 'Could not generate document URL.' }, { status: 500 });
     }
 
-    // Save the URL directly into the appropriate profile table
+    // Save the URL directly into the appropriate table
     if (config.table === 'seller') {
       const [existing] = await db
         .select({ id: sellerProfiles.id })
@@ -162,6 +193,21 @@ export async function POST(req) {
       } else {
         await db.insert(sellerProfiles).values({ userId, ...updateFields });
       }
+    } else if (config.table === 'company') {
+      const [member] = await db
+        .select({ companyId: companyMembers.companyId })
+        .from(companyMembers)
+        .where(eq(companyMembers.userId, userId))
+        .limit(1);
+
+      if (!member?.companyId) {
+        return NextResponse.json({ error: 'No linked company found.' }, { status: 400 });
+      }
+
+      await db
+        .update(companies)
+        .set({ [config.column]: publicUrl, updatedAt: new Date() })
+        .where(eq(companies.id, member.companyId));
     } else {
       const [member] = await db
         .select({ companyId: companyMembers.companyId })
@@ -174,9 +220,9 @@ export async function POST(req) {
       }
 
       const [existing] = await db
-        .select({ id: buyerCompanyProfiles.id })
-        .from(buyerCompanyProfiles)
-        .where(eq(buyerCompanyProfiles.userId, userId))
+        .select({ id: buyerInvestorCompanyProfiles.id })
+        .from(buyerInvestorCompanyProfiles)
+        .where(eq(buyerInvestorCompanyProfiles.userId, userId))
         .limit(1);
 
       const updateFields = {
@@ -186,11 +232,11 @@ export async function POST(req) {
       };
       if (existing) {
         await db
-          .update(buyerCompanyProfiles)
+          .update(buyerInvestorCompanyProfiles)
           .set(updateFields)
-          .where(eq(buyerCompanyProfiles.userId, userId));
+          .where(eq(buyerInvestorCompanyProfiles.userId, userId));
       } else {
-        await db.insert(buyerCompanyProfiles).values({ userId, ...updateFields });
+        await db.insert(buyerInvestorCompanyProfiles).values({ userId, ...updateFields });
       }
     }
 

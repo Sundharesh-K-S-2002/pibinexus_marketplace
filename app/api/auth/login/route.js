@@ -6,6 +6,7 @@ import bcrypt from 'bcryptjs';
 import { logAuthActivity } from '@/lib/auth-audit';
 import { setSessionCookie } from '@/lib/session';
 import { loginSchema, mapZodErrors } from '@/lib/validation';
+import { formatFullName } from '@/lib/user-name';
 
 export async function POST(req) {
   let attemptedEmail = '';
@@ -34,7 +35,8 @@ export async function POST(req) {
         id: users.id,
         companyId: companyMembers.companyId,
         companyName: companies.name,
-        name: users.name,
+        firstName: users.firstName,
+        lastName: users.lastName,
         email: users.email,
         passwordHash: users.passwordHash,
         role: users.role,
@@ -113,11 +115,14 @@ export async function POST(req) {
       failureReason: null,
     });
 
+    const fullName = formatFullName(user.firstName, user.lastName, user.email);
     const safeUser = {
       id: user.id,
       company_id: user.companyId || null,
       companyName: user.companyName || '',
-      name: user.name,
+      firstName: user.firstName,
+      lastName: user.lastName,
+      name: fullName,
       email: user.email,
       role: user.role,
       dmsRole: user.role,

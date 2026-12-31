@@ -1,8 +1,18 @@
 import { db } from '../../../../db';
-import { dmsTeasers, dmsProjects, projectCompanies, users, companies, companyMembers, buyerProfiles, buyerCompanyProfiles } from '../../../../db/schema';
+import {
+  dmsTeasers,
+  dmsProjects,
+  projectCompanies,
+  users,
+  companies,
+  companyMembers,
+  investmentMandates,
+  buyerInvestorCompanyProfiles,
+} from '../../../../db/schema';
 import { eq, inArray } from 'drizzle-orm';
 import { NextResponse } from 'next/server';
 import { getSession } from '@/lib/session';
+import { formatFullName } from '@/lib/user-name';
 
 export const dynamic = 'force-dynamic';
 
@@ -65,8 +75,12 @@ export async function GET() {
     const activeBuyersPromise = db
       .select({
         id: users.id,
-        userName: users.name,
+        firstName: users.firstName,
+        lastName: users.lastName,
         companyName: companies.name,
+        companyLogoUrl: companies.logoUrl,
+        companyBannerUrl: companies.bannerUrl,
+        companyDescriptionFromCompany: companies.description,
         accountType: users.accountType,
         role: users.role,
         dmsRole: users.role,
@@ -81,36 +95,59 @@ export async function GET() {
         websiteUrl: companies.websiteUrl,
         linkedinUrl: companies.linkedinUrl,
         createdAt: users.createdAt,
-        companyDescription: buyerProfiles.companyDescription,
-        foundedYear: buyerCompanyProfiles.foundedYear,
-        headquarters: buyerProfiles.headquarters,
-        capitalValue: buyerProfiles.capitalValue,
-        teamSize: buyerCompanyProfiles.teamSize,
-        timelineToCloseDays: buyerProfiles.timelineToCloseDays,
-        dealBreakers: buyerProfiles.dealBreakers,
-        buyerRole: buyerProfiles.buyerRole,
-        targetIndustries: buyerProfiles.targetIndustries,
-        revenueRange: buyerProfiles.revenueRange,
-        ebitdaRange: buyerProfiles.ebitdaRange,
-        equityRange: buyerProfiles.equityRange,
-        geography: buyerProfiles.geography,
-        ownershipStakeSought: buyerProfiles.ownershipStakeSought,
-        businessTraitsWanted: buyerProfiles.businessTraitsWanted,
+        mandateDescription: investmentMandates.companyDescription,
+        foundedYear: buyerInvestorCompanyProfiles.foundedYear,
+        headquarters: investmentMandates.headquarters,
+        capitalAvailable: investmentMandates.capitalAvailable,
+        fundingSource: investmentMandates.fundingSource,
+        teamSize: buyerInvestorCompanyProfiles.teamSize,
+        timelineToCloseDays: investmentMandates.timelineToCloseDays,
+        dealBreakers: investmentMandates.dealBreakers,
+        buyerRole: investmentMandates.buyerRole,
+        targetIndustries: investmentMandates.targetIndustries,
+        revenueRange: investmentMandates.revenueRange,
+        ebitdaRange: investmentMandates.ebitdaRange,
+        equityRange: investmentMandates.equityRange,
+        targetGeography: investmentMandates.targetGeography,
+        ownershipStakeSought: investmentMandates.ownershipStakeSought,
+        businessTraitsWanted: investmentMandates.businessTraitsWanted,
+        managementPreference: investmentMandates.managementPreference,
+        financingMethods: investmentMandates.financingMethods,
       })
       .from(users)
       .leftJoin(companyMembers, eq(users.id, companyMembers.userId))
       .leftJoin(companies, eq(companyMembers.companyId, companies.id))
-      .leftJoin(buyerProfiles, eq(users.id, buyerProfiles.userId))
-      .leftJoin(buyerCompanyProfiles, eq(users.id, buyerCompanyProfiles.userId))
+      .leftJoin(investmentMandates, eq(users.id, investmentMandates.userId))
+      .leftJoin(buyerInvestorCompanyProfiles, eq(users.id, buyerInvestorCompanyProfiles.userId))
       .where(inArray(users.role, ['buyer', 'fund_investor']));
 
-    const [activeTeasers, activeBuyersRaw] = await Promise.all([activeTeasersPromise, activeBuyersPromise]);
+    const [activeTeasers, activeBuyersRaw] = await Promise.all([
+      activeTeasersPromise,
+      activeBuyersPromise,
+    ]);
 
-    const activeBuyers = activeBuyersRaw.map((buyer) => ({
-      ...buyer,
-      name: buyer.companyName || buyer.userName,
-      location: [buyer.city, buyer.stateRegion, buyer.country].filter(Boolean).join(', ') || buyer.geography || '',
-    }));
+    const activeBuyers = activeBuyersRaw.map((buyer) => {
+      const userName = formatFullName(buyer.firstName, buyer.lastName, buyer.email);
+      const companyDescription =
+        buyer.accountType === 'company'
+          ? buyer.companyDescriptionFromCompany || buyer.mandateDescription || ''
+          : buyer.mandateDescription || '';
+      const location =
+        [buyer.city, buyer.stateRegion, buyer.country].filter(Boolean).join(', ') ||
+        buyer.headquarters ||
+        buyer.targetGeography ||
+        '';
+      return {
+        ...buyer,
+        userName,
+        name: buyer.companyName || userName,
+        companyDescription,
+        location,
+        // Backward-compatible aliases for existing UI components
+        capitalValue: buyer.capitalAvailable,
+        geography: buyer.targetGeography,
+      };
+    });
 
     return NextResponse.json({ teasers: activeTeasers, buyers: activeBuyers }, { status: 200 });
   } catch (error) {

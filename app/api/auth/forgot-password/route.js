@@ -6,6 +6,7 @@ import nodemailer from 'nodemailer';
 import crypto from 'crypto';
 import { createClient } from '@supabase/supabase-js';
 import { logAuthActivity } from '@/lib/auth-audit';
+import { formatFullName } from '@/lib/user-name';
 
 const supabaseAdmin = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL,
@@ -29,7 +30,8 @@ export async function POST(req) {
     const userList = await db
       .select({
         id: users.id,
-        name: users.name,
+        firstName: users.firstName,
+        lastName: users.lastName,
         email: users.email,
         passwordHash: users.passwordHash,
       })
@@ -129,7 +131,7 @@ export async function POST(req) {
                       Password Reset Request
                     </h2>
                     <p style="font-size: 15px; color: #475569; line-height: 1.6; margin: 0 0 16px 0;">
-                      Hello <strong>${user.name || 'there'}</strong>,
+                      Hello <strong>${formatFullName(user.firstName, user.lastName, 'there')}</strong>,
                     </p>
                     <p style="font-size: 15px; color: #475569; line-height: 1.6; margin: 0 0 28px 0;">
                       We received a request to reset the password for your Secure DMS account associated with <strong>${user.email}</strong>. Click the button below to choose a new password:

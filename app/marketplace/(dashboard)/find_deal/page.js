@@ -2458,13 +2458,15 @@ export default function MarketplacePage() {
                         <div className="bg-[#f8fafc] border border-gray-200/70 rounded-xl p-3 flex items-center gap-2.5">
                           <FaDollarSign className="text-gray-400 text-sm shrink-0" />
                           <div className="min-w-0">
-                            <p className="text-[11px] font-medium text-gray-500">Capital Value</p>
+                            <p className="text-[11px] font-medium text-gray-500">Capital Available</p>
                             <p className="text-sm md:text-base font-extrabold text-gray-900 truncate">
-                              {selectedBuyer.capitalValue
-                                ? (!isNaN(Number(selectedBuyer.capitalValue))
-                                    ? `$${Number(selectedBuyer.capitalValue).toLocaleString()}`
-                                    : (String(selectedBuyer.capitalValue).startsWith('$') ? selectedBuyer.capitalValue : `$${selectedBuyer.capitalValue}`))
-                                : 'N/A'}
+                              {(() => {
+                                const cap = selectedBuyer.capitalAvailable || selectedBuyer.capitalValue;
+                                if (!cap) return 'N/A';
+                                return !isNaN(Number(cap))
+                                  ? `$${Number(cap).toLocaleString()}`
+                                  : (String(cap).startsWith('$') ? cap : `$${cap}`);
+                              })()}
                             </p>
                           </div>
                         </div>

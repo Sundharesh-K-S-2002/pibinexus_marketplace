@@ -11,7 +11,8 @@ export const listingStatusEnum = pgEnum('listing_status', ['draft', 'active', 'a
 
 export const users = pgTable('users', {
   id: uuid('id').defaultRandom().primaryKey(),
-  name: text('name').notNull(),
+  firstName: text('first_name').notNull(),
+  lastName: text('last_name').notNull(),
   email: text('email').notNull().unique(),
   passwordHash: text('password_hash').notNull(),
   role: marketplaceRoleEnum('role').notNull(),
@@ -24,11 +25,14 @@ export const users = pgTable('users', {
   updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
 });
 
+// Shared base table for ALL company accounts (buyer, fund_investor, seller, fund_raiser)
 export const companies = pgTable('companies', {
   id: uuid('id').defaultRandom().primaryKey(),
   name: text('name').notNull(),
   companyType: text('company_type'),
   description: text('description'),
+  logoUrl: text('logo_url'),
+  bannerUrl: text('banner_url'),
   websiteUrl: text('website_url'),
   linkedinUrl: text('linkedin_url'),
   operationType: text('operation_type'),
@@ -49,21 +53,25 @@ export const companyMembers = pgTable('company_members', {
   pk: primaryKey({ columns: [t.userId, t.companyId] })
 }));
 
-// --- ROLE PROFILES (1-to-1 with users) ---
+// --- ROLE PROFILES & INVESTMENT MANDATES ---
 
-export const buyerProfiles = pgTable('buyer_profiles', {
+// Investment Mandate / Matching Criteria for ALL buyers & fund investors (individual & company)
+export const investmentMandates = pgTable('investment_mandates', {
   id: uuid('id').defaultRandom().primaryKey(),
   userId: uuid('user_id').references(() => users.id, { onDelete: 'cascade' }).notNull().unique(),
   buyerRole: text('buyer_role'),
+  // Used for individual buyer/investor bio & location (companies store identity/location on `companies`)
   companyDescription: text('company_description'),
   headquarters: text('headquarters'),
-  capitalValue: text('capital_value'),
+  // Core deployable capital fields (common to individual & company)
+  capitalAvailable: text('capital_available'),
   fundingSource: text('funding_source'),
+  targetGeography: text('target_geography'),
+  // Deal matching / recommendation criteria
   targetIndustries: jsonb('target_industries').default([]).notNull(),
   revenueRange: text('revenue_range'),
   ebitdaRange: text('ebitda_range'),
   equityRange: text('equity_range'),
-  geography: text('geography'),
   ownershipStakeSought: jsonb('ownership_stake_sought').default([]).notNull(),
   businessTraitsWanted: text('business_traits_wanted'),
   managementPreference: jsonb('management_preference').default([]).notNull(),
@@ -74,8 +82,8 @@ export const buyerProfiles = pgTable('buyer_profiles', {
   updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
 });
 
-// Company-only buyer/investor details (individuals have NO row here -> Zero-NULL)
-export const buyerCompanyProfiles = pgTable('buyer_company_profiles', {
+// Company-only buyer & fund_investor details (individuals have NO row here -> Zero-NULL)
+export const buyerInvestorCompanyProfiles = pgTable('buyer_investor_company_profiles', {
   id: uuid('id').defaultRandom().primaryKey(),
   userId: uuid('user_id').references(() => users.id, { onDelete: 'cascade' }).notNull().unique(),
   companyId: uuid('company_id').references(() => companies.id, { onDelete: 'cascade' }).notNull(),

@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Country, State, City } from "country-state-city";
 import { BadgeCheck, BriefcaseBusiness, Clock, Mail, Pencil, Phone, ShieldAlert, UserRound, X } from "lucide-react";
 import {
   FaBriefcase,
@@ -56,22 +57,38 @@ const FINANCING_OPTIONS = [
 ];
 
 const EMPTY_FORM = {
+  // users
+  firstName: "",
+  lastName: "",
+  phoneNumber: "",
+  // shared companies table (for company accounts only)
+  companyName: "",
+  companyType: "",
+  companyLogoUrl: "",
+  companyBannerUrl: "",
+  websiteUrl: "",
+  linkedinUrl: "",
+  country: "",
+  stateRegion: "",
+  city: "",
+  // buyer_investor_company_profiles (company accounts only)
   buyerRole: "Individual",
   secId: "",
   aumStatementUrl: "",
   secRegistrationUrl: "",
-  companyDescription: "",
   foundedYear: "",
-  headquarters: "",
-  capitalValue: "",
   teamSize: "",
   keyPartnersText: "",
+  // investment_mandates (individual & company)
+  companyDescription: "",
+  headquarters: "",
+  capitalAvailable: "",
   fundingSource: "",
+  targetGeography: "",
   targetIndustries: [],
   revenueRange: "",
   ebitdaRange: "",
   equityRange: "",
-  geography: "",
   ownershipStakeSought: [],
   businessTraitsWanted: "",
   managementPreference: [],
@@ -147,34 +164,47 @@ export function BuyerProfileForm({
         if (!active || !u) return;
         setRole(u.role || "");
         setAccountType(u.accountType || "individual");
-        const nextForm = u.buyerProfile
-          ? {
-              buyerRole:
-                u.buyerProfile.buyerRole ||
-                (u.accountType === "individual" ? "Individual" : "Company"),
-              secId: u.buyerProfile.secId || "",
-              aumStatementUrl: u.buyerProfile.aumStatementUrl || "",
-              secRegistrationUrl: u.buyerProfile.secRegistrationUrl || "",
-              companyDescription: u.buyerProfile.companyDescription || "",
-              foundedYear: u.buyerProfile.foundedYear || "",
-              headquarters: u.buyerProfile.headquarters || "",
-              capitalValue: u.buyerProfile.capitalValue || "",
-              teamSize: u.buyerProfile.teamSize || "",
-              keyPartnersText: (u.buyerProfile.keyPartners || []).join(", "),
-              fundingSource: u.buyerProfile.fundingSource || "",
-              targetIndustries: u.buyerProfile.targetIndustries || [],
-              revenueRange: u.buyerProfile.revenueRange || "",
-              ebitdaRange: u.buyerProfile.ebitdaRange || "",
-              equityRange: u.buyerProfile.equityRange || "",
-              geography: u.buyerProfile.geography || "",
-              ownershipStakeSought: u.buyerProfile.ownershipStakeSought || [],
-              businessTraitsWanted: u.buyerProfile.businessTraitsWanted || "",
-              managementPreference: u.buyerProfile.managementPreference || [],
-              financingMethods: u.buyerProfile.financingMethods || [],
-              timelineToCloseDays: u.buyerProfile.timelineToCloseDays ?? "",
-              dealBreakers: u.buyerProfile.dealBreakers || "",
-            }
-          : EMPTY_FORM;
+        const mandate = u.investmentMandate || u.buyerProfile || {};
+        const isComp = u.accountType === "company";
+        const nextForm = {
+          firstName: u.firstName || (u.name ? u.name.split(" ")[0] : ""),
+          lastName: u.lastName || (u.name ? u.name.split(" ").slice(1).join(" ") : ""),
+          phoneNumber: u.phoneNumber || "",
+          companyName: u.company?.name || u.companyName || "",
+          companyType: u.company?.companyType || "",
+          companyLogoUrl: u.company?.logoUrl || "",
+          companyBannerUrl: u.company?.bannerUrl || "",
+          websiteUrl: u.company?.websiteUrl || "",
+          linkedinUrl: u.company?.linkedinUrl || "",
+          country: u.company?.country || "",
+          stateRegion: u.company?.stateRegion || "",
+          city: u.company?.city || "",
+          buyerRole: mandate.buyerRole || (isComp ? "Company" : "Individual"),
+          secId: mandate.secId || "",
+          aumStatementUrl: mandate.aumStatementUrl || "",
+          secRegistrationUrl: mandate.secRegistrationUrl || "",
+          companyDescription:
+            (isComp ? u.company?.description : mandate.companyDescription) ||
+            mandate.companyDescription ||
+            "",
+          foundedYear: mandate.foundedYear || "",
+          headquarters: mandate.headquarters || "",
+          capitalAvailable: mandate.capitalAvailable ?? mandate.capitalValue ?? "",
+          teamSize: mandate.teamSize || "",
+          keyPartnersText: (mandate.keyPartners || []).join(", "),
+          fundingSource: mandate.fundingSource || "",
+          targetGeography: mandate.targetGeography ?? mandate.geography ?? "",
+          targetIndustries: mandate.targetIndustries || [],
+          revenueRange: mandate.revenueRange || "",
+          ebitdaRange: mandate.ebitdaRange || "",
+          equityRange: mandate.equityRange || "",
+          ownershipStakeSought: mandate.ownershipStakeSought || [],
+          businessTraitsWanted: mandate.businessTraitsWanted || "",
+          managementPreference: mandate.managementPreference || [],
+          financingMethods: mandate.financingMethods || [],
+          timelineToCloseDays: mandate.timelineToCloseDays ?? "",
+          dealBreakers: mandate.dealBreakers || "",
+        };
         setForm(nextForm);
         setSavedForm(nextForm);
         onProfileDataChangeRef.current?.({ user: u, form: nextForm });
@@ -191,6 +221,27 @@ export function BuyerProfileForm({
     if (loading) return;
     onProfileDataChangeRef.current?.({ form });
   }, [form, loading]);
+
+  const allCountries = useMemo(() => Country.getAllCountries(), []);
+  const selectedCountry = useMemo(
+    () => allCountries.find((c) => c.name === form.country),
+    [allCountries, form.country]
+  );
+  const availableStates = useMemo(
+    () => (selectedCountry ? State.getStatesOfCountry(selectedCountry.isoCode) : []),
+    [selectedCountry]
+  );
+  const selectedState = useMemo(
+    () => availableStates.find((s) => s.name === form.stateRegion),
+    [availableStates, form.stateRegion]
+  );
+  const availableCities = useMemo(
+    () =>
+      selectedCountry && selectedState
+        ? City.getCitiesOfState(selectedCountry.isoCode, selectedState.isoCode)
+        : [],
+    [selectedCountry, selectedState]
+  );
 
   if (loading) {
     return (
@@ -250,6 +301,45 @@ export function BuyerProfileForm({
     }
   };
 
+  const handleCompanyImageSelect = async (file, docType, fieldKey, label) => {
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      setFeedback({ type: "error", text: `Please select a valid image file for ${label}.` });
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      setFeedback({ type: "error", text: `${label} must be under 5 MB.` });
+      return;
+    }
+    setFeedback({ type: "", text: "" });
+    setUploadingDoc(docType);
+    try {
+      const fd = new FormData();
+      fd.append("file", file);
+      fd.append("docType", docType);
+
+      const res = await fetch("/api/user/upload-document", {
+        method: "POST",
+        body: fd,
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(json.error || `Failed to upload ${label}.`);
+      }
+
+      setForm((prev) => ({ ...prev, [fieldKey]: json.url }));
+      setSavedForm((prev) => ({ ...prev, [fieldKey]: json.url }));
+      window.dispatchEvent(
+        new CustomEvent("company-media-updated", { detail: { [fieldKey]: json.url } })
+      );
+      setFeedback({ type: "success", text: `${label} uploaded and saved.` });
+    } catch (err) {
+      setFeedback({ type: "error", text: err.message || `Failed to upload ${label}.` });
+    } finally {
+      setUploadingDoc(null);
+    }
+  };
+
   const handleSave = async (e) => {
     e.preventDefault();
     setFeedback({ type: "", text: "" });
@@ -278,7 +368,16 @@ export function BuyerProfileForm({
       setSavedForm(form);
       setIsEditing(false);
       setFeedback({ type: "success", text: "Your profile details have been saved." });
-      onProfileDataChangeRef.current?.({ form, saved: true });
+      onProfileDataChangeRef.current?.({
+        user: {
+          firstName: form.firstName,
+          lastName: form.lastName,
+          name: [form.firstName, form.lastName].filter(Boolean).join(" ").trim(),
+          phoneNumber: form.phoneNumber,
+        },
+        form,
+        saved: true,
+      });
     } catch (err) {
       setFeedback({ type: "error", text: err.message || "Failed to save profile." });
     } finally {
@@ -288,6 +387,14 @@ export function BuyerProfileForm({
 
   const handleCancelEdit = () => {
     setForm(savedForm);
+    window.dispatchEvent(
+      new CustomEvent("company-media-updated", {
+        detail: {
+          companyLogoUrl: savedForm.companyLogoUrl,
+          companyBannerUrl: savedForm.companyBannerUrl,
+        },
+      })
+    );
     setIsEditing(false);
     setFeedback({ type: "", text: "" });
   };
@@ -300,10 +407,10 @@ export function BuyerProfileForm({
 
   const checklist = [
     { label: "Email Address", done: Boolean(userMeta.email && userMeta.email !== "Not provided") },
-    { label: "Phone Number", done: Boolean(userMeta.phone) },
-    { label: "Capital & Funding Source", done: Boolean(form.capitalValue && form.fundingSource) },
+    { label: "Phone Number", done: Boolean(form.phoneNumber || userMeta.phone) },
+    { label: "Capital & Funding Source", done: Boolean(form.capitalAvailable && form.fundingSource) },
     { label: "Target Industries", done: form.targetIndustries.length > 0 },
-    { label: "Target Geography", done: Boolean(form.geography) },
+    { label: "Target Geography", done: Boolean(form.targetGeography) },
     ...(!isIndividual
       ? [{ label: "Regulatory / Proof of Funds", done: Boolean(form.secId || form.aumStatementUrl || form.secRegistrationUrl) }]
       : []),
@@ -443,13 +550,46 @@ export function BuyerProfileForm({
                   <span className="w-11 h-11 rounded-2xl bg-emerald-50 text-[#008f70] border border-emerald-100 flex items-center justify-center shrink-0">
                     <UserRound className="w-5 h-5" strokeWidth={1.85} />
                   </span>
-                  <div className="min-w-0">
+                  <div className="min-w-0 flex-1">
                     <p className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-0.5">
-                      Full Name
+                      First Name
                     </p>
-                    <p className="text-[15px] sm:text-base font-semibold text-slate-900">
-                      {userMeta.name || "Not provided"}
+                    {isEditing ? (
+                      <input
+                        type="text"
+                        value={form.firstName}
+                        onChange={(e) => setForm({ ...form, firstName: e.target.value })}
+                        placeholder="First name"
+                        className={inputClass}
+                      />
+                    ) : (
+                      <p className="text-[15px] sm:text-base font-semibold text-slate-900">
+                        {form.firstName || userMeta.name?.split(" ")[0] || "Not provided"}
+                      </p>
+                    )}
+                  </div>
+                </div>
+                <div className="rounded-xl border border-slate-200/80 bg-slate-50/60 px-5 py-4 flex items-center gap-4 min-w-0">
+                  <span className="w-11 h-11 rounded-2xl bg-emerald-50 text-[#008f70] border border-emerald-100 flex items-center justify-center shrink-0">
+                    <UserRound className="w-5 h-5" strokeWidth={1.85} />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-0.5">
+                      Last Name
                     </p>
+                    {isEditing ? (
+                      <input
+                        type="text"
+                        value={form.lastName}
+                        onChange={(e) => setForm({ ...form, lastName: e.target.value })}
+                        placeholder="Last name"
+                        className={inputClass}
+                      />
+                    ) : (
+                      <p className="text-[15px] sm:text-base font-semibold text-slate-900">
+                        {form.lastName || "Not provided"}
+                      </p>
+                    )}
                   </div>
                 </div>
                 <div className="rounded-xl border border-slate-200/80 bg-slate-50/60 px-5 py-4 flex items-center gap-4 min-w-0">
@@ -478,17 +618,27 @@ export function BuyerProfileForm({
                     </p>
                   </div>
                 </div>
-                <div className="rounded-xl border border-slate-200/80 bg-slate-50/60 px-5 py-4 flex items-center gap-4 min-w-0">
+                <div className="rounded-xl border border-slate-200/80 bg-slate-50/60 px-5 py-4 flex items-center gap-4 min-w-0 sm:col-span-2">
                   <span className="w-11 h-11 rounded-2xl bg-sky-50 text-[#1471b8] border border-sky-100 flex items-center justify-center shrink-0">
                     <Phone className="w-5 h-5" strokeWidth={1.85} />
                   </span>
-                  <div className="min-w-0">
+                  <div className="min-w-0 flex-1">
                     <p className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-0.5">
                       Phone Number
                     </p>
-                    <p className="text-[15px] sm:text-base font-semibold text-slate-900">
-                      {userMeta.phone || "Not provided"}
-                    </p>
+                    {isEditing ? (
+                      <input
+                        type="tel"
+                        value={form.phoneNumber}
+                        onChange={(e) => setForm({ ...form, phoneNumber: e.target.value })}
+                        placeholder="Phone number"
+                        className={inputClass}
+                      />
+                    ) : (
+                      <p className="text-[15px] sm:text-base font-semibold text-slate-900">
+                        {form.phoneNumber || userMeta.phone || "Not provided"}
+                      </p>
+                    )}
                   </div>
                 </div>
               </div>
@@ -607,117 +757,350 @@ export function BuyerProfileForm({
 
           {/* TAB 2: COMPANY PROFILE / ABOUT & CAPITAL */}
           {activeSection === "company" && (
-            <div className="space-y-4">
-              <div>
-                <h4 className="text-sm font-bold text-slate-900">
-                  {isIndividual ? "About You & Capital" : "Company Overview & Capital"}
-                </h4>
-                <p className="text-xs text-slate-500 mt-0.5">
-                  Helps sellers understand your background and confirm your buying readiness.
-                </p>
-              </div>
-              <div>
-                <label className={labelClass}>
-                  {isIndividual ? "About / Investment Bio" : "Company Description"}
-                </label>
-                <textarea
-                  rows={4}
-                  value={form.companyDescription}
-                  onChange={(e) =>
-                    setForm({ ...form, companyDescription: e.target.value })
-                  }
-                  placeholder={
-                    isIndividual
-                      ? "Share your background, experience, and what kind of businesses you're looking to buy or invest in..."
-                      : "Describe your firm's focus, track record, and investment thesis..."
-                  }
-                  className={inputClass}
-                />
-              </div>
+            <div className="space-y-6">
+              {!isIndividual && (
+                <div className="space-y-4">
+                  <div>
+                    <h4 className="text-sm font-bold text-slate-900">
+                      Company Logo &amp; Banner
+                    </h4>
+                    <p className="text-xs text-slate-500 mt-0.5">
+                      Brand visuals displayed across your firm profile.
+                    </p>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    {[
+                      {
+                        key: "company_logo",
+                        fieldKey: "companyLogoUrl",
+                        label: "Company Logo",
+                        hint: "Square PNG, JPG, or WEBP (recommended 400x400, max 5MB).",
+                        previewClass:
+                          "w-16 h-16 rounded-full object-cover border border-gray-200 bg-white",
+                      },
+                      {
+                        key: "company_banner",
+                        fieldKey: "companyBannerUrl",
+                        label: "Company Banner",
+                        hint: "Wide PNG, JPG, or WEBP (recommended 1200x360, max 5MB).",
+                        previewClass:
+                          "w-full h-16 rounded-xl object-cover border border-gray-200 bg-white",
+                      },
+                    ].map(({ key, fieldKey, label, hint, previewClass }) => {
+                      const imgUrl = form[fieldKey];
+                      return (
+                        <div
+                          key={key}
+                          className={`rounded-xl border border-dashed p-4 flex flex-col justify-between gap-3 transition-all duration-200 ${
+                            isEditing
+                              ? "border-[#1471b8]/55 bg-sky-50/45 shadow-[0_1px_6px_rgba(20,113,184,0.06)]"
+                              : "border-slate-200 bg-slate-50/60"
+                          }`}
+                        >
+                          <div>
+                            <p className="text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">
+                              {label}
+                            </p>
+                            <p className="text-[11px] text-gray-400 leading-snug">{hint}</p>
+                          </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                          {imgUrl && (
+                            <div className="flex items-center justify-between gap-3">
+                              {/* eslint-disable-next-line @next/next/no-img-element */}
+                              <img src={imgUrl} alt={label} className={previewClass} />
+                              {isEditing && (
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setForm((prev) => ({ ...prev, [fieldKey]: "" }));
+                                    window.dispatchEvent(
+                                      new CustomEvent("company-media-updated", {
+                                        detail: { [fieldKey]: "" },
+                                      })
+                                    );
+                                  }}
+                                  className="text-xs font-semibold text-red-600 hover:text-red-700 shrink-0 cursor-pointer"
+                                >
+                                  Remove
+                                </button>
+                              )}
+                            </div>
+                          )}
+
+                          <label
+                            className={`inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-gray-200 bg-white text-xs font-bold text-gray-700 transition-colors shadow-xs ${
+                              !isEditing || uploadingDoc === key
+                                ? "opacity-60 cursor-not-allowed"
+                                : "hover:bg-gray-50 cursor-pointer"
+                            }`}
+                          >
+                            {uploadingDoc === key ? (
+                              <FaSpinner className="animate-spin text-[#1471b8]" />
+                            ) : (
+                              <FaCloudUploadAlt className="text-[#1471b8]" />
+                            )}
+                            <span>
+                              {uploadingDoc === key
+                                ? "Uploading..."
+                                : imgUrl
+                                  ? `Change ${label}`
+                                  : `Upload ${label}`}
+                            </span>
+                            <input
+                              type="file"
+                              accept="image/png,image/jpeg,image/webp"
+                              disabled={!isEditing || uploadingDoc === key}
+                              className="hidden"
+                              onChange={(e) => {
+                                const file = e.target.files?.[0];
+                                e.target.value = "";
+                                handleCompanyImageSelect(file, key, fieldKey, label);
+                              }}
+                            />
+                          </label>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              <div className="space-y-4">
+                <div>
+                  <h4 className="text-sm font-bold text-slate-900">
+                    {isIndividual ? "About You & Capital" : "Company Overview & Capital"}
+                  </h4>
+                  <p className="text-xs text-slate-500 mt-0.5">
+                    Helps sellers understand your background and confirm your buying readiness.
+                  </p>
+                </div>
+
+                {!isIndividual && (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label className={labelClass}>Company Name</label>
+                      <input
+                        type="text"
+                        value={form.companyName}
+                        onChange={(e) => setForm({ ...form, companyName: e.target.value })}
+                        placeholder="e.g. Horizon Capital Partners"
+                        className={inputClass}
+                      />
+                    </div>
+                    <div>
+                      <label className={labelClass}>Company Type</label>
+                      <input
+                        type="text"
+                        value={form.companyType}
+                        onChange={(e) => setForm({ ...form, companyType: e.target.value })}
+                        placeholder="e.g. Private Equity, Family Office, Corp Dev"
+                        className={inputClass}
+                      />
+                    </div>
+                  </div>
+                )}
+
                 <div>
                   <label className={labelClass}>
-                    {isIndividual ? "Your Location" : "Headquarters"}
+                    {isIndividual ? "About / Investment Bio" : "Company Description"}
                   </label>
-                  <input
-                    type="text"
-                    value={form.headquarters}
-                    onChange={(e) => setForm({ ...form, headquarters: e.target.value })}
-                    placeholder="e.g. Chennai, India"
-                    className={inputClass}
-                  />
-                </div>
-
-                <div>
-                  <label className={labelClass}>Capital Available</label>
-                  <input
-                    type="text"
-                    value={form.capitalValue}
-                    onChange={(e) => setForm({ ...form, capitalValue: e.target.value })}
-                    placeholder="e.g. $500K – $2M"
-                    className={inputClass}
-                  />
-                </div>
-
-                <div>
-                  <label className={labelClass}>Funding Source</label>
-                  <input
-                    type="text"
-                    value={form.fundingSource}
-                    onChange={(e) => setForm({ ...form, fundingSource: e.target.value })}
-                    placeholder="e.g. Personal savings, Private equity, Debt"
-                    className={inputClass}
-                  />
-                </div>
-
-                <div>
-                  <label className={labelClass}>Target Geography</label>
-                  <input
-                    type="text"
-                    value={form.geography}
-                    onChange={(e) => setForm({ ...form, geography: e.target.value })}
-                    placeholder="e.g. India, US, Global"
+                  <textarea
+                    rows={4}
+                    value={form.companyDescription}
+                    onChange={(e) =>
+                      setForm({ ...form, companyDescription: e.target.value })
+                    }
+                    placeholder={
+                      isIndividual
+                        ? "Share your background, experience, and what kind of businesses you're looking to buy or invest in..."
+                        : "Describe your firm's focus, track record, and investment thesis..."
+                    }
                     className={inputClass}
                   />
                 </div>
 
                 {!isIndividual && (
                   <>
-                    <div>
-                      <label className={labelClass}>Founded Year</label>
-                      <input
-                        type="text"
-                        value={form.foundedYear}
-                        onChange={(e) => setForm({ ...form, foundedYear: e.target.value })}
-                        placeholder="e.g. 2018"
-                        className={inputClass}
-                      />
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div>
+                        <label className={labelClass}>Company Website URL</label>
+                        <input
+                          type="url"
+                          value={form.websiteUrl}
+                          onChange={(e) => setForm({ ...form, websiteUrl: e.target.value })}
+                          placeholder="https://example.com"
+                          className={inputClass}
+                        />
+                      </div>
+                      <div>
+                        <label className={labelClass}>LinkedIn URL</label>
+                        <input
+                          type="url"
+                          value={form.linkedinUrl}
+                          onChange={(e) => setForm({ ...form, linkedinUrl: e.target.value })}
+                          placeholder="https://linkedin.com/company/..."
+                          className={inputClass}
+                        />
+                      </div>
                     </div>
-                    <div>
-                      <label className={labelClass}>Team Size</label>
-                      <input
-                        type="text"
-                        value={form.teamSize}
-                        onChange={(e) => setForm({ ...form, teamSize: e.target.value })}
-                        placeholder="e.g. 10–50"
-                        className={inputClass}
-                      />
-                    </div>
-                    <div className="sm:col-span-2">
-                      <label className={labelClass}>Key Partners (comma separated)</label>
-                      <input
-                        type="text"
-                        value={form.keyPartnersText}
-                        onChange={(e) =>
-                          setForm({ ...form, keyPartnersText: e.target.value })
-                        }
-                        placeholder="e.g. Arun Kumar, Priya S."
-                        className={inputClass}
-                      />
+
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                      <div>
+                        <label className={labelClass}>Country</label>
+                        <select
+                          value={form.country}
+                          onChange={(e) =>
+                            setForm({
+                              ...form,
+                              country: e.target.value,
+                              stateRegion: "",
+                              city: "",
+                            })
+                          }
+                          className={inputClass}
+                        >
+                          <option value="">Select Country</option>
+                          {allCountries.map((c) => (
+                            <option key={c.isoCode} value={c.name}>
+                              {c.name}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                      <div>
+                        <label className={labelClass}>State / Region</label>
+                        <select
+                          value={form.stateRegion}
+                          onChange={(e) =>
+                            setForm({
+                              ...form,
+                              stateRegion: e.target.value,
+                              city: "",
+                            })
+                          }
+                          disabled={!isEditing || !availableStates.length}
+                          className={inputClass}
+                        >
+                          <option value="">
+                            {form.country ? "Select State" : "Select Country first"}
+                          </option>
+                          {availableStates.map((s) => (
+                            <option key={s.isoCode} value={s.name}>
+                              {s.name}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                      <div>
+                        <label className={labelClass}>City</label>
+                        <select
+                          value={form.city}
+                          onChange={(e) => setForm({ ...form, city: e.target.value })}
+                          disabled={!isEditing || !availableCities.length}
+                          className={inputClass}
+                        >
+                          <option value="">
+                            {form.stateRegion ? "Select City" : "Select State first"}
+                          </option>
+                          {availableCities.map((c) => (
+                            <option key={c.name} value={c.name}>
+                              {c.name}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
                     </div>
                   </>
                 )}
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  {isIndividual && (
+                    <div>
+                      <label className={labelClass}>Your Location</label>
+                      <input
+                        type="text"
+                        value={form.headquarters}
+                        onChange={(e) => setForm({ ...form, headquarters: e.target.value })}
+                        placeholder="e.g. Chennai, India"
+                        className={inputClass}
+                      />
+                    </div>
+                  )}
+
+                  <div>
+                    <label className={labelClass}>Capital Available</label>
+                    <input
+                      type="text"
+                      value={form.capitalAvailable}
+                      onChange={(e) =>
+                        setForm({ ...form, capitalAvailable: e.target.value })
+                      }
+                      placeholder="e.g. $500K – $2M"
+                      className={inputClass}
+                    />
+                  </div>
+
+                  <div>
+                    <label className={labelClass}>Funding Source</label>
+                    <input
+                      type="text"
+                      value={form.fundingSource}
+                      onChange={(e) => setForm({ ...form, fundingSource: e.target.value })}
+                      placeholder="e.g. Personal savings, Private equity, Debt"
+                      className={inputClass}
+                    />
+                  </div>
+
+                  <div className={isIndividual ? "" : "sm:col-span-2"}>
+                    <label className={labelClass}>Target Geography</label>
+                    <input
+                      type="text"
+                      value={form.targetGeography}
+                      onChange={(e) =>
+                        setForm({ ...form, targetGeography: e.target.value })
+                      }
+                      placeholder="e.g. India, US, Global"
+                      className={inputClass}
+                    />
+                  </div>
+
+                  {!isIndividual && (
+                    <>
+                      <div>
+                        <label className={labelClass}>Founded Year</label>
+                        <input
+                          type="text"
+                          value={form.foundedYear}
+                          onChange={(e) => setForm({ ...form, foundedYear: e.target.value })}
+                          placeholder="e.g. 2018"
+                          className={inputClass}
+                        />
+                      </div>
+                      <div>
+                        <label className={labelClass}>Team Size</label>
+                        <input
+                          type="text"
+                          value={form.teamSize}
+                          onChange={(e) => setForm({ ...form, teamSize: e.target.value })}
+                          placeholder="e.g. 10–50"
+                          className={inputClass}
+                        />
+                      </div>
+                      <div className="sm:col-span-2">
+                        <label className={labelClass}>Key Partners (comma separated)</label>
+                        <input
+                          type="text"
+                          value={form.keyPartnersText}
+                          onChange={(e) =>
+                            setForm({ ...form, keyPartnersText: e.target.value })
+                          }
+                          placeholder="e.g. Arun Kumar, Priya S."
+                          className={inputClass}
+                        />
+                      </div>
+                    </>
+                  )}
+                </div>
               </div>
             </div>
           )}

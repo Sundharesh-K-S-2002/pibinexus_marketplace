@@ -3,6 +3,7 @@ import { db } from '@/db';
 import { users, companies, companyMembers } from '@/db/schema';
 import { desc, eq } from 'drizzle-orm';
 import { getAdminSession } from '@/lib/admin-session';
+import { formatFullName } from '@/lib/user-name';
 
 export const dynamic = 'force-dynamic';
 
@@ -21,7 +22,8 @@ export async function GET(req) {
     let query = db
       .select({
         id: users.id,
-        name: users.name,
+        firstName: users.firstName,
+        lastName: users.lastName,
         email: users.email,
         phoneNumber: users.phoneNumber,
         role: users.role,
@@ -41,7 +43,11 @@ export async function GET(req) {
     }
 
     const rows = await query.orderBy(desc(users.createdAt));
-    return NextResponse.json({ users: rows }, { status: 200 });
+    const formatted = rows.map((u) => ({
+      ...u,
+      name: formatFullName(u.firstName, u.lastName, u.email),
+    }));
+    return NextResponse.json({ users: formatted }, { status: 200 });
   } catch (error) {
     console.error('Admin GET users error:', error);
     return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
@@ -64,13 +70,27 @@ export async function PATCH(req) {
       .update(users)
       .set({ status })
       .where(eq(users.id, userId))
-      .returning({ id: users.id, name: users.name, status: users.status });
+      .returning({
+        id: users.id,
+        firstName: users.firstName,
+        lastName: users.lastName,
+        status: users.status,
+      });
 
     if (!updated) {
       return NextResponse.json({ error: 'User not found.' }, { status: 404 });
     }
 
-    return NextResponse.json({ success: true, user: updated }, { status: 200 });
+    return NextResponse.json(
+      {
+        success: true,
+        user: {
+          ...updated,
+          name: formatFullName(updated.firstName, updated.lastName),
+        },
+      },
+      { status: 200 }
+    );
   } catch (error) {
     console.error('Admin PATCH user status error:', error);
     return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });

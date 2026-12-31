@@ -3,6 +3,7 @@ import { db } from '@/db';
 import { users, companies, companyMembers } from '@/db/schema';
 import { eq } from 'drizzle-orm';
 import { getSession } from '@/lib/session';
+import { formatFullName } from '@/lib/user-name';
 
 export const dynamic = 'force-dynamic';
 
@@ -16,7 +17,8 @@ export async function GET() {
     const rows = await db
       .select({
         id: users.id,
-        name: users.name,
+        firstName: users.firstName,
+        lastName: users.lastName,
         email: users.email,
         role: users.role,
         accountType: users.accountType,
@@ -39,6 +41,7 @@ export async function GET() {
       {
         user: {
           ...user,
+          name: formatFullName(user.firstName, user.lastName, user.email),
           dmsRole: user.role,
           verificationStatus: user.status === 'active' ? 'verified' : user.status,
         },

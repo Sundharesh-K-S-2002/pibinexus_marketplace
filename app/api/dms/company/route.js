@@ -18,7 +18,19 @@ export async function GET(req) {
     }
 
     const [company] = await db
-      .select({ id: companies.id, name: companies.name })
+      .select({
+        id: companies.id,
+        name: companies.name,
+        companyType: companies.companyType,
+        description: companies.description,
+        logoUrl: companies.logoUrl,
+        bannerUrl: companies.bannerUrl,
+        websiteUrl: companies.websiteUrl,
+        linkedinUrl: companies.linkedinUrl,
+        country: companies.country,
+        stateRegion: companies.stateRegion,
+        city: companies.city,
+      })
       .from(companies)
       .where(eq(companies.id, companyId))
       .limit(1);

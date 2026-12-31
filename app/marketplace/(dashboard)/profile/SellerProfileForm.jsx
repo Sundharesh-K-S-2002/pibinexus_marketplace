@@ -22,11 +22,15 @@ import {
 } from "react-icons/fa";
 
 const EMPTY_FORM = {
+  // users
+  firstName: "",
+  lastName: "",
+  phoneNumber: "",
   // seller_profiles
   licenseNumber: "",
   proofOfAuthorityUrl: "",
   additionalDocumentUrl: "",
-  // company media
+  // company media (companies.logo_url / banner_url)
   companyLogoUrl: "",
   companyBannerUrl: "",
   // companies
@@ -82,6 +86,9 @@ export function SellerProfileForm({
         setRole(u.role || "");
         setAccountType(u.accountType || "individual");
         const nextForm = {
+          firstName: u.firstName || (u.name ? u.name.split(" ")[0] : ""),
+          lastName: u.lastName || (u.name ? u.name.split(" ").slice(1).join(" ") : ""),
+          phoneNumber: u.phoneNumber || "",
           licenseNumber: u.sellerProfile?.licenseNumber || "",
           proofOfAuthorityUrl: u.sellerProfile?.proofOfAuthorityUrl || "",
           additionalDocumentUrl: u.sellerProfile?.additionalDocumentUrl || "",
@@ -184,7 +191,7 @@ export function SellerProfileForm({
     }
   };
 
-  const handleCompanyImageSelect = (file, fieldKey, label) => {
+  const handleCompanyImageSelect = async (file, docType, fieldKey, label) => {
     if (!file) return;
     if (!file.type.startsWith("image/")) {
       setFeedback({ type: "error", text: `Please select a valid image file for ${label}.` });
@@ -194,17 +201,33 @@ export function SellerProfileForm({
       setFeedback({ type: "error", text: `${label} must be under 5 MB.` });
       return;
     }
-    const reader = new FileReader();
-    reader.onload = () => {
-      const dataUrl = typeof reader.result === "string" ? reader.result : "";
-      if (!dataUrl) return;
-      setForm((prev) => ({ ...prev, [fieldKey]: dataUrl }));
+    setFeedback({ type: "", text: "" });
+    setUploadingDoc(docType);
+    try {
+      const fd = new FormData();
+      fd.append("file", file);
+      fd.append("docType", docType);
+
+      const res = await fetch("/api/user/upload-document", {
+        method: "POST",
+        body: fd,
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(json.error || `Failed to upload ${label}.`);
+      }
+
+      setForm((prev) => ({ ...prev, [fieldKey]: json.url }));
+      setSavedForm((prev) => ({ ...prev, [fieldKey]: json.url }));
       window.dispatchEvent(
-        new CustomEvent("company-media-updated", { detail: { [fieldKey]: dataUrl } })
+        new CustomEvent("company-media-updated", { detail: { [fieldKey]: json.url } })
       );
-      setFeedback({ type: "success", text: `${label} updated.` });
-    };
-    reader.readAsDataURL(file);
+      setFeedback({ type: "success", text: `${label} uploaded and saved.` });
+    } catch (err) {
+      setFeedback({ type: "error", text: err.message || `Failed to upload ${label}.` });
+    } finally {
+      setUploadingDoc(null);
+    }
   };
 
   const handleSave = async (e) => {
@@ -228,7 +251,16 @@ export function SellerProfileForm({
         type: "success",
         text: `Your ${roleTitle.toLowerCase()} profile details have been saved.`,
       });
-      onProfileDataChangeRef.current?.({ form, saved: true });
+      onProfileDataChangeRef.current?.({
+        user: {
+          firstName: form.firstName,
+          lastName: form.lastName,
+          name: [form.firstName, form.lastName].filter(Boolean).join(" ").trim(),
+          phoneNumber: form.phoneNumber,
+        },
+        form,
+        saved: true,
+      });
     } catch (err) {
       setFeedback({ type: "error", text: err.message || "Failed to save profile." });
     } finally {
@@ -423,13 +455,46 @@ export function SellerProfileForm({
                     <span className="w-11 h-11 rounded-2xl bg-emerald-50 text-[#008f70] border border-emerald-100 flex items-center justify-center shrink-0">
                       <UserRound className="w-5 h-5" strokeWidth={1.85} />
                     </span>
-                    <div className="min-w-0">
+                    <div className="min-w-0 flex-1">
                       <p className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-0.5">
-                        Full Name
+                        First Name
                       </p>
-                      <p className="text-[15px] sm:text-base font-semibold text-slate-900">
-                        {userMeta.name || "Not provided"}
+                      {isEditing ? (
+                        <input
+                          type="text"
+                          value={form.firstName}
+                          onChange={(e) => setForm({ ...form, firstName: e.target.value })}
+                          placeholder="First name"
+                          className={inputClass}
+                        />
+                      ) : (
+                        <p className="text-[15px] sm:text-base font-semibold text-slate-900">
+                          {form.firstName || userMeta.name?.split(" ")[0] || "Not provided"}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                  <div className="rounded-xl border border-slate-200/80 bg-slate-50/60 px-5 py-4 flex items-center gap-4 min-w-0">
+                    <span className="w-11 h-11 rounded-2xl bg-emerald-50 text-[#008f70] border border-emerald-100 flex items-center justify-center shrink-0">
+                      <UserRound className="w-5 h-5" strokeWidth={1.85} />
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <p className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-0.5">
+                        Last Name
                       </p>
+                      {isEditing ? (
+                        <input
+                          type="text"
+                          value={form.lastName}
+                          onChange={(e) => setForm({ ...form, lastName: e.target.value })}
+                          placeholder="Last name"
+                          className={inputClass}
+                        />
+                      ) : (
+                        <p className="text-[15px] sm:text-base font-semibold text-slate-900">
+                          {form.lastName || "Not provided"}
+                        </p>
+                      )}
                     </div>
                   </div>
                   <div className="rounded-xl border border-slate-200/80 bg-slate-50/60 px-5 py-4 flex items-center gap-4 min-w-0">
@@ -458,17 +523,27 @@ export function SellerProfileForm({
                       </p>
                     </div>
                   </div>
-                  <div className="rounded-xl border border-slate-200/80 bg-slate-50/60 px-5 py-4 flex items-center gap-4 min-w-0">
+                  <div className="rounded-xl border border-slate-200/80 bg-slate-50/60 px-5 py-4 flex items-center gap-4 min-w-0 sm:col-span-2">
                     <span className="w-11 h-11 rounded-2xl bg-sky-50 text-[#1471b8] border border-sky-100 flex items-center justify-center shrink-0">
                       <Phone className="w-5 h-5" strokeWidth={1.85} />
                     </span>
-                    <div className="min-w-0">
+                    <div className="min-w-0 flex-1">
                       <p className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-0.5">
                         Phone Number
                       </p>
-                      <p className="text-[15px] sm:text-base font-semibold text-slate-900">
-                        {userMeta.phone || "Not provided"}
-                      </p>
+                      {isEditing ? (
+                        <input
+                          type="tel"
+                          value={form.phoneNumber}
+                          onChange={(e) => setForm({ ...form, phoneNumber: e.target.value })}
+                          placeholder="Phone number"
+                          className={inputClass}
+                        />
+                      ) : (
+                        <p className="text-[15px] sm:text-base font-semibold text-slate-900">
+                          {form.phoneNumber || userMeta.phone || "Not provided"}
+                        </p>
+                      )}
                     </div>
                   </div>
                 </div>
@@ -558,17 +633,27 @@ export function SellerProfileForm({
                               : "hover:bg-gray-50 cursor-pointer"
                           }`}
                         >
-                          <FaCloudUploadAlt className="text-[#1471b8]" />
-                          <span>{imgUrl ? `Change ${label}` : `Upload ${label}`}</span>
+                          {uploadingDoc === key ? (
+                            <FaSpinner className="animate-spin text-[#1471b8]" />
+                          ) : (
+                            <FaCloudUploadAlt className="text-[#1471b8]" />
+                          )}
+                          <span>
+                            {uploadingDoc === key
+                              ? "Uploading..."
+                              : imgUrl
+                                ? `Change ${label}`
+                                : `Upload ${label}`}
+                          </span>
                           <input
                             type="file"
                             accept="image/png,image/jpeg,image/webp"
-                            disabled={!isEditing}
+                            disabled={!isEditing || uploadingDoc === key}
                             className="hidden"
                             onChange={(e) => {
                               const file = e.target.files?.[0];
                               e.target.value = "";
-                              handleCompanyImageSelect(file, fieldKey, label);
+                              handleCompanyImageSelect(file, key, fieldKey, label);
                             }}
                           />
                         </label>

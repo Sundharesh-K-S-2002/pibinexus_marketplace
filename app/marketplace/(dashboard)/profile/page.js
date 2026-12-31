@@ -110,6 +110,8 @@ export default function ProfilePage() {
               if (u.accountType) setUserAccountType(u.accountType);
               if (u.verificationStatus) setVerificationStatus(u.verificationStatus);
               if (u.websiteUrl || u.company?.websiteUrl) setUserWebsite(u.websiteUrl || u.company?.websiteUrl);
+              if (u.company?.logoUrl) setCompanyLogoUrl(u.company.logoUrl);
+              if (u.company?.bannerUrl) setCompanyBannerUrl(u.company.bannerUrl);
               if (u.createdAt) setUserCreatedAt(u.createdAt);
               const loc = [u.company?.city, u.company?.stateRegion, u.company?.country]
                 .filter(Boolean)
@@ -202,6 +204,8 @@ export default function ProfilePage() {
       if (u.accountType) setUserAccountType(u.accountType);
       if (u.verificationStatus) setVerificationStatus(u.verificationStatus);
       if (u.websiteUrl || u.company?.websiteUrl) setUserWebsite(u.websiteUrl || u.company?.websiteUrl);
+      if (u.company?.logoUrl !== undefined) setCompanyLogoUrl(u.company.logoUrl || '');
+      if (u.company?.bannerUrl !== undefined) setCompanyBannerUrl(u.company.bannerUrl || '');
       if (u.createdAt) setUserCreatedAt(u.createdAt);
     }
     if (f) {
@@ -722,11 +726,11 @@ export default function ProfilePage() {
               Boolean(userEmail && userEmail !== 'Not provided'),
               Boolean(userPhone),
               Boolean(snap.companyDescription),
-              Boolean(snap.headquarters || userLocation),
-              Boolean(snap.capitalValue),
+              Boolean(snap.country || snap.headquarters || userLocation),
+              Boolean(snap.capitalAvailable || snap.capitalValue),
               Boolean(snap.fundingSource),
               Array.isArray(snap.targetIndustries) && snap.targetIndustries.length > 0,
-              Boolean(snap.geography),
+              Boolean(snap.targetGeography || snap.geography),
               isVerified,
             ];
 

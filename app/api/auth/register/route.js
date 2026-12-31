@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { db } from '@/db';
-import { users, companies, companyMembers, buyerProfiles, sellerProfiles, emailOtps } from '@/db/schema';
+import { users, companies, companyMembers, investmentMandates, sellerProfiles, emailOtps } from '@/db/schema';
 import { and, desc, eq, gt } from 'drizzle-orm';
 import bcrypt from 'bcryptjs';
 import { logAuthActivity } from '@/lib/auth-audit';
@@ -96,14 +96,14 @@ export async function POST(req) {
       );
     }
 
-    const fullName = `${firstName} ${lastName}`.trim();
     const passwordHash = await bcrypt.hash(password, 12);
 
-    // 1. Insert user (single role enum, single status enum, ZERO company_id)
+    // 1. Insert user (split firstName / lastName, single role enum, single status enum, ZERO company_id)
     const [newUser] = await db
       .insert(users)
       .values({
-        name: fullName,
+        firstName,
+        lastName,
         email,
         passwordHash,
         phoneNumber,
@@ -139,13 +139,13 @@ export async function POST(req) {
       });
     }
 
-    // 3. Create 1-to-1 starter profile (buyer_profiles or seller_profiles)
+    // 3. Create 1-to-1 starter profile (investment_mandates or seller_profiles)
     if (isSellerSide) {
       await db.insert(sellerProfiles).values({
         userId: newUser.id,
       });
     } else {
-      await db.insert(buyerProfiles).values({
+      await db.insert(investmentMandates).values({
         userId: newUser.id,
         buyerRole: buyerSubRole || (hasRealCompany ? 'Company' : 'Individual'),
       });
