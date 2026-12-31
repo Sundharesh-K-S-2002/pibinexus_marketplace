@@ -721,10 +721,10 @@ export default function ProfilePage() {
                       </span>
                     </div>
 
-                    {/* Name + Role Pill */}
+                    {/* Company Name + Role Pill */}
                     <div className="flex flex-wrap items-center gap-2 mb-4">
                       <h2 className="text-xl font-bold text-slate-900 leading-tight">
-                        {userName || 'Vairajothi P.'}
+                        {userCompanyName || profileData.companyName}
                       </h2>
                       <span className="rounded-md bg-teal-50 border border-teal-200/70 px-2 py-0.5 text-[11px] font-semibold text-[#008f70] capitalize">
                         {userRole === 'admin' ? 'Super Admin' : (userRole || 'Buyer')}
@@ -735,6 +735,15 @@ export default function ProfilePage() {
                     <div className="border-t border-slate-100 pt-4 mb-4">
                       <p className="text-xs font-semibold text-slate-800 mb-3">Contact &amp; Details</p>
                       <div className="flex flex-col gap-3">
+                        <div className="flex items-center gap-3 min-w-0">
+                          <div className="w-9 h-9 rounded-full bg-emerald-50 text-[#008f70] flex items-center justify-center shrink-0">
+                            <FaUser className="w-3.5 h-3.5" />
+                          </div>
+                          <div className="min-w-0">
+                            <p className="text-xs font-semibold text-slate-800 truncate">{userName || 'Vairajothi P.'}</p>
+                            <p className="text-[11px] text-slate-400">Full Name</p>
+                          </div>
+                        </div>
                         <div className="flex items-center gap-3 min-w-0">
                           <div className="w-9 h-9 rounded-full bg-teal-50 text-[#008f70] flex items-center justify-center shrink-0">
                             <FaEnvelope className="w-3.5 h-3.5" />
