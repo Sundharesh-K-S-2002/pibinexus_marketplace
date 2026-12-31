@@ -197,7 +197,7 @@ export default function DMSLogin() {
   };
 
   return (
-    <div className="min-h-dvh w-full bg-gradient-to-br from-[#f5f9ff] via-[#ecf3ff] to-[#dceaff] flex flex-col font-sans overflow-x-hidden relative">
+    <div className="min-h-dvh w-full bg-gradient-to-br from-[#f2f9fb] via-[#eaf6f8] to-[#dff3f2] flex flex-col font-sans overflow-x-hidden relative">
       {/* Decorative Soft Flowing Background Waves */}
       <svg
         aria-hidden="true"
@@ -208,15 +208,15 @@ export default function DMSLogin() {
       >
         <path
           d="M-100,720 C260,560 520,860 920,700 C1180,595 1340,680 1540,610 L1540,920 L-100,920 Z"
-          fill="#cfe2ff"
+          fill="#bae6fd"
           fillOpacity="0.4"
         />
         <path
           d="M-100,800 C320,680 620,890 1040,760 C1260,690 1390,740 1540,700 L1540,920 L-100,920 Z"
-          fill="#bdd7ff"
+          fill="#99f6e4"
           fillOpacity="0.35"
         />
-        <circle cx="1180" cy="180" r="260" fill="#dbeafe" fillOpacity="0.45" />
+        <circle cx="1180" cy="180" r="260" fill="#ccfbf1" fillOpacity="0.45" />
       </svg>
 
       {/* Subtle Bottom-Left Architectural Building Accent */}
@@ -226,9 +226,9 @@ export default function DMSLogin() {
         fill="none"
         className="pointer-events-none block absolute left-0 bottom-0 w-52 sm:w-60 md:w-64 lg:w-72 opacity-30 md:opacity-25"
       >
-        <polygon points="0,220 0,85 95,45 95,220" fill="#60a5fa" />
-        <polygon points="95,220 95,45 165,75 165,220" fill="#3b82f6" />
-        <polygon points="150,220 150,125 225,100 225,220" fill="#93c5fd" />
+        <polygon points="0,220 0,85 95,45 95,220" fill="#2ec4b6" />
+        <polygon points="95,220 95,45 165,75 165,220" fill="#1f6fb2" />
+        <polygon points="150,220 150,125 225,100 225,220" fill="#7dd3fc" />
         <line x1="20" y1="95" x2="20" y2="220" stroke="#ffffff" strokeWidth="1.5" strokeOpacity="0.6" />
         <line x1="45" y1="82" x2="45" y2="220" stroke="#ffffff" strokeWidth="1.5" strokeOpacity="0.6" />
         <line x1="70" y1="68" x2="70" y2="220" stroke="#ffffff" strokeWidth="1.5" strokeOpacity="0.6" />
@@ -365,11 +365,10 @@ export default function DMSLogin() {
               <button
                 type="button"
                 onClick={() => setModal(null)}
-                className={`w-full py-3.5 px-4 text-white font-semibold text-base rounded-xl transition-all cursor-pointer active:scale-[0.99] ${
-                  modal.type === 'error'
-                    ? 'bg-gradient-to-r from-[#ef4444] to-[#dc2626] hover:from-[#dc2626] hover:to-[#b91c1c] shadow-md shadow-red-500/20'
-                    : 'bg-gradient-to-r from-[#0b63e5] to-[#0077ff] hover:from-[#0953c2] hover:to-[#0066db] shadow-md shadow-blue-600/20'
-                }`}
+                className={`w-full py-3.5 px-4 text-white font-semibold text-base rounded-xl transition-all cursor-pointer active:scale-[0.99] ${modal.type === 'error'
+                  ? 'bg-gradient-to-r from-[#ef4444] to-[#dc2626] hover:from-[#dc2626] hover:to-[#b91c1c] shadow-md shadow-red-500/20'
+                  : 'bg-gradient-to-r from-[#0b63e5] to-[#0077ff] hover:from-[#0953c2] hover:to-[#0066db] shadow-md shadow-blue-600/20'
+                  }`}
               >
                 {modal.buttonText || 'Try again'}
               </button>
@@ -379,111 +378,108 @@ export default function DMSLogin() {
       )}
 
       {/* Top Navigation Bar */}
-      <header className="relative z-20 w-full max-w-7xl mx-auto px-5 md:px-10 pt-5 md:pt-7 flex items-center justify-between">
-        {/* Mobile: Back to DMS Left, Secure DMS Right */}
+      <header className="relative z-20 w-full max-w-[1600px] mx-auto px-5 sm:px-8 lg:px-12 pt-5 md:pt-7 flex items-center justify-between">
+        {/* Mobile: Back to PiBi Nexus Left, PiBi Nexus Right */}
         <Link
           href="/marketplace"
-          className="inline-flex md:hidden items-center gap-2 text-xs font-semibold text-slate-700 hover:text-[#0f4ea5] bg-white/95 border border-slate-200/80 shadow-xs px-3.5 py-2 rounded-full transition-all group"
+          className="inline-flex md:hidden items-center gap-2 text-xs font-semibold text-slate-700 hover:text-[#1f6fb2] bg-white/95 border border-slate-200/80 shadow-xs px-3.5 py-2 rounded-full transition-all group"
         >
           <FaArrowLeft className="text-[11px] group-hover:-translate-x-0.5 transition-transform" />
-          <span>Back to DMS</span>
+          <span>Back to PiBi Nexus</span>
         </Link>
 
-        {/* Desktop: Secure DMS Left */}
+        {/* Desktop: PiBi Nexus Left */}
         <Link href="/marketplace" className="hidden md:inline-flex items-center gap-2.5 text-xl font-bold text-[#0f172a]">
-          <span className="w-8 h-8 rounded-lg bg-[#0b63e5] text-white flex items-center justify-center shadow-xs">
-            <FaShieldAlt className="text-sm" />
-          </span>
-          <span>Secure DMS</span>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/assets/icon-transparent.webp"
+            alt="PiBi Nexus Logo"
+            className="h-9 w-auto object-contain"
+          />
+          <span>PiBi Nexus</span>
         </Link>
 
-        {/* Mobile: Secure DMS Right */}
+        {/* Mobile: PiBi Nexus Right */}
         <Link href="/marketplace" className="inline-flex md:hidden items-center gap-2 text-base font-bold text-[#0f172a]">
-          <span className="w-7 h-7 rounded-lg bg-[#0b63e5] text-white flex items-center justify-center shadow-xs">
-            <FaShieldAlt className="text-xs" />
-          </span>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/assets/icon-transparent.webp"
+            alt="PiBi Nexus Logo"
+            className="h-7 w-auto object-contain"
+          />
           <span>
-            Secure <span className="text-[#0b63e5]">DMS</span>
+            PiBi <span className="bg-[linear-gradient(135deg,#1f6fb2,#2ec4b6)] bg-clip-text text-transparent">Nexus</span>
           </span>
         </Link>
 
-        {/* Desktop: Back to DMS Right */}
+        {/* Desktop: Back to PiBi Nexus Right */}
         <Link
           href="/marketplace"
-          className="hidden md:inline-flex items-center gap-2 text-sm font-medium text-slate-700 hover:text-[#0b63e5] bg-white/95 border border-slate-200/80 shadow-xs px-4 py-2 rounded-full transition-all group"
+          className="hidden md:inline-flex items-center gap-2 text-sm font-medium text-slate-700 hover:text-[#1f6fb2] bg-white/95 border border-slate-200/80 shadow-xs px-4 py-2 rounded-full transition-all group"
         >
           <FaArrowLeft className="text-xs group-hover:-translate-x-0.5 transition-transform" />
-          <span>Back to DMS</span>
+          <span>Back to PiBi Nexus</span>
         </Link>
       </header>
 
       {/* Main Content Container */}
-      <div className="relative z-20 flex-1 w-full max-w-7xl mx-auto px-4 md:px-10 py-6 md:py-10 flex flex-col md:flex-row items-center justify-center md:justify-between gap-8 lg:gap-12">
+      <div className="relative z-20 flex-1 w-full max-w-[1600px] mx-auto px-4 sm:px-8 lg:px-12 py-6 md:py-10 flex flex-col md:flex-row items-center justify-center md:justify-between gap-8 lg:gap-14">
         {/* Desktop Left Info Column */}
-        <div className="hidden md:flex flex-col justify-center md:w-[50%] lg:w-[50%]">
-          <span className="inline-flex items-center px-4 py-1.5 rounded-full text-sm font-semibold bg-[#e6f0ff] text-[#1a66cc] w-fit mb-6 border border-blue-200/60">
-            Enterprise Deal Network
-          </span>
-
+        <div className="hidden md:flex flex-col justify-center md:w-[52%] lg:w-[54%]">
           <h1 className="text-4xl md:text-5xl lg:text-[54px] font-extrabold text-[#0f172a] leading-[1.12] tracking-tight mb-5">
-            Secure, Private &amp; Compliant{" "}
-            <span className="text-[#0b63e5]">Data Rooms</span>
+            Discover, Connect &amp; Close{" "}
+            <span className="bg-[linear-gradient(135deg,#1f6fb2,#2ec4b6)] bg-clip-text text-transparent">
+              High-Value Deals
+            </span>
           </h1>
 
           <p className="text-base md:text-lg lg:text-xl text-slate-600 leading-relaxed max-w-xl mb-9">
-            Manage sensitive deal documents, collaborate securely, and accelerate your transactions.
+            An M&amp;A-focused marketplace uniting verified buyers, sellers, investors, and fundraisers across 25+ global verticals.
           </p>
 
           <div className="space-y-5">
             <div className="flex items-start gap-4">
-              <div className="w-12 h-12 rounded-2xl bg-white/95 border border-blue-100 shadow-xs flex items-center justify-center text-[#0b63e5] shrink-0">
+              <div className="w-12 h-12 rounded-2xl bg-white/95 border border-teal-100 shadow-xs flex items-center justify-center text-[#1f6fb2] shrink-0">
                 <FaLock className="text-base" />
               </div>
               <div>
-                <h3 className="text-base lg:text-lg font-bold text-[#0f172a]">Enterprise Security</h3>
-                <p className="text-sm text-slate-500 mt-0.5">End-to-end encryption &amp; access control.</p>
+                <h3 className="text-base lg:text-lg font-bold text-[#0f172a]">Buy-Side &amp; Sell-Side Mandates</h3>
+                <p className="text-sm text-slate-500 mt-0.5">Source pre-vetted acquisition targets and exit opportunities.</p>
               </div>
             </div>
 
             <div className="flex items-start gap-4">
-              <div className="w-12 h-12 rounded-2xl bg-white/95 border border-blue-100 shadow-xs flex items-center justify-center text-[#0b63e5] shrink-0">
+              <div className="w-12 h-12 rounded-2xl bg-white/95 border border-teal-100 shadow-xs flex items-center justify-center text-[#1f6fb2] shrink-0">
                 <FaUsers className="text-base" />
               </div>
               <div>
-                <h3 className="text-base lg:text-lg font-bold text-[#0f172a]">Secure Collaboration</h3>
-                <p className="text-sm text-slate-500 mt-0.5">Work with your team and external partners.</p>
+                <h3 className="text-base lg:text-lg font-bold text-[#0f172a]">Direct Investor Reach</h3>
+                <p className="text-sm text-slate-500 mt-0.5">Connect with active private equity, family offices, and capital partners.</p>
               </div>
             </div>
 
             <div className="flex items-start gap-4">
-              <div className="w-12 h-12 rounded-2xl bg-white/95 border border-blue-100 shadow-xs flex items-center justify-center text-[#0b63e5] shrink-0">
+              <div className="w-12 h-12 rounded-2xl bg-white/95 border border-teal-100 shadow-xs flex items-center justify-center text-[#008f70] shrink-0">
                 <FaShieldAlt className="text-base" />
               </div>
               <div>
-                <h3 className="text-base lg:text-lg font-bold text-[#0f172a]">Compliance Ready</h3>
-                <p className="text-sm text-slate-500 mt-0.5">Built for regulatory and audit requirements.</p>
+                <h3 className="text-base lg:text-lg font-bold text-[#0f172a]">Verified Marketplace Network</h3>
+                <p className="text-sm text-slate-500 mt-0.5">Vetted counterparties and confidential deal matching.</p>
               </div>
             </div>
           </div>
         </div>
 
         {/* Right / Mobile Center Sign-In Card */}
-        <div className="w-full md:w-[48%] lg:w-[46%] flex justify-center md:justify-end">
-          <div className="relative w-full max-w-[440px] md:max-w-[500px] lg:max-w-[520px] bg-white rounded-3xl shadow-[0_20px_55px_-12px_rgba(15,78,165,0.18)] border border-slate-200/80 px-6 sm:px-8 md:px-10 pt-10 md:pt-12 pb-7 md:pb-9 mt-6 md:mt-0">
-            {/* Floating Top Shield Icon */}
-            <div className="absolute -top-7 md:-top-8 left-1/2 -translate-x-1/2 w-14 h-14 md:w-16 md:h-16 rounded-2xl bg-white shadow-md border border-slate-100 flex items-center justify-center">
-              <div className="w-10 h-10 md:w-11 md:h-11 rounded-xl bg-[#e8f1ff] text-[#0b63e5] flex items-center justify-center">
-                <FaShieldAlt className="text-lg md:text-xl" />
-              </div>
-            </div>
-
+        <div className="w-full md:w-[46%] lg:w-[44%] flex justify-center md:justify-end">
+          <div className="relative w-full max-w-[440px] md:max-w-[520px] lg:max-w-[540px] bg-white rounded-3xl shadow-[0_20px_55px_-12px_rgba(31,111,178,0.18)] border border-slate-200/80 px-6 sm:px-8 md:px-10 pt-7 md:pt-9 pb-7 md:pb-9 mt-6 md:mt-0">
             {/* Card Heading */}
             <div className="text-center mb-6 md:mb-7">
               <h2 className="hidden md:block text-3xl font-extrabold text-[#0f172a] tracking-tight">
-                Sign in to Secure DMS
+                Sign in to PiBi Nexus
               </h2>
               <p className="hidden md:block text-sm text-slate-500 mt-2">
-                Access your data rooms and deal documents.
+                Access your marketplace deals, teasers, and inbox.
               </p>
 
               <h2 className="md:hidden text-2xl font-extrabold text-[#0f172a] tracking-tight">
@@ -557,7 +553,7 @@ export default function DMSLogin() {
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="w-full bg-gradient-to-r from-[#0b63e5] to-[#0077ff] hover:from-[#0953c2] hover:to-[#0066db] active:scale-[0.99] text-white font-semibold py-3.5 px-4 rounded-xl transition-all mt-2 shadow-md shadow-blue-600/20 text-base md:text-lg flex justify-center items-center h-[48px] md:h-[54px] cursor-pointer disabled:opacity-70 disabled:cursor-not-allowed"
+                className="w-full bg-[linear-gradient(135deg,#1f6fb2,#2ec4b6)] hover:brightness-105 active:scale-[0.99] text-white font-semibold py-3.5 px-4 rounded-xl transition-all mt-2 shadow-md shadow-teal-600/20 text-base md:text-lg flex justify-center items-center h-[48px] md:h-[54px] cursor-pointer disabled:opacity-70 disabled:cursor-not-allowed"
               >
                 {isSubmitting ? (
                   <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
@@ -577,7 +573,7 @@ export default function DMSLogin() {
             {/* Create Account Link (Both Desktop & Mobile below divider) */}
             <p className="text-center text-xs sm:text-sm md:text-[15px] text-slate-500">
               Don&apos;t have an account?{" "}
-              <Link href="/marketplace/register" className="text-[#0b63e5] font-semibold hover:underline">
+              <Link href="/marketplace/register" className="text-[#1f6fb2] font-semibold hover:underline">
                 Create one
               </Link>
             </p>
