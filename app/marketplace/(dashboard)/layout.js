@@ -147,8 +147,11 @@ export default function MarketplaceLayout({ children }) {
   if (!isMounted || !userRole) {
     return (
       <div className="flex min-h-screen bg-[#f8fafc]">
-        <aside className="hidden md:flex w-[72px] bg-[#111827] flex-col items-center py-6 shrink-0 h-screen sticky top-0 z-50">
-          <div className="w-10 h-10 bg-[#008f70] rounded-md mb-8"></div>
+        <aside className="hidden md:flex w-[228px] lg:w-[240px] bg-white border-r border-slate-200/90 flex-col py-6 px-4 shrink-0 h-screen sticky top-0 z-50">
+          <div className="flex items-center gap-3 mb-8 px-1">
+            <div className="w-9 h-9 bg-gradient-to-r from-[#1471b8] via-[#1c9cb7] to-[#26c4b6] rounded-lg shrink-0"></div>
+            <div className="h-4 w-24 bg-slate-200 rounded"></div>
+          </div>
         </aside>
         <div className="flex-1 flex flex-col min-w-0 bg-[#f8fafc]"></div>
       </div>
@@ -178,55 +181,79 @@ export default function MarketplaceLayout({ children }) {
   return (
     <div className="flex min-h-screen bg-[#f8fafc] font-sans text-gray-900 selection:bg-teal-600/20">
       {/* Desktop Sidebar */}
-      <aside className="hidden md:flex w-[72px] bg-[#111827] flex-col items-center py-6 shrink-0 h-screen sticky top-0 z-50">
-        <Link href="/marketplace/overview" className="w-10 h-10 bg-[#008f70] rounded-md flex items-center justify-center text-white font-bold text-xl mb-8 shadow-sm cursor-pointer hover:bg-[#007058] transition-colors">
-          D
+      <aside className="hidden md:flex w-[228px] lg:w-[240px] bg-white border-r border-slate-200 text-slate-800 flex-col py-6 px-3.5 shrink-0 h-screen sticky top-0 z-50 shadow-[4px_0_24px_rgba(15,23,42,0.06)]">
+        <Link
+          href="/marketplace/overview"
+          className="flex items-center gap-3 px-2 pb-5 mb-5 border-b border-slate-200/80 group"
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/assets/icon-transparent.webp"
+            alt="PiBi Nexus"
+            className="w-11 h-11 object-contain shrink-0 group-hover:scale-105 transition-transform"
+          />
+          <div className="min-w-0">
+            <div className="text-[18px] font-extrabold text-slate-900 leading-tight tracking-tight">PiBi Nexus</div>
+            <div className="text-xs font-medium text-slate-400 truncate">Deal Marketplace</div>
+          </div>
         </Link>
-        <div className="flex flex-col gap-4 w-full items-center">
-          <Link href="/marketplace/overview" className="relative p-3 w-full flex justify-center text-white group" title="Overview">
-            {getIsActive('/marketplace/overview') && <div className="absolute left-0 top-0 bottom-0 w-[3px] bg-[#008f70] rounded-r-md"></div>}
-            <div className={`${getIsActive('/marketplace/overview') ? 'bg-[#1f2937]' : ''} p-2.5 rounded-lg hover:bg-[#1f2937] transition-colors`}>
-              <FaThLarge className={`${getIsActive('/marketplace/overview') ? 'text-gray-200' : 'text-gray-400 group-hover:text-white transition-colors'} w-[20px] h-[20px]`} />
-            </div>
-          </Link>
-          <Link href="/marketplace/find_deal" className="relative p-3 w-full flex justify-center text-white group" title={isSellerSide ? "Find Buyers" : "Find Deal"}>
-            {getIsActive('/marketplace/find_deal') && <div className="absolute left-0 top-0 bottom-0 w-[3px] bg-[#008f70] rounded-r-md"></div>}
-            <div className={`${getIsActive('/marketplace/find_deal') ? 'bg-[#1f2937]' : ''} p-2.5 rounded-lg hover:bg-[#1f2937] transition-colors`}>
-              <FaSearch className={`${getIsActive('/marketplace/find_deal') ? 'text-gray-200' : 'text-gray-400 group-hover:text-white transition-colors'} w-[20px] h-[20px]`} />
-            </div>
-          </Link>
-          <Link href="/marketplace/inbox" className="relative p-3 w-full flex justify-center text-white group mt-1" title="Inbox">
-            {getIsActive('/marketplace/inbox') && <div className="absolute left-0 top-0 bottom-0 w-[3px] bg-[#008f70] rounded-r-md"></div>}
-            <div className={`${getIsActive('/marketplace/inbox') ? 'bg-[#1f2937]' : ''} p-2.5 rounded-lg hover:bg-[#1f2937] transition-colors`}>
-              <FaEnvelope className={`${getIsActive('/marketplace/inbox') ? 'text-gray-200' : 'text-gray-400 group-hover:text-white transition-colors'} w-[20px] h-[20px]`} />
-            </div>
-          </Link>
-          {isSellerSide && (
-            <Link href="/marketplace/teaser" className="relative p-3 w-full flex justify-center text-white group mt-1" title="Teaser">
-              {getIsActive('/marketplace/teaser') && <div className="absolute left-0 top-0 bottom-0 w-[3px] bg-[#008f70] rounded-r-md"></div>}
-              <div className={`${getIsActive('/marketplace/teaser') ? 'bg-[#1f2937]' : ''} p-2.5 rounded-lg hover:bg-[#1f2937] transition-colors`}>
-                <FaBriefcase className={`${getIsActive('/marketplace/teaser') ? 'text-gray-200' : 'text-gray-400 group-hover:text-white transition-colors'} w-[20px] h-[20px]`} />
+
+        <nav className="flex flex-col w-full divide-y divide-slate-100">
+          {[
+            { href: '/marketplace/overview', label: 'Overview', icon: FaThLarge },
+            { href: '/marketplace/find_deal', label: isSellerSide ? 'Find Buyers' : 'Find Deals', icon: FaSearch },
+            { href: '/marketplace/inbox', label: 'Inbox', icon: FaEnvelope },
+            ...(isSellerSide
+              ? [{ href: '/marketplace/teaser', label: 'Teaser', icon: FaBriefcase }]
+              : [{ href: '/marketplace/my_teaser', label: 'My Teaser', icon: FaBriefcase }]),
+          ].map((item) => {
+            const Icon = item.icon;
+            const active = getIsActive(item.href);
+            return (
+              <div key={item.href} className="py-1.5 first:pt-0 last:pb-0">
+                <Link
+                  href={item.href}
+                  className={`relative flex items-center justify-between gap-3 px-4 py-3.5 rounded-xl text-[15.5px] font-semibold transition-colors ${
+                    active
+                      ? 'bg-gradient-to-r from-[#1471b8] via-[#1c9cb7] to-[#26c4b6] text-white shadow-sm'
+                      : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                  }`}
+                >
+                  <span className="flex items-center gap-3.5 min-w-0">
+                    <Icon className={`w-[19px] h-[19px] shrink-0 ${active ? 'text-white' : 'text-slate-400'}`} />
+                    <span className="truncate">{item.label}</span>
+                  </span>
+                  {active && <ChevronRight size={17} className="shrink-0 opacity-90" />}
+                </Link>
               </div>
-            </Link>
-          )}
-          {isBuyerSide && (
-            <Link href="/marketplace/my_teaser" className="relative p-3 w-full flex justify-center text-white group mt-1" title="My Teaser">
-              {getIsActive('/marketplace/my_teaser') && <div className="absolute left-0 top-0 bottom-0 w-[3px] bg-[#008f70] rounded-r-md"></div>}
-              <div className={`${getIsActive('/marketplace/my_teaser') ? 'bg-[#1f2937]' : ''} p-2.5 rounded-lg hover:bg-[#1f2937] transition-colors`}>
-                <FaBriefcase className={`${getIsActive('/marketplace/my_teaser') ? 'text-gray-200' : 'text-gray-400 group-hover:text-white transition-colors'} w-[20px] h-[20px]`} />
-              </div>
-            </Link>
-          )}
-          <Link href="/marketplace/profile" className="relative p-3 w-full flex justify-center text-white group mt-1" title="Profile">
-            {getIsActive('/marketplace/profile') && <div className="absolute left-0 top-0 bottom-0 w-[3px] bg-[#008f70] rounded-r-md"></div>}
-            <div className={`${getIsActive('/marketplace/profile') ? 'bg-[#1f2937]' : ''} p-2.5 rounded-lg hover:bg-[#1f2937] transition-colors`}>
-              <FaUser className={`${getIsActive('/marketplace/profile') ? 'text-gray-200' : 'text-gray-400 group-hover:text-white transition-colors'} w-[20px] h-[20px]`} />
-            </div>
+            );
+          })}
+        </nav>
+
+        <div className="mt-auto pt-4 border-t border-slate-200 flex flex-col gap-2">
+          <Link
+            href="/marketplace/profile"
+            className={`flex items-center justify-between gap-3 px-4 py-3 rounded-xl text-[15.5px] font-semibold transition-colors ${
+              getIsActive('/marketplace/profile')
+                ? 'bg-gradient-to-r from-[#1471b8] via-[#1c9cb7] to-[#26c4b6] text-white shadow-sm'
+                : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+            }`}
+          >
+            <span className="flex items-center gap-3.5 min-w-0">
+              <FaUser className={`w-[19px] h-[19px] shrink-0 ${getIsActive('/marketplace/profile') ? 'text-white' : 'text-slate-400'}`} />
+              <span className="truncate">Profile</span>
+            </span>
+            {getIsActive('/marketplace/profile') && (
+              <ChevronRight size={17} className="shrink-0 opacity-90" />
+            )}
           </Link>
-        </div>
-        <div className="mt-auto flex flex-col gap-4 text-gray-400 w-full items-center">
-          <button className="p-3 hover:text-red-400 transition-colors" title="Logout" onClick={handleLogout}>
-            <FaPowerOff className="w-[22px] h-[22px]" />
+          <button
+            type="button"
+            className="w-full flex items-center gap-3.5 px-4 py-3 rounded-xl text-[15.5px] font-semibold text-slate-500 hover:text-red-600 hover:bg-red-50 transition-colors text-left cursor-pointer"
+            onClick={handleLogout}
+          >
+            <FaPowerOff className="w-[19px] h-[19px] shrink-0" />
+            <span>Logout</span>
           </button>
         </div>
       </aside>
@@ -234,11 +261,11 @@ export default function MarketplaceLayout({ children }) {
       {/* Mobile Slide-Over Sidebar Drawer */}
       {isMobileMenuOpen && (
         <div
-          className="fixed inset-0 z-50 md:hidden bg-slate-900/50 backdrop-blur-[1px] flex"
+          className="fixed inset-0 z-50 md:hidden bg-slate-900/40 backdrop-blur-[1px] flex"
           onClick={() => setIsMobileMenuOpen(false)}
         >
           <aside
-            className="w-[280px] max-w-[82vw] h-full bg-[#111827] text-white flex flex-col py-5 px-4 shadow-2xl overflow-y-auto"
+            className="w-[280px] max-w-[82vw] h-full bg-white text-slate-800 flex flex-col py-5 px-4 shadow-2xl overflow-y-auto border-r border-slate-200"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Drawer Header */}
@@ -248,27 +275,25 @@ export default function MarketplaceLayout({ children }) {
                 onClick={() => setIsMobileMenuOpen(false)}
                 className="flex items-center gap-2.5 min-w-0"
               >
-                <div className="w-8 h-8 bg-[#008f70] rounded-lg flex items-center justify-center text-white font-bold text-sm shrink-0 shadow-sm">
-                  D
-                </div>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/assets/icon-transparent.webp"
+                  alt="PiBi Nexus"
+                  className="w-9 h-9 object-contain shrink-0"
+                />
                 <div className="min-w-0">
-                  <div className="text-sm font-bold text-white leading-tight">DMS</div>
-                  <div className="text-[11px] text-slate-400 truncate">Deal Management System</div>
+                  <div className="text-sm font-bold text-slate-900 leading-tight">PiBi Nexus</div>
+                  <div className="text-[11px] text-slate-400 truncate">Deal Marketplace</div>
                 </div>
               </Link>
               <button
                 type="button"
                 aria-label="Close navigation menu"
                 onClick={() => setIsMobileMenuOpen(false)}
-                className="p-1.5 text-slate-400 hover:text-white rounded-lg hover:bg-white/10 transition-colors cursor-pointer"
+                className="p-1.5 text-slate-400 hover:text-slate-800 rounded-lg hover:bg-slate-100 transition-colors cursor-pointer"
               >
                 <X size={18} />
               </button>
-            </div>
-
-            {/* Section Label */}
-            <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 px-3 mb-1.5">
-              WORKSPACE
             </div>
 
             {/* Menu Items */}
@@ -283,12 +308,12 @@ export default function MarketplaceLayout({ children }) {
                     onClick={() => setIsMobileMenuOpen(false)}
                     className={`flex items-center justify-between px-3 py-2.5 rounded-xl text-[13px] font-semibold transition-colors ${
                       active
-                        ? "bg-[#008f70] text-white shadow-sm"
-                        : "text-slate-200 hover:bg-white/5 hover:text-white"
+                        ? "bg-gradient-to-r from-[#1471b8] via-[#1c9cb7] to-[#26c4b6] text-white shadow-sm"
+                        : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
                     }`}
                   >
                     <span className="flex items-center gap-2.5">
-                      <Icon className="w-3.5 h-3.5 shrink-0" />
+                      <Icon className={`w-3.5 h-3.5 shrink-0 ${active ? 'text-white' : 'text-slate-400'}`} />
                       <span>{item.label}</span>
                     </span>
                     {active && <ChevronRight size={15} className="shrink-0" />}
@@ -298,18 +323,18 @@ export default function MarketplaceLayout({ children }) {
             </nav>
 
             {/* Bottom Profile & Logout */}
-            <div className="mt-auto pt-3 border-t border-slate-800/80 flex flex-col gap-1">
+            <div className="mt-auto pt-3 border-t border-slate-200/80 flex flex-col gap-1">
               <Link
                 href="/marketplace/profile"
                 onClick={() => setIsMobileMenuOpen(false)}
                 className={`flex items-center justify-between px-3 py-2.5 rounded-xl text-[13px] font-semibold transition-colors ${
                   getIsActive("/marketplace/profile")
-                    ? "bg-[#008f70] text-white shadow-sm"
-                    : "text-slate-200 hover:bg-white/5 hover:text-white"
+                    ? "bg-gradient-to-r from-[#1471b8] via-[#1c9cb7] to-[#26c4b6] text-white shadow-sm"
+                    : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
                 }`}
               >
                 <span className="flex items-center gap-2.5">
-                  <FaUser className="w-3.5 h-3.5 shrink-0" />
+                  <FaUser className={`w-3.5 h-3.5 shrink-0 ${getIsActive('/marketplace/profile') ? 'text-white' : 'text-slate-400'}`} />
                   <span>My Profile</span>
                 </span>
                 {getIsActive("/marketplace/profile") && <ChevronRight size={15} className="shrink-0" />}
@@ -320,7 +345,7 @@ export default function MarketplaceLayout({ children }) {
                   setIsMobileMenuOpen(false);
                   handleLogout();
                 }}
-                className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[13px] font-semibold text-red-400 hover:bg-red-500/10 hover:text-red-300 transition-colors text-left cursor-pointer"
+                className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[13px] font-semibold text-red-600 hover:bg-red-50 transition-colors text-left cursor-pointer"
               >
                 <FaPowerOff className="w-3.5 h-3.5 shrink-0" />
                 <span>Logout</span>
@@ -332,7 +357,7 @@ export default function MarketplaceLayout({ children }) {
 
       {/* Main Content Area */}
       <div className="flex-1 flex flex-col min-w-0">
-        <header className="h-14 md:h-[72px] border-b border-gray-200/80 flex items-center justify-between gap-2 px-4 md:px-8 bg-white/95 backdrop-blur-md shrink-0 z-40 sticky top-0">
+        <header className={`${pathname.includes('/profile') ? 'md:hidden ' : ''}h-14 md:h-[72px] border-b border-gray-200/80 flex items-center justify-between gap-2 px-4 md:px-8 bg-white/95 backdrop-blur-md shrink-0 z-40 sticky top-0`}>
           <div className="flex min-w-0 items-center gap-2.5 md:gap-6">
             <button
               type="button"

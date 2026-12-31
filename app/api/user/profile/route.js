@@ -96,6 +96,8 @@ export async function GET() {
       accountType: user.accountType,
       status: user.status,
       verificationStatus: user.status === 'active' ? 'verified' : user.status,
+      twoFaEnabled: Boolean(user.twoFaEnabled),
+      createdAt: user.createdAt || null,
       companyId: company?.id || null,
       phoneNumber: user.phoneNumber || '',
       companyType: company?.companyType || '',

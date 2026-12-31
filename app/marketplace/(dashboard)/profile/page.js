@@ -1,12 +1,12 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { BadgeCheck } from "lucide-react";
+import { useState, useEffect, useCallback } from "react";
+import { BadgeCheck, BriefcaseBusiness, Building2, CalendarDays, Clock, Globe, Mail, MapPin, Phone, Shield, ShieldAlert, ShieldCheck, UserRound } from "lucide-react";
 import { BuyerProfileForm } from "./BuyerProfileForm";
 import { SellerProfileForm } from "./SellerProfileForm";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { FaArrowLeft, FaSearch, FaCheck, FaShieldAlt, FaLink, FaArrowRight, FaLock, FaBriefcase, FaPowerOff, FaEllipsisV, FaMapMarkerAlt, FaRegBookmark, FaFilter, FaChevronDown, FaRedoAlt, FaThLarge, FaUser, FaUserCircle, FaSignOutAlt, FaRegBell, FaBell, FaHandshake, FaEnvelope, FaBuilding, FaPhone, FaGlobe, FaEdit, FaSave, FaCheckCircle, FaTimes, FaChartLine, FaFolderOpen, FaRegClock, FaPlus, FaDatabase, FaCog, FaCalendarAlt } from "react-icons/fa";
+import { FaArrowLeft, FaSearch, FaCheck, FaShieldAlt, FaLink, FaArrowRight, FaLock, FaBriefcase, FaPowerOff, FaEllipsisV, FaMapMarkerAlt, FaRegBookmark, FaFilter, FaChevronDown, FaRedoAlt, FaThLarge, FaUser, FaUserCircle, FaSignOutAlt, FaRegBell, FaBell, FaHandshake, FaEnvelope, FaBuilding, FaPhone, FaGlobe, FaEdit, FaSave, FaCheckCircle, FaTimes, FaChartLine, FaFolderOpen, FaRegClock, FaPlus, FaDatabase, FaCog, FaCalendarAlt, FaSpinner } from "react-icons/fa";
 
 export default function ProfilePage() {
   const [userRole, setUserRole] = useState(null);
@@ -16,6 +16,13 @@ export default function ProfilePage() {
   const [showCompanyDetails, setShowCompanyDetails] = useState(true);
   const [userCompanyName, setUserCompanyName] = useState('');
   const [userIndustry, setUserIndustry] = useState('');
+  const [userAccountType, setUserAccountType] = useState('individual');
+  const [userWebsite, setUserWebsite] = useState('');
+  const [userLocation, setUserLocation] = useState('');
+  const [userCreatedAt, setUserCreatedAt] = useState(null);
+  const [profileSection, setProfileSection] = useState('profile');
+  const [liveFormSnapshot, setLiveFormSnapshot] = useState(null);
+  const [isProfileSaving, setIsProfileSaving] = useState(false);
   const [activeTab, setActiveTab] = useState('profile');
   const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
   const [isEditingProfile, setIsEditingProfile] = useState(false);
@@ -86,7 +93,7 @@ export default function ProfilePage() {
           setOpportunities(data.teasers || []);
           setBuyerProfiles(data.buyers || []);
         }
-        
+
         // Fetch specific user profile for email
         const userId = localStorage.getItem('userId');
         if (userId) {
@@ -94,10 +101,20 @@ export default function ProfilePage() {
           if (userRes.ok) {
             const userData = await userRes.json();
             if (userData.data) {
-              if (userData.data.email) setUserEmail(userData.data.email);
-              if (userData.data.phoneNumber) setUserPhone(userData.data.phoneNumber);
-              if (userData.data.companyName) setUserCompanyName(userData.data.companyName);
-              if (userData.data.companyType) setUserIndustry(userData.data.companyType);
+              const u = userData.data;
+              if (u.name) setUserName(u.name);
+              if (u.email) setUserEmail(u.email);
+              if (u.phoneNumber) setUserPhone(u.phoneNumber);
+              if (u.companyName) setUserCompanyName(u.companyName);
+              if (u.companyType) setUserIndustry(u.companyType);
+              if (u.accountType) setUserAccountType(u.accountType);
+              if (u.verificationStatus) setVerificationStatus(u.verificationStatus);
+              if (u.websiteUrl || u.company?.websiteUrl) setUserWebsite(u.websiteUrl || u.company?.websiteUrl);
+              if (u.createdAt) setUserCreatedAt(u.createdAt);
+              const loc = [u.company?.city, u.company?.stateRegion, u.company?.country]
+                .filter(Boolean)
+                .join(', ') || u.buyerProfile?.headquarters || '';
+              if (loc) setUserLocation(loc);
             }
           }
         }
@@ -174,6 +191,33 @@ export default function ProfilePage() {
     }
     setOpenDropdownId(null);
   };
+
+  const handleProfileDataChange = useCallback(({ user: u, form: f, saved }) => {
+    if (u) {
+      if (u.name) setUserName(u.name);
+      if (u.email) setUserEmail(u.email);
+      if (u.phoneNumber !== undefined) setUserPhone(u.phoneNumber || '');
+      if (u.companyName) setUserCompanyName(u.companyName);
+      if (u.companyType) setUserIndustry(u.companyType);
+      if (u.accountType) setUserAccountType(u.accountType);
+      if (u.verificationStatus) setVerificationStatus(u.verificationStatus);
+      if (u.websiteUrl || u.company?.websiteUrl) setUserWebsite(u.websiteUrl || u.company?.websiteUrl);
+      if (u.createdAt) setUserCreatedAt(u.createdAt);
+    }
+    if (f) {
+      setLiveFormSnapshot(f);
+      if (f.companyName !== undefined && f.companyName) setUserCompanyName(f.companyName);
+      if (f.companyType !== undefined && f.companyType) setUserIndustry(f.companyType);
+      if (f.websiteUrl !== undefined) setUserWebsite(f.websiteUrl || '');
+      const loc = [f.city, f.stateRegion, f.country].filter(Boolean).join(', ') || f.headquarters || '';
+      if (loc) setUserLocation(loc);
+      if (f.companyLogoUrl !== undefined) setCompanyLogoUrl(f.companyLogoUrl);
+      if (f.companyBannerUrl !== undefined) setCompanyBannerUrl(f.companyBannerUrl);
+    }
+    if (saved) {
+      setIsProfileSaved(true);
+    }
+  }, []);
 
   const handleLogout = () => {
     localStorage.removeItem('userId');
@@ -643,225 +687,532 @@ export default function ProfilePage() {
 
         {/* Logged-in Profile View */}
         {userRole && activeTab === 'profile' && (() => {
-          const completenessChecks = [
-            Boolean(userName),
-            Boolean(userEmail && userEmail !== 'Not provided'),
-            Boolean(userPhone),
-            Boolean(userCompanyName || profileData.companyName),
-            Boolean(userIndustry || profileData.industry),
-            verificationStatus === 'verified',
-          ];
-          const readinessScore = Math.round(
+          const isSellerSide = userRole === 'seller' || userRole === 'fund_raiser';
+          const isIndividualBuyer = !isSellerSide && userAccountType === 'individual';
+          const roleLabel =
+            userRole === 'fund_raiser'
+              ? 'Fund Raiser'
+              : userRole === 'fund_investor'
+                ? 'Fund Investor'
+                : userRole === 'seller'
+                  ? 'Seller'
+                  : 'Buyer';
+
+          const isVerified = verificationStatus === 'verified';
+          const isRejected =
+            verificationStatus === 'rejected' || verificationStatus === 'suspended';
+
+          const snap = liveFormSnapshot || {};
+          const completenessChecks = isSellerSide
+            ? [
+              Boolean(userName),
+              Boolean(userEmail && userEmail !== 'Not provided'),
+              Boolean(userPhone),
+              Boolean(snap.companyName || userCompanyName),
+              Boolean(snap.companyType || userIndustry),
+              Boolean(snap.companyDescription),
+              Boolean(snap.websiteUrl || userWebsite),
+              Boolean(snap.country || userLocation),
+              Boolean(snap.licenseNumber),
+              Boolean(snap.proofOfAuthorityUrl),
+              isVerified,
+            ]
+            : [
+              Boolean(userName),
+              Boolean(userEmail && userEmail !== 'Not provided'),
+              Boolean(userPhone),
+              Boolean(snap.companyDescription),
+              Boolean(snap.headquarters || userLocation),
+              Boolean(snap.capitalValue),
+              Boolean(snap.fundingSource),
+              Array.isArray(snap.targetIndustries) && snap.targetIndustries.length > 0,
+              Boolean(snap.geography),
+              isVerified,
+            ];
+
+          const scorePercent = Math.round(
             (completenessChecks.filter(Boolean).length / completenessChecks.length) * 100
           );
-          const displayScore = Math.max(readinessScore, 65);
-          const arcLength = 157;
-          const arcOffset = arcLength - (arcLength * displayScore) / 100;
+          const ringRadius = 52;
+          const ringCircumference = 2 * Math.PI * ringRadius;
+          const ringOffset =
+            ringCircumference - (ringCircumference * Math.min(Math.max(scorePercent, 0), 100)) / 100;
+          const ringColor =
+            scorePercent >= 75 ? '#008f70' : scorePercent >= 40 ? '#d97706' : '#dc2626';
+
+          const memberSinceText = userCreatedAt
+            ? new Date(userCreatedAt).toLocaleDateString('en-US', {
+              month: 'short',
+              year: 'numeric',
+            })
+            : '—';
+
+          const initials = userName
+            ? userName
+              .split(' ')
+              .filter(Boolean)
+              .map((n) => n[0])
+              .join('')
+              .substring(0, 2)
+              .toUpperCase()
+            : 'VP';
+
+          const displayWebsite = (userWebsite || '').replace(/^https?:\/\//i, '');
+
+          const navItems = [
+            {
+              id: 'profile',
+              label: `${roleLabel} Profile`,
+              description: isSellerSide ? 'Identity & authority' : 'Identity & criteria',
+              icon: null,
+              customProfileIcon: true,
+            },
+            {
+              id: 'company',
+              label: isIndividualBuyer ? 'About & Capital' : 'Company Profile',
+              description: isIndividualBuyer
+                ? 'Bio & buying budget'
+                : isSellerSide
+                  ? 'Brand, info & location'
+                  : 'Firm overview & capital',
+              icon: null,
+              customCompanyIcon: true,
+            },
+            {
+              id: 'verification',
+              label: 'Verification',
+              description: isVerified ? 'Verified account' : isRejected ? 'Action needed' : 'Pending review',
+              icon: isVerified ? null : isRejected ? ShieldAlert : Shield,
+              customVerifiedBadge: isVerified,
+              dotColor: isVerified
+                ? null
+                : isRejected
+                  ? 'bg-red-500'
+                  : 'bg-amber-500',
+            },
+          ];
 
           return (
-            <div className="pt-5 md:pt-7 px-4 md:px-6 lg:px-8 max-w-[1600px] w-full mx-auto pb-12 lg:pb-6 lg:h-[calc(100vh-72px)] lg:overflow-hidden lg:flex lg:flex-col">
-              {/* Top Header */}
-              <div className="flex items-center justify-between gap-3 mb-5 md:mb-6 shrink-0">
-                <h1 className="text-[20px] md:text-2xl font-bold tracking-tight text-slate-900">
-                  Your Profile
-                </h1>
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (!isProfileSaved) {
-                      document.querySelector('#profile-forms-container form')?.requestSubmit();
-                      setShowVerificationPopup(true);
-                    } else {
-                      setIsEditingProfile(true);
-                    }
-                  }}
-                  className="shrink-0 inline-flex items-center gap-1.5 bg-[#008f70] hover:bg-[#007058] text-white px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-colors shadow-xs cursor-pointer"
-                >
-                  {isProfileSaved ? <FaEdit /> : <FaSave />}
-                  <span>{isProfileSaved ? 'Edit Profile' : 'Save Profile'}</span>
-                </button>
-              </div>
-
-              <div className="grid grid-cols-1 lg:grid-cols-[380px_1fr] xl:grid-cols-[420px_1fr] gap-5 md:gap-6 items-start lg:flex-1 lg:min-h-0">
-                {/* Left Column: Reference-style Profile Card */}
-                <div className="bg-white rounded-2xl border border-slate-200/90 shadow-xs overflow-hidden lg:max-h-full lg:overflow-y-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
-                  {/* Cover Banner */}
-                  <div className="h-32 w-full bg-gradient-to-r from-[#1f6fb2] via-[#2295b5] to-[#2ec4b6] relative overflow-hidden">
-                    {companyBannerUrl && (
-                      /* eslint-disable-next-line @next/next/no-img-element */
-                      <img
-                        src={companyBannerUrl}
-                        alt="Company Banner"
-                        className="h-full w-full object-cover"
+            <div className="pt-4 md:pt-5 px-3 md:px-4 lg:px-5 w-full pb-12 space-y-5">
+              {/* TOP HERO CARD: Wavy PiBi Banner + White Arch + Centered PiBi Score Ring Avatar + Profile Info */}
+              <section className="bg-white rounded-2xl border border-slate-200/90 shadow-xs overflow-hidden">
+                {/* 1. Full-width Banner with Layered Waves & White Curved Bottom Arch */}
+                <div className="h-40 sm:h-48 md:h-[210px] w-full bg-gradient-to-r from-[#0e74b8] via-[#1999b5] to-[#1cc6b5] relative overflow-hidden">
+                  {companyBannerUrl ? (
+                    /* eslint-disable-next-line @next/next/no-img-element */
+                    <img
+                      src={companyBannerUrl}
+                      alt="Company Banner"
+                      className="h-full w-full object-cover"
+                    />
+                  ) : (
+                    /* Layered decorative translucent waves (matches reference banner) */
+                    <svg
+                      className="absolute inset-0 w-full h-full pointer-events-none"
+                      viewBox="0 0 1440 240"
+                      preserveAspectRatio="none"
+                      aria-hidden="true"
+                    >
+                      <defs>
+                        <linearGradient id="pibiWaveLeft" x1="0%" y1="0%" x2="100%" y2="100%">
+                          <stop offset="0%" stopColor="#1ca3ec" stopOpacity="0.45" />
+                          <stop offset="100%" stopColor="#0f82c4" stopOpacity="0.15" />
+                        </linearGradient>
+                        <linearGradient id="pibiWaveRight" x1="0%" y1="100%" x2="100%" y2="0%">
+                          <stop offset="0%" stopColor="#14b8a6" stopOpacity="0.35" />
+                          <stop offset="100%" stopColor="#2dd4bf" stopOpacity="0.6" />
+                        </linearGradient>
+                      </defs>
+                      <path
+                        d="M0,78 C240,42 460,120 720,180 L0,240 Z"
+                        fill="url(#pibiWaveLeft)"
                       />
-                    )}
-                  </div>
+                      <path
+                        d="M1440,78 C1200,42 980,120 720,180 L1440,240 Z"
+                        fill="url(#pibiWaveRight)"
+                      />
+                      <path
+                        d="M0,116 C260,82 480,148 720,182 C960,148 1180,82 1440,116 L1440,240 L0,240 Z"
+                        fill="#ffffff"
+                        fillOpacity="0.09"
+                      />
+                    </svg>
+                  )}
 
-                  <div className="px-6 pb-6">
-                    {/* Left-aligned Rounded-Square Avatar + Verified Pill beside it */}
-                    <div className="flex items-end justify-between gap-3 mb-3.5">
-                      <div className="-mt-10 relative z-10 w-20 h-20 rounded-xl bg-white p-1 shadow-md border border-slate-100 shrink-0">
+                  {/* Smooth white curved bottom arch (symmetrical & bleed-safe) */}
+                  <svg
+                    className="absolute -bottom-[2px] -inset-x-[2px] w-[calc(100%+4px)] h-12 sm:h-16 pointer-events-none"
+                    viewBox="0 0 1440 84"
+                    preserveAspectRatio="none"
+                    aria-hidden="true"
+                  >
+                    <path d="M-2,74 Q720,-22 1442,74 L1442,86 L-2,86 Z" fill="#ffffff" />
+                  </svg>
+
+                  {/* Top-right Verified Badge */}
+                  <div className="absolute top-4 right-4 sm:top-5 sm:right-6 z-10">
+                    <span
+                      className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold shadow-sm backdrop-blur-md border ${isVerified
+                        ? 'bg-white text-emerald-700 border-emerald-100'
+                        : isRejected
+                          ? 'bg-white text-red-700 border-red-100'
+                          : 'bg-white text-amber-700 border-amber-100'
+                        }`}
+                    >
+                      {isVerified ? (
+                        <BadgeCheck className="w-4 h-4 shrink-0 text-white fill-[#008f70]" />
+                      ) : isRejected ? (
+                        <ShieldAlert className="w-4 h-4 shrink-0 text-red-600" />
+                      ) : (
+                        <Clock className="w-4 h-4 shrink-0 text-amber-600" />
+                      )}
+                      <span>
+                        {isVerified ? 'Verified' : isRejected ? 'Action Needed' : 'Pending'}
+                      </span>
+                    </span>
+                  </div>
+                </div>
+
+                {/* 2. Centered Overlapping Circular Avatar with PiBi-Gradient Score Ring */}
+                <div className="relative px-5 sm:px-8 pb-6">
+                  <div className="flex flex-col items-center -mt-[94px] sm:-mt-[104px] mb-4 relative z-10">
+                    <div className="relative w-[124px] h-[124px] flex items-center justify-center">
+                      {/* Outer white halo behind progress ring */}
+                      <div className="absolute inset-0 rounded-full bg-white shadow-[0_8px_28px_rgba(15,23,42,0.12)]" />
+                      {/* Circular SVG Score Progress Ring (left-to-right PiBi gradient) */}
+                      <svg
+                        className="absolute inset-0 w-full h-full rotate-180"
+                        viewBox="0 0 120 120"
+                        aria-label={`Profile score ${scorePercent}%`}
+                      >
+                        <defs>
+                          <linearGradient
+                            id="pibiScoreGradient"
+                            gradientUnits="userSpaceOnUse"
+                            x1="112"
+                            y1="60"
+                            x2="8"
+                            y2="60"
+                          >
+                            <stop offset="0%" stopColor="#1471b8" />
+                            <stop offset="50%" stopColor="#1c9cb7" />
+                            <stop offset="100%" stopColor="#26c4b6" />
+                          </linearGradient>
+                        </defs>
+                        <circle
+                          cx="60"
+                          cy="60"
+                          r={ringRadius}
+                          fill="none"
+                          stroke="#e2e8f0"
+                          strokeWidth="6"
+                        />
+                        <circle
+                          cx="60"
+                          cy="60"
+                          r={ringRadius}
+                          fill="none"
+                          stroke="url(#pibiScoreGradient)"
+                          strokeWidth="6.5"
+                          strokeLinecap="round"
+                          strokeDasharray={ringCircumference}
+                          strokeDashoffset={ringOffset}
+                          className="transition-all duration-700 ease-out"
+                        />
+                      </svg>
+
+                      {/* Inner Circular Avatar / Company Logo */}
+                      <div className="relative w-[98px] h-[98px] rounded-full overflow-hidden bg-[#f4f7f9] border-2 border-white flex items-center justify-center">
                         {companyLogoUrl ? (
                           /* eslint-disable-next-line @next/next/no-img-element */
                           <img
                             src={companyLogoUrl}
                             alt="Company Logo"
-                            className="w-full h-full rounded-lg object-cover"
+                            className="w-full h-full object-cover"
                           />
                         ) : (
-                          <div className="w-full h-full rounded-lg bg-[#f1f5f7] flex items-center justify-center text-[#006e58] font-extrabold text-2xl tracking-tight">
-                            {userName ? userName.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase() : 'VP'}
-                          </div>
+                          <span className="text-[#006e58] font-extrabold text-3xl tracking-tight select-none">
+                            {initials}
+                          </span>
                         )}
                       </div>
 
-                      <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-50 px-3 py-1 text-xs font-semibold text-slate-800 border border-slate-200/80 shadow-2xs">
-                        <BadgeCheck className="w-4 h-4 shrink-0 text-white fill-[#1f6fb2]" />
-                        <span>Verified</span>
+                      {/* Floating Score label pill (PiBi gradient) */}
+                      <span className="absolute -bottom-2 left-1/2 -translate-x-1/2 inline-flex items-center gap-1 rounded-full px-3 py-0.5 text-[11px] font-bold text-white shadow-sm whitespace-nowrap border-2 border-white bg-gradient-to-r from-[#1471b8] via-[#1c9cb7] to-[#26c4b6]">
+                        <span>Score</span>
+                        <span>{scorePercent}%</span>
                       </span>
                     </div>
+                  </div>
 
-                    {/* Company Name + Role Pill */}
-                    <div className="flex flex-wrap items-center gap-2 mb-4">
-                      <h2 className="text-xl font-bold text-slate-900 leading-tight">
-                        {userCompanyName || profileData.companyName}
-                      </h2>
-                      <span className="rounded-md bg-teal-50 border border-teal-200/70 px-2 py-0.5 text-[11px] font-semibold text-[#008f70] capitalize">
-                        {userRole === 'admin' ? 'Super Admin' : (userRole || 'Buyer')}
-                      </span>
+                  {/* 3. Centered Company Name */}
+                  <div className="pt-1 flex flex-col items-center text-center">
+                    <div className="flex flex-wrap items-center justify-center gap-2.5">
+                      <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">
+                        {userCompanyName || userName || 'Your Profile'}
+                      </h1>
+                      {userIndustry && (
+                        <span className="rounded-md bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold text-slate-600">
+                          {userIndustry}
+                        </span>
+                      )}
                     </div>
 
-                    {/* 1. Contact & Details */}
-                    <div className="border-t border-slate-100 pt-4 mb-4">
-                      <p className="text-xs font-semibold text-slate-800 mb-3">Contact &amp; Details</p>
-                      <div className="flex flex-col gap-3">
-                        <div className="flex items-center gap-3 min-w-0">
-                          <div className="w-9 h-9 rounded-full bg-emerald-50 text-[#008f70] flex items-center justify-center shrink-0">
-                            <FaUser className="w-3.5 h-3.5" />
-                          </div>
-                          <div className="min-w-0">
-                            <p className="text-xs font-semibold text-slate-800 truncate">{userName || 'Vairajothi P.'}</p>
-                            <p className="text-[11px] text-slate-400">Full Name</p>
-                          </div>
-                        </div>
-                        <div className="flex items-center gap-3 min-w-0">
-                          <div className="w-9 h-9 rounded-full bg-teal-50 text-[#008f70] flex items-center justify-center shrink-0">
-                            <FaEnvelope className="w-3.5 h-3.5" />
-                          </div>
-                          <div className="min-w-0">
-                            <p className="text-xs font-semibold text-slate-800 truncate">{userEmail}</p>
-                            <p className="text-[11px] text-slate-400">Primary Email</p>
-                          </div>
-                        </div>
-                        <div className="flex items-center gap-3 min-w-0">
-                          <div className="w-9 h-9 rounded-full bg-sky-50 text-[#1f6fb2] flex items-center justify-center shrink-0">
-                            <FaPhone className="w-3.5 h-3.5" />
-                          </div>
-                          <div className="min-w-0">
-                            <p className="text-xs font-semibold text-slate-800 truncate">
-                              {userPhone || 'Not provided'}
-                            </p>
-                            <p className="text-[11px] text-slate-400">Phone Number</p>
-                          </div>
-                        </div>
-                        <div className="flex items-center gap-3 min-w-0">
-                          <div className="w-9 h-9 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center shrink-0">
-                            <FaGlobe className="w-3.5 h-3.5" />
-                          </div>
-                          <div className="min-w-0">
-                            <p className="text-xs font-semibold text-slate-800 truncate">
-                              {profileData.website}
-                            </p>
-                            <p className="text-[11px] text-slate-400">
-                              {userIndustry || profileData.industry}
-                            </p>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
+                    {/* 4. Full-width Segmented Metadata Row with Vertical Dividers */}
+                    {(() => {
+                      const metaItems = [
+                        {
+                          key: 'name',
+                          label: 'Full Name',
+                          value: userName || '—',
+                          icon: UserRound,
+                          iconClass: 'bg-emerald-50 text-[#008f70] border border-emerald-100',
+                        },
+                        {
+                          key: 'role',
+                          label: 'Role',
+                          value: roleLabel,
+                          icon: BriefcaseBusiness,
+                          iconClass: 'bg-teal-50 text-[#008f70] border border-teal-100',
+                        },
+                        {
+                          key: 'email',
+                          label: 'Email',
+                          value: userEmail || 'Not provided',
+                          icon: Mail,
+                          iconClass: 'bg-cyan-50 text-[#0e86a8] border border-cyan-100',
+                        },
+                        {
+                          key: 'phone',
+                          label: 'Phone',
+                          value: userPhone || 'Not provided',
+                          icon: Phone,
+                          iconClass: 'bg-sky-50 text-[#1471b8] border border-sky-100',
+                        },
+                        {
+                          key: 'joined',
+                          label: 'Member Since',
+                          value: memberSinceText,
+                          icon: CalendarDays,
+                          iconClass: 'bg-indigo-50 text-[#1f6fb2] border border-indigo-100',
+                        },
+                      ];
 
-                    {/* 2. Company & Member Since with icons */}
-                    <div className="grid grid-cols-2 gap-2.5 mb-4">
-                      <div className="rounded-xl border border-slate-200/80 px-3 py-2.5 min-w-0 flex items-center gap-2.5">
-                        <div className="w-8 h-8 rounded-lg bg-teal-50 text-[#008f70] flex items-center justify-center shrink-0">
-                          <FaBuilding className="w-3.5 h-3.5" />
+                      return (
+                        <div className="w-full border-t border-slate-100 mt-5 pt-5 grid grid-cols-1 sm:grid-cols-2 lg:flex lg:flex-wrap lg:items-center lg:justify-between gap-4 lg:gap-0 lg:divide-x lg:divide-slate-200/80">
+                          {metaItems.map((meta) => {
+                            const MetaIcon = meta.icon;
+                            return (
+                              <div
+                                key={meta.key}
+                                className="flex items-center lg:justify-center gap-3 lg:flex-auto lg:px-5"
+                              >
+                                <span
+                                  className={`w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 ${meta.iconClass}`}
+                                >
+                                  <MetaIcon className="w-5 h-5" strokeWidth={1.85} />
+                                </span>
+                                <span className="text-left">
+                                  <span className="block text-xs font-medium text-slate-400 leading-tight mb-0.5">
+                                    {meta.label}
+                                  </span>
+                                  <span className="block text-sm sm:text-[15px] font-bold text-slate-900 break-all sm:break-normal sm:whitespace-nowrap">
+                                    {meta.value}
+                                  </span>
+                                </span>
+                              </div>
+                            );
+                          })}
                         </div>
-                        <div className="min-w-0">
-                          <p className="text-[11px] text-slate-400 font-medium mb-0.5">Company</p>
-                          <p className="text-xs font-semibold text-slate-800 truncate">
-                            {userCompanyName || profileData.companyName}
-                          </p>
-                        </div>
-                      </div>
-                      <div className="rounded-xl border border-slate-200/80 px-3 py-2.5 min-w-0 flex items-center gap-2.5">
-                        <div className="w-8 h-8 rounded-lg bg-sky-50 text-[#1f6fb2] flex items-center justify-center shrink-0">
-                          <FaCalendarAlt className="w-3.5 h-3.5" />
-                        </div>
-                        <div className="min-w-0">
-                          <p className="text-[11px] text-slate-400 font-medium mb-0.5">Member Since</p>
-                          <p className="text-xs font-semibold text-slate-800 truncate">Sep 2026</p>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* 3. Target Sectors & Deal Focus */}
-                    <div className="border-t border-slate-100 pt-4">
-                      <div className="mb-4">
-                        <p className="text-xs font-semibold text-slate-700 mb-2">Target Sectors</p>
-                        <div className="flex flex-wrap gap-1.5">
-                          {['SaaS', 'FinTech', 'AI/ML', 'Healthcare', 'Enterprise'].map((tag) => (
-                            <span
-                              key={tag}
-                              className="rounded-md bg-slate-100 px-2.5 py-1 text-[11.5px] font-medium text-slate-700"
-                            >
-                              {tag}
-                            </span>
-                          ))}
-                        </div>
-                      </div>
-
-                      <div>
-                        <p className="text-xs font-semibold text-slate-700 mb-2">Deal Focus</p>
-                        <div className="flex flex-wrap gap-1.5">
-                          <span className="rounded-md bg-slate-100 px-2.5 py-1 text-[11.5px] font-medium text-slate-700">
-                            Majority Buyout
-                          </span>
-                          <span className="rounded-md bg-slate-100 px-2.5 py-1 text-[11.5px] font-medium text-slate-700">
-                            Growth Equity
-                          </span>
-                        </div>
-                      </div>
-                    </div>
+                      );
+                    })()}
                   </div>
                 </div>
+              </section>
 
-                {/* Right Column: Static Top Cards + Scrollable Form Card */}
-                <div className="flex flex-col gap-5 min-w-0 lg:h-full lg:min-h-0">
-                  {/* Top 3 Stat Cards */}
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 shrink-0">
-                    <div className="bg-white rounded-2xl border border-slate-200/90 px-5 py-4 shadow-xs">
-                      <p className={`text-2xl font-bold ${verificationStatus === 'verified' ? 'text-[#008f70]' : 'text-amber-600'}`}>
-                        {verificationStatus === 'verified' ? 'Verified' : 'Pending'}
-                      </p>
-                      <p className="text-xs font-medium text-slate-500 mt-1">Profile Verification</p>
-                    </div>
-                    <div className="bg-white rounded-2xl border border-slate-200/90 px-5 py-4 shadow-xs">
-                      <p className="text-2xl font-bold text-slate-900">{opportunities.length}</p>
-                      <p className="text-xs font-medium text-slate-500 mt-1">Available Deals</p>
-                    </div>
-                    <div className="bg-white rounded-2xl border border-slate-200/90 px-5 py-4 shadow-xs">
-                      <p className="text-2xl font-bold text-slate-900">{workspaces.length}</p>
-                      <p className="text-xs font-medium text-slate-500 mt-1">Active Workspaces</p>
-                    </div>
-                  </div>
-
-                  {/* Scrollable Role Forms */}
-                  <div id="profile-forms-container" className="lg:flex-1 lg:min-h-0 lg:flex lg:flex-col space-y-5">
-                    <BuyerProfileForm />
-                    <SellerProfileForm />
-                  </div>
+              {/* UNIFIED CONTENT CARD: Pill Navigation inside card + Active Form Content */}
+              <section className="bg-white rounded-2xl border border-slate-200/90 shadow-xs overflow-hidden">
+                <div className="border-b border-slate-100 bg-white">
+                  <nav
+                    aria-label="Profile navigation"
+                    className="w-full grid grid-cols-3"
+                  >
+                    {navItems.map((item) => {
+                      const Icon = item.icon;
+                      const active = profileSection === item.id;
+                      return (
+                        <button
+                          key={item.id}
+                          type="button"
+                          onClick={() => setProfileSection(item.id)}
+                          className={`relative flex flex-col items-center justify-center gap-1.5 py-4 px-3 sm:px-6 transition-all duration-200 cursor-pointer ${active
+                            ? 'bg-gradient-to-r from-[#1471b8]/10 via-[#1c9cb7]/10 to-[#26c4b6]/10 after:absolute after:bottom-0 after:inset-x-0 after:h-[3px] after:bg-gradient-to-r after:from-[#1471b8] after:via-[#1c9cb7] after:to-[#26c4b6]'
+                            : 'bg-transparent text-slate-500 hover:text-slate-800 hover:bg-slate-50/70'
+                            }`}
+                        >
+                          <span className="relative h-[30px] flex items-center justify-center">
+                            {item.customProfileIcon ? (
+                              <svg
+                                viewBox="2 2 28 24"
+                                fill="none"
+                                className={`w-[33px] h-[28px] transition-all duration-200 ${active ? 'scale-105' : ''
+                                  }`}
+                                aria-hidden="true"
+                              >
+                                {/* Teal tapered orbit swoosh */}
+                                <path
+                                  d="M6.4 17.5 C3.4 20.6 3.5 23.4 6.5 24.4 C11.5 26 20.5 24.1 26.2 19.6 C29.2 17.2 29.8 14.3 27.2 12.9 C25.9 12.2 24 12 22.1 12.2 C23.6 12.4 24.8 12.8 25.5 13.5 C27 14.9 25.8 17.5 22.8 19.7 C17.6 23.5 9.8 24.6 6.8 22.9 C4.8 21.8 4.8 19.6 6.4 17.5 Z"
+                                  fill="#00a896"
+                                />
+                                {/* Head circle in PiBi blue */}
+                                <circle
+                                  cx="15.6"
+                                  cy="8.1"
+                                  r="4.5"
+                                  stroke="#0b62a4"
+                                  strokeWidth={active ? 2.15 : 1.95}
+                                />
+                                {/* Smooth arched shoulders in PiBi blue */}
+                                <path
+                                  d="M8.5 20.4 C8.5 15.6 11.6 12.6 15.6 12.6 C19.6 12.6 22.7 15.3 23.2 18.6"
+                                  stroke="#0b62a4"
+                                  strokeWidth={active ? 2.15 : 1.95}
+                                  strokeLinecap="round"
+                                />
+                              </svg>
+                            ) : item.customCompanyIcon ? (
+                              <svg
+                                viewBox="2 2 28 24"
+                                fill="none"
+                                className={`w-[34px] h-[29px] transition-all duration-200 ${active ? 'scale-105' : ''
+                                  }`}
+                                aria-hidden="true"
+                              >
+                                {/* Back portion of teal orbit swoosh */}
+                                <path
+                                  d="M23.5 14.1 C26.6 14.1 28.4 15.1 28.4 16.5"
+                                  stroke="#00a896"
+                                  strokeWidth={active ? 2.6 : 2.35}
+                                  strokeLinecap="round"
+                                />
+                                <path
+                                  d="M8.5 18.2 C5.3 19.3 3.6 20.8 3.8 22.1"
+                                  stroke="#00a896"
+                                  strokeWidth={active ? 2.6 : 2.35}
+                                  strokeLinecap="round"
+                                />
+                                {/* Perspective building outline in PiBi blue */}
+                                <path
+                                  d="M8.6 21.2 V7.9 C8.6 7.3 9 6.8 9.6 6.6 L18.1 3.7 C18.5 3.6 19 3.6 19.4 3.8 L23 5.7 C23.4 5.9 23.6 6.3 23.6 6.8 V18.6"
+                                  stroke="#0b62a4"
+                                  strokeWidth={active ? 2.2 : 1.95}
+                                  strokeLinecap="round"
+                                  strokeLinejoin="round"
+                                />
+                                <path
+                                  d="M18.6 3.8 V19.9"
+                                  stroke="#0b62a4"
+                                  strokeWidth={active ? 2.1 : 1.85}
+                                  strokeLinecap="round"
+                                />
+                                {/* Two horizontal window bars */}
+                                <path
+                                  d="M11.6 10.7 L15.7 9.6"
+                                  stroke="#0b62a4"
+                                  strokeWidth={active ? 2.3 : 2.05}
+                                  strokeLinecap="round"
+                                />
+                                <path
+                                  d="M11.6 14.4 L15.7 13.3"
+                                  stroke="#0b62a4"
+                                  strokeWidth={active ? 2.3 : 2.05}
+                                  strokeLinecap="round"
+                                />
+                                {/* Front portion of teal orbit swoosh */}
+                                <path
+                                  d="M3.8 22.1 C4.3 24.8 11.4 25.4 18.6 23.2 C25.2 21.2 28.9 18.4 28.4 16.5"
+                                  stroke="#00a896"
+                                  strokeWidth={active ? 2.6 : 2.35}
+                                  strokeLinecap="round"
+                                />
+                              </svg>
+                            ) : item.customVerifiedBadge ? (
+                              <svg
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                className={`w-[25px] h-[25px] transition-all duration-200 ${active ? 'scale-105' : ''
+                                  }`}
+                                aria-hidden="true"
+                              >
+                                <path
+                                  d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z"
+                                  stroke="#0b62a4"
+                                  strokeWidth={active ? 2.1 : 1.85}
+                                  strokeLinecap="round"
+                                  strokeLinejoin="round"
+                                />
+                                <path
+                                  d="m8.7 12.1 2.2 2.2 4.5-4.6"
+                                  stroke="#00a896"
+                                  strokeWidth={active ? 2.4 : 2.15}
+                                  strokeLinecap="round"
+                                  strokeLinejoin="round"
+                                />
+                              </svg>
+                            ) : (
+                              <Icon
+                                strokeWidth={active ? 2.1 : 1.7}
+                                className={`w-[24px] h-[24px] transition-all duration-200 ${active ? 'scale-105 text-[#1471b8]' : 'text-slate-500'
+                                  }`}
+                              />
+                            )}
+                            {item.dotColor && (
+                              <span
+                                className={`absolute -top-0.5 -right-1.5 w-2.5 h-2.5 rounded-full ring-2 ring-white ${item.dotColor}`}
+                              />
+                            )}
+                          </span>
+                          <span
+                            className={`text-xs sm:text-[14px] leading-none whitespace-nowrap ${active
+                              ? 'font-bold bg-gradient-to-r from-[#1471b8] via-[#1c9cb7] to-[#26c4b6] bg-clip-text text-transparent'
+                              : 'font-semibold text-slate-600'
+                              }`}
+                          >
+                            {item.label}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </nav>
                 </div>
-              </div>
+
+                <div id="profile-forms-container" className="min-w-0">
+                  <BuyerProfileForm
+                    activeSection={profileSection}
+                    onSwitchSection={setProfileSection}
+                    onProfileDataChange={handleProfileDataChange}
+                    onSavingChange={setIsProfileSaving}
+                    userMeta={{
+                      name: userName,
+                      email: userEmail,
+                      phone: userPhone,
+                      verificationStatus,
+                    }}
+                  />
+                  <SellerProfileForm
+                    activeSection={profileSection}
+                    onSwitchSection={setProfileSection}
+                    onProfileDataChange={handleProfileDataChange}
+                    onSavingChange={setIsProfileSaving}
+                    userMeta={{
+                      name: userName,
+                      email: userEmail,
+                      phone: userPhone,
+                      verificationStatus,
+                    }}
+                  />
+                </div>
+              </section>
 
               {/* Profile Under Verification Popup Card */}
               {showVerificationPopup && (
@@ -886,79 +1237,6 @@ export default function ProfilePage() {
                     >
                       OK
                     </button>
-                  </div>
-                </div>
-              )}
-
-              {/* Edit Profile Modal */}
-              {isEditingProfile && (
-                <div className="fixed inset-0 bg-[#0b1120]/40 backdrop-blur-[2px] flex items-center justify-center z-[100] p-4 animate-in fade-in duration-200">
-                  <div className="bg-white w-full max-w-[600px] rounded-2xl shadow-[0_4px_30px_rgb(0,0,0,0.15)] relative flex flex-col max-h-[90vh]">
-                    <button
-                      onClick={() => setIsEditingProfile(false)}
-                      className="absolute top-5 right-5 text-gray-400 hover:text-gray-900 transition-colors p-1"
-                    >
-                      <FaTimes className="text-lg" />
-                    </button>
-
-                    <div className="p-6 md:p-8 border-b border-gray-100">
-                      <div className="flex items-center gap-3 mb-2">
-                        <div className="w-10 h-10 bg-teal-50 text-teal-600 rounded-xl flex items-center justify-center text-lg">
-                          <FaEdit />
-                        </div>
-                        <div>
-                          <h2 className="text-xl font-bold text-gray-900">Edit Profile Details</h2>
-                          <p className="text-sm text-gray-500">Update your company information and mandate.</p>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="p-6 md:p-8 overflow-y-auto">
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
-                        <div>
-                          <label className="block text-sm font-bold text-gray-700 mb-2">Company Name</label>
-                          <input type="text" value={profileData.companyName} onChange={(e) => setProfileData({ ...profileData, companyName: e.target.value })} className="w-full border border-gray-200 rounded-xl py-3 px-4 text-sm focus:outline-none focus:ring-4 focus:ring-teal-600/10 focus:border-teal-600 bg-gray-50/50 transition-all" />
-                        </div>
-                        <div>
-                          <label className="block text-sm font-bold text-gray-700 mb-2">Industry</label>
-                          <input type="text" value={profileData.industry} onChange={(e) => setProfileData({ ...profileData, industry: e.target.value })} className="w-full border border-gray-200 rounded-xl py-3 px-4 text-sm focus:outline-none focus:ring-4 focus:ring-teal-600/10 focus:border-teal-600 bg-gray-50/50 transition-all" />
-                        </div>
-                        <div>
-                          <label className="block text-sm font-bold text-gray-700 mb-2">Website</label>
-                          <input type="text" value={profileData.website} onChange={(e) => setProfileData({ ...profileData, website: e.target.value })} className="w-full border border-gray-200 rounded-xl py-3 px-4 text-sm focus:outline-none focus:ring-4 focus:ring-teal-600/10 focus:border-teal-600 bg-gray-50/50 transition-all" />
-                        </div>
-                        <div>
-                          <label className="block text-sm font-bold text-gray-700 mb-2">Company Size</label>
-                          <select value={profileData.size} onChange={(e) => setProfileData({ ...profileData, size: e.target.value })} className="w-full border border-gray-200 rounded-xl py-3 px-4 text-sm focus:outline-none focus:ring-4 focus:ring-teal-600/10 focus:border-teal-600 bg-gray-50/50 transition-all">
-                            <option>1-10 Employees</option>
-                            <option>11-50 Employees</option>
-                            <option>50-200 Employees</option>
-                            <option>201-500 Employees</option>
-                            <option>500+ Employees</option>
-                          </select>
-                        </div>
-                      </div>
-
-                      <div>
-                        <label className="block text-sm font-bold text-gray-700 mb-2">Investment Mandate</label>
-                        <textarea rows="4" value={profileData.mandate} onChange={(e) => setProfileData({ ...profileData, mandate: e.target.value })} className="w-full border border-gray-200 rounded-xl py-3 px-4 text-sm focus:outline-none focus:ring-4 focus:ring-teal-600/10 focus:border-teal-600 bg-gray-50/50 transition-all resize-none"></textarea>
-                      </div>
-                    </div>
-
-                    <div className="p-6 flex justify-end gap-3 bg-gray-50 rounded-b-2xl border-t border-gray-100">
-                      <button
-                        onClick={() => setIsEditingProfile(false)}
-                        className="py-2.5 px-6 bg-white hover:bg-gray-100 text-gray-700 text-sm font-bold rounded-xl border border-gray-200 transition-colors shadow-sm"
-                      >
-                        Cancel
-                      </button>
-                      <button
-                        onClick={() => setIsEditingProfile(false)}
-                        className="py-2.5 px-6 bg-[#008f70] hover:bg-[#007058] text-white text-sm font-bold rounded-xl transition-colors shadow-sm shadow-teal-600/20"
-                      >
-                        Save Changes
-                      </button>
-                    </div>
                   </div>
                 </div>
               )}
@@ -1008,13 +1286,12 @@ export default function ProfilePage() {
                       router.push(`/dms/deal?projectId=${pid}&projectName=${encodeURIComponent(workspace.name)}`);
                     }}
                     key={index}
-                    className={`block h-56 bg-white rounded-2xl border p-5 relative flex flex-col justify-between transition-all duration-300 group cursor-pointer ${
-                      hasPendingProposal
-                        ? 'border-[#00c875] ring-2 ring-[#008f70]/20 shadow-[0_4px_20px_-4px_rgba(0,143,112,0.18)] hover:-translate-y-1'
-                        : isActive
+                    className={`block h-56 bg-white rounded-2xl border p-5 relative flex flex-col justify-between transition-all duration-300 group cursor-pointer ${hasPendingProposal
+                      ? 'border-[#00c875] ring-2 ring-[#008f70]/20 shadow-[0_4px_20px_-4px_rgba(0,143,112,0.18)] hover:-translate-y-1'
+                      : isActive
                         ? 'border-gray-200 hover:border-teal-400/80 hover:shadow-[0_8px_24px_-4px_rgba(0,143,112,0.12)] hover:-translate-y-1 shadow-[0_2px_12px_-4px_rgba(0,0,0,0.04)]'
                         : 'border-gray-200 hover:shadow-md'
-                    }`}
+                      }`}
                   >
                     {/* Top Row: Left Top (Shield Icon & Workspace Name below it) | Right Top (Proposal Notification & Menu) */}
                     <div className="flex items-start justify-between gap-3">
@@ -1023,7 +1300,7 @@ export default function ProfilePage() {
                         <div className="w-14 h-14 rounded-2xl bg-teal-50 border border-teal-100/60 flex items-center justify-center text-teal-600 shadow-sm group-hover:bg-teal-100/50 group-hover:scale-105 transition-all duration-300 relative">
                           <FaShieldAlt className="text-[26px] text-teal-600 drop-shadow-sm" />
                         </div>
-                        <h3 
+                        <h3
                           className="font-bold text-slate-800 text-[16px] tracking-tight leading-snug line-clamp-2 mt-2.5 group-hover:text-teal-700 transition-colors"
                           title={workspace.name}
                         >
@@ -1034,7 +1311,7 @@ export default function ProfilePage() {
                       {/* Right Top: Proposal Notification & Options */}
                       <div className="flex items-center gap-1.5 shrink-0">
                         {hasPendingProposal && (
-                          <div 
+                          <div
                             className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold shadow-2xs animate-pulse"
                             title={`${workspace.pendingProposalsCount} deal proposal${workspace.pendingProposalsCount > 1 ? 's' : ''} awaiting review`}
                           >
@@ -1092,16 +1369,14 @@ export default function ProfilePage() {
                         {/* Right: Deal : status of project (only status word highlighted in badge) */}
                         <div className="flex items-center gap-1.5 text-xs text-slate-500 font-medium">
                           <span>Deal :</span>
-                          <span className={`inline-flex items-center gap-1.5 px-2 py-0.5 text-xs font-semibold rounded-md border ${
-                            isActive
-                              ? 'bg-[#e6fbf2] text-[#00c875] border-[#00c875]/30'
-                              : isRejected
+                          <span className={`inline-flex items-center gap-1.5 px-2 py-0.5 text-xs font-semibold rounded-md border ${isActive
+                            ? 'bg-[#e6fbf2] text-[#00c875] border-[#00c875]/30'
+                            : isRejected
                               ? 'bg-red-50 text-red-600 border-red-200/50'
                               : 'bg-orange-50 text-orange-600 border-orange-200/50'
-                          }`}>
-                            <span className={`w-1.5 h-1.5 rounded-full ${
-                              isActive ? 'bg-[#00c875]' : isRejected ? 'bg-red-500' : 'bg-orange-500'
-                            }`}></span>
+                            }`}>
+                            <span className={`w-1.5 h-1.5 rounded-full ${isActive ? 'bg-[#00c875]' : isRejected ? 'bg-red-500' : 'bg-orange-500'
+                              }`}></span>
                             {workspace.status ? (workspace.status.charAt(0).toUpperCase() + workspace.status.slice(1).toLowerCase()) : 'Active'}
                           </span>
                         </div>
