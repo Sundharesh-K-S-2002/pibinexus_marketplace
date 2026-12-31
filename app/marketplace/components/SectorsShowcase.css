@@ -1,0 +1,634 @@
+@font-face {
+  font-family: "PiBi Sector Sans";
+  src: url("/fonts/pibi-sector-sans-400.woff") format("woff");
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "PiBi Sector Sans";
+  src: url("/fonts/pibi-sector-sans-700.woff") format("woff");
+  font-weight: 700;
+  font-display: swap;
+}
+
+/* SIL Open Font License 1.1 - DM Sans ("PiBi Sector Sans") */
+
+.pibi-sectors-host {
+  display: block;
+  min-width: 0;
+  width: 100%;
+  isolation: isolate;
+  container: sectors / inline-size;
+  font: 400 16px/1.5 "PiBi Sector Sans", Arial, sans-serif;
+  --blue: #269ab4;
+  --card-blue: linear-gradient(135deg, #2074b1 0%, #227eb3 50%, #238ab2 100%);
+  --ink: #101e28;
+  scroll-margin-top: 64px;
+}
+
+.pibi-sectors-host *,
+.pibi-sectors-host *::before,
+.pibi-sectors-host *::after {
+  box-sizing: border-box;
+}
+
+.pibi-sectors-host h2,
+.pibi-sectors-host h3,
+.pibi-sectors-host p,
+.pibi-sectors-host dd,
+.pibi-sectors-host dl {
+  margin: 0;
+}
+
+.pibi-sectors-host button {
+  background: none;
+  border: 0;
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.pibi-sectors-host button:focus-visible {
+  outline: 3px solid #43dbef;
+  outline-offset: 4px;
+}
+
+.pibi-sectors-host svg {
+  display: block;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  flex: none;
+}
+
+.pibi-sectors-host .sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.pibi-sectors-host .section {
+  --gap: clamp(16px, 1.55cqw, 24px);
+  --pad: clamp(22px, 2.05cqw, 32px);
+  --height: clamp(360px, 31.3cqw, 442px);
+  --buttonSize: 45px;
+  --tile: clamp(36px, 3.15cqw, 44px);
+  --buttonOffset: clamp(12px, 1.5cqw, 26px);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: #233945;
+  color: white;
+  padding: clamp(25px, 2.3cqw, 39px) 0 clamp(38px, 3.5cqw, 56px);
+}
+
+.pibi-sectors-host .photos,
+.pibi-sectors-host .photos::after {
+  position: absolute;
+  inset: 0;
+}
+
+.pibi-sectors-host .photos {
+  overflow: hidden;
+  z-index: -1;
+  container-type: size;
+  pointer-events: none;
+}
+
+.pibi-sectors-host .photos::after {
+  content: "";
+  background: linear-gradient(
+    180deg,
+    rgba(5, 20, 31, 0.46),
+    rgba(4, 19, 32, 0.31) 31%,
+    rgba(6, 20, 32, 0.24) 67%,
+    rgba(7, 19, 33, 0.34)
+  );
+}
+
+.pibi-sectors-host .photos img {
+  position: absolute;
+  opacity: 0;
+  display: block;
+  top: 50%;
+  left: var(--point);
+  width: max(101cqw, 246cqh);
+  max-width: none;
+  height: auto;
+  transform: translate(calc(-1 * var(--point)), var(--crop));
+}
+
+.pibi-sectors-host .photos img.room {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  transform: none;
+}
+
+.pibi-sectors-host .photos img.on {
+  opacity: 1;
+}
+
+.pibi-sectors-host .ready .photos img {
+  transition: opacity 0.54s ease;
+}
+
+.pibi-sectors-host h2 {
+  font-size: clamp(32px, 2.98cqw, 44px);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.048em;
+  text-align: center;
+  text-shadow: 0 3px 20px #081a2d73;
+  margin-bottom: clamp(23px, 2.15cqw, 35px);
+}
+
+.pibi-sectors-host .carousel {
+  width: min(
+    1030px,
+    72cqw,
+    calc(100% - 2 * (var(--buttonSize) + var(--buttonOffset) + 16px))
+  );
+  margin: auto;
+  position: relative;
+}
+
+.pibi-sectors-host .window {
+  overflow: clip;
+  overflow-clip-margin: 10px;
+  touch-action: pan-y pinch-zoom;
+}
+
+.pibi-sectors-host .track {
+  display: grid;
+  grid-template-columns: 100%;
+  margin: auto;
+  width: calc((100% - 2 * var(--gap)) / 3);
+}
+
+.pibi-sectors-host .card {
+  min-width: 0;
+  position: relative;
+  grid-column: 1;
+  grid-row: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-height: var(--height);
+  padding: calc(1.12 * var(--pad)) var(--pad);
+  background: #fff;
+  border: 1px solid #fff;
+  border-radius: 3px;
+  color: var(--ink);
+  box-shadow: 0 10px 22px -14px #06182f4a;
+  transform: translateX(calc(var(--pos) * (100% + var(--gap))));
+  cursor: pointer;
+}
+
+.pibi-sectors-host .ready .card {
+  transition: transform 0.52s cubic-bezier(0.22, 0.76, 0.23, 1), opacity 0.32s ease;
+}
+
+.pibi-sectors-host .card.outside {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.pibi-sectors-host .card.selected {
+  cursor: default;
+}
+
+.pibi-sectors-host .card.highlight {
+  background: var(--card-blue);
+  border-color: #ffffff40;
+  color: #fff;
+}
+
+.pibi-sectors-host .label {
+  display: flex;
+  align-items: center;
+  gap: clamp(11px, 1.1cqw, 17px);
+  width: 100%;
+}
+
+.pibi-sectors-host .tile {
+  width: var(--tile, 43px);
+  height: var(--tile, 43px);
+  display: grid;
+  place-items: center;
+  flex: none;
+  background: linear-gradient(124deg, #1b73ae, var(--blue) 63%, #25b5b1);
+  color: white;
+  border-radius: 6px;
+}
+
+.pibi-sectors-host .card.highlight .tile {
+  background: #ffffff21;
+  box-shadow: inset 0 0 0 1px #ffffff52;
+}
+
+.pibi-sectors-host .tile svg {
+  width: 53%;
+  height: 53%;
+}
+
+.pibi-sectors-host h3 {
+  font-size: clamp(17px, 1.45cqw, 21px);
+  line-height: 1.16;
+  font-weight: 700;
+  letter-spacing: -0.033em;
+  overflow-wrap: break-word;
+  min-width: 0;
+}
+
+.pibi-sectors-host .line {
+  height: 1px;
+  width: 34px;
+  background: currentColor;
+  opacity: 0.34;
+  margin: clamp(15px, 1.35cqw, 21px) 0;
+}
+
+.pibi-sectors-host .highlight .line {
+  opacity: 0.5;
+}
+
+.pibi-sectors-host .card p {
+  font-size: clamp(14px, 1.115cqw, 16px);
+  letter-spacing: -0.009em;
+  line-height: 1.57;
+  color: #3f4e5a;
+  margin-bottom: 26px;
+  text-wrap: pretty;
+}
+
+.pibi-sectors-host .highlight p {
+  color: white;
+  text-shadow: 0 1px 3px #0927474d;
+}
+
+.pibi-sectors-host .more {
+  margin-top: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.2;
+  min-height: 41px;
+  padding: 10px 19px;
+  border-radius: 4px;
+  color: #fff;
+  background: var(--card-blue);
+  letter-spacing: -0.01em;
+  transition: box-shadow 0.2s, transform 0.2s;
+}
+
+.pibi-sectors-host .highlight .more {
+  background: #fff;
+  color: #156596;
+}
+
+.pibi-sectors-host .more svg {
+  width: 14px;
+  height: 14px;
+  transform: rotate(-45deg);
+  stroke-width: 2;
+}
+
+.pibi-sectors-host .arrow,
+.pibi-sectors-host .close {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  width: var(--buttonSize, 43px);
+  height: var(--buttonSize, 43px);
+  transition: background-color 0.2s, border-color 0.2s;
+}
+
+.pibi-sectors-host .arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 2;
+  background: #263c4a40;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid #ffffffa6;
+  box-shadow: 0 2px 11px #08232a10;
+}
+
+.pibi-sectors-host .arrow svg {
+  width: 47%;
+  height: 47%;
+}
+
+.pibi-sectors-host .back {
+  right: calc(100% + var(--buttonOffset));
+}
+
+.pibi-sectors-host .back svg {
+  transform: rotate(180deg);
+}
+
+.pibi-sectors-host .forward {
+  left: calc(100% + var(--buttonOffset));
+}
+
+@media (hover: hover) {
+  .pibi-sectors-host .arrow:hover,
+  .pibi-sectors-host .close:hover {
+    background: var(--blue);
+    border-color: var(--blue);
+    color: #fff;
+  }
+
+  .pibi-sectors-host .more:hover {
+    box-shadow: 0 5px 15px #02648546;
+    transform: translateY(-2px);
+  }
+}
+
+.pibi-sectors-host .arrow:active {
+  background: var(--blue);
+}
+
+.pibi-sectors-host dialog {
+  border: 0;
+  border-radius: 12px;
+  width: min(500px, 92vw);
+  max-width: 100vw;
+  max-height: 88dvh;
+  padding: 0;
+  margin: auto;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  overscroll-behavior: contain;
+  box-shadow: 0 24px 96px #02122070;
+}
+
+.pibi-sectors-host dialog::backdrop {
+  background: #041a2ab3;
+  backdrop-filter: blur(4px);
+}
+
+.pibi-sectors-host .inner {
+  padding: clamp(24px, 3.2vw, 42px);
+  border-top: 4px solid var(--blue);
+}
+
+.pibi-sectors-host .top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.pibi-sectors-host .close {
+  background: #eaf3f6;
+  flex: none;
+}
+
+.pibi-sectors-host .close svg {
+  width: 23px;
+  height: 23px;
+  transform: rotate(45deg);
+}
+
+.pibi-sectors-host .close:focus-visible {
+  outline-color: var(--blue);
+}
+
+.pibi-sectors-host dialog h3 {
+  font-size: clamp(26px, 4vw, 35px);
+  letter-spacing: -0.04em;
+  margin: 18px 0 22px;
+}
+
+.pibi-sectors-host dl > div {
+  border-top: 1px solid #dde5ea;
+  padding-top: 14px;
+}
+
+.pibi-sectors-host dl > div + div {
+  margin-top: 14px;
+}
+
+.pibi-sectors-host dt {
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  font-size: 17px;
+}
+
+.pibi-sectors-host dd {
+  font-size: 16px;
+  color: #3e5160;
+  margin-top: 4px;
+}
+
+@container sectors (max-width: 1170px) {
+  .pibi-sectors-host .carousel {
+    width: min(
+      915px,
+      calc(100% - 2 * (var(--buttonSize) + var(--buttonOffset) + 16px))
+    );
+  }
+
+  .pibi-sectors-host .section {
+    --pad: clamp(17px, 2cqw, 23px);
+    --buttonSize: 40px;
+    --gap: 14px;
+    --height: 365px;
+  }
+
+  .pibi-sectors-host .label {
+    gap: 10px;
+  }
+
+  .pibi-sectors-host h3 {
+    font-size: clamp(16px, 1.7cqw, 18px);
+  }
+}
+
+@media (max-height: 545px) and (min-width: 790px) {
+  .pibi-sectors-host .section {
+    --height: clamp(326px, 77vh, 374px);
+    --tile: 34px;
+    --buttonSize: 37px;
+    --pad: 23px;
+    --gap: 18px;
+    --buttonOffset: 16px;
+    padding: 9px 0 33px;
+  }
+
+  .pibi-sectors-host .carousel {
+    width: min(815px, calc(100% - 138px));
+  }
+
+  .pibi-sectors-host h2 {
+    font-size: 33px;
+    margin-bottom: 22px;
+  }
+
+  .pibi-sectors-host h3 {
+    font-size: 16px;
+  }
+
+  .pibi-sectors-host .card p {
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  .pibi-sectors-host .label {
+    gap: 11px;
+  }
+
+  .pibi-sectors-host .line {
+    margin: 14px 0;
+    width: 28px;
+  }
+
+  .pibi-sectors-host .more {
+    font-size: 13px;
+    min-height: 35px;
+    padding: 8px 15px;
+  }
+}
+
+@container sectors (min-width: 790px) and (max-width: 920px) {
+  .pibi-sectors-host .section {
+    --pad: 15px;
+    --gap: 11px;
+    --tile: 32px;
+    --buttonOffset: 8px;
+    --buttonSize: 36px;
+  }
+
+  .pibi-sectors-host .label {
+    gap: 8px;
+  }
+
+  .pibi-sectors-host .carousel {
+    width: calc(100% - 110px);
+  }
+
+  .pibi-sectors-host h3 {
+    font-size: 15.5px;
+  }
+}
+
+@container sectors (max-width: 789.99px) {
+  .pibi-sectors-host .section {
+    --height: 335px;
+    --pad: clamp(19px, 5.5cqw, 27px);
+    --buttonSize: 40px;
+    --buttonOffset: 9px;
+    --tile: 39px;
+    --gap: 16px;
+    padding: 30px 0 36px;
+  }
+
+  .pibi-sectors-host .carousel {
+    width: min(365px, calc(100% - 118px));
+  }
+
+  .pibi-sectors-host .track {
+    width: 100%;
+  }
+
+  .pibi-sectors-host h2 {
+    font-size: clamp(25px, 6.7cqw, 33px);
+    margin-bottom: 24px;
+  }
+
+  .pibi-sectors-host .card {
+    min-height: var(--height);
+  }
+
+  .pibi-sectors-host .card p {
+    font-size: 15px;
+  }
+
+  .pibi-sectors-host h3 {
+    font-size: 18px;
+  }
+
+  .pibi-sectors-host .line {
+    margin: 16px 0;
+  }
+
+  .pibi-sectors-host .more {
+    min-height: 43px;
+  }
+}
+
+@container sectors (max-width: 485px) {
+  .pibi-sectors-host .section {
+    --buttonSize: 38px;
+    --buttonOffset: 7px;
+    --pad: 19px;
+    --tile: 34px;
+  }
+
+  .pibi-sectors-host .carousel {
+    width: calc(100% - 102px);
+  }
+
+  .pibi-sectors-host .label {
+    gap: 10px;
+  }
+
+  .pibi-sectors-host h3 {
+    font-size: 17px;
+  }
+
+  .pibi-sectors-host .card p {
+    font-size: 14.5px;
+  }
+
+  .pibi-sectors-host .arrow::before {
+    content: "";
+    position: absolute;
+    inset: -4px;
+  }
+}
+
+@container sectors (max-width: 360px) {
+  .pibi-sectors-host .section {
+    --buttonOffset: 5px;
+    --buttonSize: 33px;
+    --pad: 16px;
+    --tile: 31px;
+  }
+
+  .pibi-sectors-host .carousel {
+    width: calc(100% - 86px);
+  }
+
+  .pibi-sectors-host .label {
+    gap: 8px;
+  }
+
+  .pibi-sectors-host h3 {
+    font-size: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pibi-sectors-host *,
+  .pibi-sectors-host *::before,
+  .pibi-sectors-host *::after {
+    transition: none !important;
+  }
+}

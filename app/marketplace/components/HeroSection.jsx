@@ -3,8 +3,7 @@
 import { useEffect, useState } from "react";
 import { ROLES } from "../data/marketplaceData";
 
-const HERO_BG =
-  'url("/assets/domora_hero_bg.jpg"), url("https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1800&q=85")';
+const HERO_BG = 'url("/assets/hero_skyline_v3.jpg")';
 
 export function HeroSection({ onShowToast }) {
   const [roleIndex, setRoleIndex] = useState(0);
@@ -39,16 +38,17 @@ export function HeroSection({ onShowToast }) {
       >
         <div
           aria-hidden="true"
-          className="absolute inset-0 z-0 bg-cover bg-center transition-transform duration-700 ease-out"
-          style={{ backgroundImage: HERO_BG }}
+          className="sm:hidden absolute inset-0 z-0 bg-[length:100%_auto] bg-bottom bg-no-repeat transition-transform duration-700 ease-out"
+          style={{ backgroundImage: 'url("/assets/hero_skyline_mobile.jpg")' }}
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-[1] bg-[linear-gradient(180deg,#ffffff_0%,#ffffff_45%,rgba(255,255,255,0.75)_62%,rgba(255,255,255,0)_78%)] sm:bg-[linear-gradient(180deg,#ffffff_0%,#ffffff_42%,rgba(255,255,255,0.75)_60%,rgba(255,255,255,0)_78%)]"
+          className="hidden sm:block absolute inset-0 z-0 bg-[length:100%_auto] bg-bottom bg-no-repeat transition-transform duration-700 ease-out"
+          style={{ backgroundImage: HERO_BG }}
         />
 
         {/* Center Headline & CTA */}
-        <div className="relative z-[3] flex flex-1 flex-col items-center justify-start pt-4 pb-[150px] sm:justify-center sm:pt-0 sm:pb-[clamp(48px,8vh,96px)] text-center">
+        <div className="relative z-[3] flex flex-1 flex-col items-center justify-start pt-4 pb-[150px] sm:justify-center sm:pt-0 sm:pl-[clamp(48px,7.5vw,120px)] sm:pb-[clamp(90px,14vh,170px)] text-center">
           <h1 className="flex flex-col items-center justify-center gap-y-1 sm:inline-flex sm:flex-row sm:flex-wrap sm:items-baseline sm:gap-x-[0.28em] font-display text-[40px] leading-[1.12] sm:text-[clamp(36px,5.2vw,72px)] sm:leading-[1.1] font-bold tracking-[-0.03em] text-[#101415] select-none">
             <span className="text-[#101415]">Connect With</span>
             <span

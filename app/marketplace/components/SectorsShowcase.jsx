@@ -1,392 +1,663 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
-import { SECTORS_DATA } from "../data/marketplaceData";
+import { useEffect, useId, useRef, useState } from "react";
+import "./SectorsShowcase.css";
 
-function SectorIcon({ iconKey }) {
-  const paths = {
-    health: (
-      <>
-        <path d="M12 6v12M6 12h12" />
-        <rect x="3" y="3" width="18" height="18" rx="4" />
-      </>
-    ),
-    factory: <path d="M2 20h20M4 20V10l6 4V10l6 4V4h4v16" />,
-    cpu: (
-      <>
-        <rect x="6" y="6" width="12" height="12" rx="2" />
-        <path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4" />
-      </>
-    ),
-    finance: (
-      <>
-        <circle cx="12" cy="12" r="9" />
-        <path d="M12 7v10M9.5 9.5a2.5 2.5 0 0 1 5 0c0 1.5-2.5 2-2.5 3.5" />
-      </>
-    ),
-    building: <path d="M3 21h18M5 21V7l8-4v18M19 21V11l-6-4" />,
-    leaf: (
-      <>
-        <path d="M11 20A7 7 0 0 1 4 13C4 6 12 3 20 3c0 8-3 17-9 17z" />
-        <path d="M4 20l6-6" />
-      </>
-    ),
-    truck: (
-      <>
-        <rect x="1" y="4" width="14" height="12" rx="2" />
-        <path d="M15 8h4l4 4v4h-8V8z" />
-        <circle cx="6" cy="18" r="2" />
-        <circle cx="19" cy="18" r="2" />
-      </>
-    ),
-    cart: (
-      <>
-        <circle cx="9" cy="20" r="1.5" />
-        <circle cx="18" cy="20" r="1.5" />
-        <path d="M2 3h3l2.5 12h11l2.5-8H6" />
-      </>
-    ),
-    shield: (
-      <>
-        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-        <path d="m9 12 2 2 4-4" />
-      </>
-    ),
-    pill: (
-      <>
-        <path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7z" />
-        <path d="m8.5 8.5 7 7" />
-      </>
-    ),
-    bag: (
-      <>
-        <path d="M6 7h12l1 13H5L6 7z" />
-        <path d="M9 7V5a3 3 0 0 1 6 0v2" />
-      </>
-    ),
-    hotel: (
-      <>
-        <path d="M3 21V7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v14" />
-        <path d="M3 14h18M7 10h2M15 10h2" />
-      </>
-    ),
-    hammer: (
-      <>
-        <path d="M14 4l6 6-2 2-6-6 2-2z" />
-        <path d="M12 8L4 16l4 4 8-8" />
-      </>
-    ),
-    radio: (
-      <>
-        <circle cx="12" cy="12" r="2" />
-        <path d="M16.2 7.8a6 6 0 0 1 0 8.4M7.8 16.2a6 6 0 0 1 0-8.4M19.1 4.9a10 10 0 0 1 0 14.2M4.9 19.1a10 10 0 0 1 0-14.2" />
-      </>
-    ),
-    car: (
-      <>
-        <path d="M5 17h14v-5l-2-5H7l-2 5v5z" />
-        <circle cx="7.5" cy="17" r="1.5" />
-        <circle cx="16.5" cy="17" r="1.5" />
-      </>
-    ),
-    plane: <path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z" />,
-    sprout: (
-      <>
-        <path d="M7 20h10M12 20V10" />
-        <path d="M12 10c0-4 3-7 7-7 0 4-3 7-7 7z" />
-        <path d="M12 13c0-4-3-7-7-7 0 4 3 7 7 7z" />
-      </>
-    ),
-    utensils: <path d="M4 3v7a3 3 0 0 0 6 0V3M7 3v18M17 3v18M14 3c0 4 3 6 3 6" />,
-    grad: (
-      <>
-        <path d="M2 10l10-5 10 5-10 5-10-5z" />
-        <path d="M6 12v5c3 3 9 3 12 0v-5" />
-      </>
-    ),
-    bank: <path d="M3 10h18M5 10v8M10 10v8M14 10v8M19 10v8M2 20h20M12 3l10 5H2l10-5z" />,
-    chart: (
-      <>
-        <polyline points="23 6 13.5 15.5 8.5 10.5 1 18" />
-        <polyline points="17 6 23 6 23 12" />
-      </>
-    ),
-    tv: (
-      <>
-        <rect x="2" y="5" width="20" height="14" rx="2" />
-        <path d="M8 21h8" />
-      </>
-    ),
-    film: (
-      <>
-        <rect x="2" y="4" width="20" height="16" rx="2" />
-        <path d="M7 4v16M17 4v16M2 12h20" />
-      </>
-    ),
-    flask: <path d="M9 3h6M10 3v5l-5 9a2 2 0 0 0 1.7 3h10.6A2 2 0 0 0 19 17l-5-9V3" />,
-    flame: <path d="M12 2c3 4 6 7 6 11a6 6 0 1 1-12 0c0-3 2-6 4-8 0 2 1 3 2 3 0-2 0-4 0-6z" />,
-    gem: <polygon points="6 3 18 3 22 9 12 21 2 9 6 3" />,
-    bot: (
-      <>
-        <rect x="4" y="8" width="16" height="12" rx="3" />
-        <path d="M12 2v6M9 14h.01M15 14h.01" />
-      </>
-    ),
-    server: (
-      <>
-        <rect x="3" y="4" width="18" height="6" rx="2" />
-        <rect x="3" y="14" width="18" height="6" rx="2" />
-        <circle cx="7" cy="7" r="1" />
-        <circle cx="7" cy="17" r="1" />
-      </>
-    ),
-    cloud: (
-      <path d="M18.5 10.2a4.5 4.5 0 0 0-8.6-1.3A3.5 3.5 0 0 0 4 11.5a3.5 3.5 0 0 0 .3 1.4A3.8 3.8 0 0 0 6.5 19h11.3a4.2 4.2 0 0 0 .7-8.8z" />
-    ),
-    brain: (
-      <>
-        <circle cx="12" cy="12" r="8" />
-        <path d="M12 4v16M8 9c2 0 2 6 0 6M16 9c-2 0-2 6 0 6" />
-      </>
-    ),
-    briefcase: (
-      <>
-        <rect x="2" y="7" width="20" height="14" rx="2" />
-        <path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2" />
-      </>
-    ),
-  };
+const SECTORS = [
+  {
+    name: "Technology",
+    icon: "tech",
+    description:
+      "Discover scalable tech platforms, enterprise software leaders, and IP-rich engineering teams open to strategic buyouts and investments.",
+    focus: [
+      [
+        "Technology platforms",
+        "Cloud services and developer tools that support growing applications.",
+      ],
+      [
+        "Enterprise software",
+        "Products that help companies manage customers, finances, and operations.",
+      ],
+      [
+        "Engineering teams",
+        "Specialists with proprietary software, patents, or product expertise.",
+      ],
+    ],
+  },
+  {
+    name: "FinTech",
+    icon: "finance",
+    description:
+      "Partner with regulated payment processors, digital banking pioneers, and wealth-tech platforms scaling across global markets.",
+    focus: [
+      [
+        "Payment processing",
+        "Companies that help merchants accept payments, reconcile transactions, and settle funds.",
+      ],
+      [
+        "Digital banking",
+        "Providers of account management, customer onboarding, and banking infrastructure.",
+      ],
+      [
+        "Wealth technology",
+        "Platforms that help advisers manage portfolios and report performance to clients.",
+      ],
+    ],
+  },
+  {
+    name: "Real Estate",
+    icon: "buildings",
+    description:
+      "Access institutional commercial portfolios, logistics parks, and mixed-use developments curated for private equity and family offices.",
+    focus: [
+      [
+        "Commercial portfolios",
+        "Office and retail properties with established tenants and lease agreements.",
+      ],
+      [
+        "Logistics parks",
+        "Warehouses and distribution facilities connected to major transport routes.",
+      ],
+      [
+        "Mixed-use developments",
+        "Projects that combine homes, offices, retail, and public spaces.",
+      ],
+    ],
+  },
+  {
+    name: "Renewable Energy",
+    icon: "sun",
+    description:
+      "Invest in utility-scale solar, wind assets, and clean power developers accelerating the global energy transition.",
+    focus: [
+      [
+        "Utility-scale solar",
+        "Large photovoltaic installations and developers building grid-connected plants.",
+      ],
+      [
+        "Wind power",
+        "Wind farms and operators responsible for maintaining their turbines.",
+      ],
+      [
+        "Project development",
+        "Teams that secure land, permits, grid connections, and power purchase agreements.",
+      ],
+    ],
+  },
+  {
+    name: "Logistics",
+    icon: "truck",
+    description:
+      "Acquire 3PL freight networks, cold-chain fleets, and smart warehousing operators powering cross-border commerce.",
+    focus: [
+      [
+        "Third-party logistics",
+        "Freight forwarders and carriers that manage shipments across transport modes.",
+      ],
+      [
+        "Cold chain",
+        "Operators of refrigerated facilities and fleets for temperature-sensitive goods.",
+      ],
+      [
+        "Smart warehouses",
+        "Fulfilment businesses that use inventory software and automated sorting systems.",
+      ],
+    ],
+  },
+  {
+    name: "CleanTech",
+    icon: "leaf",
+    description:
+      "Back carbon-capture innovators, battery recycling leaders, and grid-optimization technologies.",
+    focus: [
+      [
+        "Carbon capture",
+        "Companies that separate carbon dioxide from industrial emissions for storage or reuse.",
+      ],
+      [
+        "Battery recycling",
+        "Processors that recover lithium, nickel, and other materials from used batteries.",
+      ],
+      [
+        "Grid optimization",
+        "Software providers that help utilities forecast demand and manage power storage.",
+      ],
+    ],
+  },
+  {
+    name: "Robotics",
+    icon: "robot",
+    description:
+      "Partner with autonomous warehouse robotics, surgical automation, and industrial AI hardware builders.",
+    focus: [
+      [
+        "Warehouse robotics",
+        "Mobile robots and picking systems that move goods through warehouses.",
+      ],
+      [
+        "Surgical automation",
+        "Robotic instruments and controls that assist surgeons during procedures.",
+      ],
+      [
+        "Industrial AI hardware",
+        "Machine vision cameras, sensors, and processors used in automated inspection.",
+      ],
+    ],
+  },
+  {
+    name: "Semiconductors",
+    icon: "chip",
+    description:
+      "Acquire specialized chip design houses, wafer testing labs, and precision silicon supply-chain firms.",
+    focus: [
+      [
+        "Chip design",
+        "Engineering firms developing custom processors and reusable circuit components.",
+      ],
+      [
+        "Wafer testing",
+        "Labs that check the electrical performance of individual chips before packaging.",
+      ],
+      [
+        "Silicon supply chain",
+        "Specialists in silicon purification, wafer polishing, and precision fabrication tools.",
+      ],
+    ],
+  },
+  {
+    name: "Transportation",
+    icon: "car",
+    description:
+      "Invest in commercial transit fleets, maritime shipping operators, and smart mobility networks.",
+    focus: [
+      [
+        "Commercial transit",
+        "Operators of commercial fleets, commuter routes, and intercity services.",
+      ],
+      [
+        "Maritime shipping",
+        "Shipping lines and vessel operators that connect ports and regional trade routes.",
+      ],
+      [
+        "Smart mobility",
+        "Platforms for route planning, fleet management, and integrated ticketing.",
+      ],
+    ],
+  },
+  {
+    name: "Infrastructure",
+    icon: "civic",
+    description:
+      "Partner on public-private utility projects, smart-grid upgrades, and essential civic assets.",
+    focus: [
+      [
+        "Utility partnerships",
+        "Projects that bring public agencies and private operators together to deliver water or energy services.",
+      ],
+      [
+        "Smart grids",
+        "Metering, monitoring, and automation systems for electricity distribution networks.",
+      ],
+      [
+        "Civic assets",
+        "Teams that develop and maintain transport hubs, public buildings, and other shared facilities.",
+      ],
+    ],
+  },
+  {
+    name: "Defense",
+    icon: "shield",
+    description:
+      "Connect with mission-critical defense contractors, autonomous systems, and aerospace security suppliers.",
+    focus: [
+      [
+        "Contractors",
+        "Suppliers that support government procurement, logistics, and equipment maintenance.",
+      ],
+      [
+        "Autonomous systems",
+        "Companies providing remote inspection and monitoring services for industrial sites.",
+      ],
+      [
+        "Aerospace security",
+        "Specialists in aircraft component traceability, inspection, and quality assurance.",
+      ],
+    ],
+  },
+];
 
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className="h-[22px] w-[22px]"
-    >
-      {paths[iconKey] ?? paths.building}
-    </svg>
-  );
+const SCENES = [
+  [0, 0],
+  [0, 1],
+  [1, 0],
+  [1, 1],
+  [2, 0],
+  [2, 1],
+  [3, 0],
+  [3, 1],
+  [4, 0],
+  [5, 0],
+  [4, 1],
+];
+
+const ART = [
+  "/assets/sectors/sector-0.webp",
+  "/assets/sectors/sector-1.webp",
+  "/assets/sectors/sector-2.webp",
+  "/assets/sectors/sector-3.webp",
+  "/assets/sectors/sector-4.webp",
+  "/assets/sectors/sector-5.webp",
+];
+
+const OPENING_SECTOR = "Infrastructure";
+const TOTAL = SECTORS.length;
+const INITIAL_ACTIVE = SECTORS.findIndex((s) => s.name === OPENING_SECTOR);
+
+function cyclic(i) {
+  return ((i % TOTAL) + TOTAL) % TOTAL;
 }
 
-function mod(n, m) {
-  return ((n % m) + m) % m;
+function SectorIcon({ name }) {
+  switch (name) {
+    case "tech":
+      return (
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="2" y="3" width="20" height="14" rx="2" />
+          <path d="M8 21h8m-4-4v4m-3-8-3-3 3-3m6 0 3 3-3 3" />
+        </svg>
+      );
+    case "finance":
+      return (
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="1.5" y="4.5" width="21" height="15" rx="2.5" />
+          <path d="M2 9h20M5.5 15h4M17.5 15h1" />
+        </svg>
+      );
+    case "buildings":
+      return (
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M1.5 21.5h21M4 21V5l10-3v19M14 9l6 2v10M8 9h2M8 13h2M8 17h2" />
+        </svg>
+      );
+    case "sun":
+      return (
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="5" />
+          <path d="M12 1.5v2M12 20.5v2M1.5 12h2M20.5 12h2M4.6 4.6 6 6M18 18l1.4 1.4M19.4 4.6 18 6M6 18l-1.4 1.4" />
+        </svg>
+      );
+    case "truck":
+      return (
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M3.5 17.5H2V5h12v12.5H8m6-9h4.5l3.5 4v5h-1.7m-6.3 0h2" />
+          <circle cx="6" cy="18" r="2.2" />
+          <circle cx="18.1" cy="18" r="2.2" />
+        </svg>
+      );
+    case "leaf":
+      return (
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M6.3 18.2C.7 11.8 6.4 5.8 12.8 5c3.6-.45 6.1-1.6 7.2-2.65 1.3 8.2.2 13.7-4.1 16.2-3.1 1.7-6.9 1.8-9.6-.35ZM3 22l11.4-11.5" />
+        </svg>
+      );
+    case "robot":
+      return (
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="3.5" y="6.5" width="17" height="13.8" rx="4" />
+          <path d="M12 6V3H9m-8 9v3m22-3v3m-14.6-3.9V13m7.2-1.9V13M10 16.6h4" />
+        </svg>
+      );
+    case "chip":
+      return (
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="4.5" y="4.5" width="15" height="15" rx="3" />
+          <rect x="8.5" y="8.5" width="7" height="7" rx="1" />
+          <path d="M8 1.5V4m4-2.5V4m4-2.5V4M8 20v2.5M12 20v2.5M16 20v2.5M1.5 8H4m-2.5 4H4m-2.5 4H4M20 8h2.5M20 12h2.5M20 16h2.5" />
+        </svg>
+      );
+    case "car":
+      return (
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="m4.5 10 1.7-4.3a1.7 1.7 0 0 1 1.6-1.1h8.4a1.7 1.7 0 0 1 1.6 1.1l1.7 4.3M3.5 17h17v-5.1a2 2 0 0 0-2-2h-13a2 2 0 0 0-2 2V17ZM5 17v2.5h2.5V17M16.5 17v2.5H19V17M6.4 13.5h1.5m8.2 0h1.5" />
+        </svg>
+      );
+    case "civic":
+      return (
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M2 21h20M5 21V7l8-4v18m0-13 6 3v10" />
+        </svg>
+      );
+    case "shield":
+      return (
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 2 3.8 5.4v6.1c0 5.1 3 8 8.2 10.5 5.2-2.5 8.2-5.4 8.2-10.5V5.4L12 2Z" />
+          <path d="m8.6 11.9 2.3 2.3 4.8-5.1" />
+        </svg>
+      );
+    case "move":
+      return (
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 12h16m-7-7 7 7-7 7" />
+        </svg>
+      );
+    case "plus":
+      return (
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 12h16M12 4v16" />
+        </svg>
+      );
+    default:
+      return null;
+  }
 }
 
 export function SectorsShowcase() {
-  const [centerIdx, setCenterIdx] = useState(1);
-  const [isSwapping, setIsSwapping] = useState(false);
-  const timerRef = useRef(null);
+  const topicId = useId();
+  const [active, setActive] = useState(INITIAL_ACTIVE);
+  const [highlighted, setHighlighted] = useState(INITIAL_ACTIVE);
+  const [isSingle, setIsSingle] = useState(false);
+  const [announcement, setAnnouncement] = useState("");
+  const [modalSector, setModalSector] = useState(null);
 
-  const leftSector = SECTORS_DATA[mod(centerIdx - 1, SECTORS_DATA.length)];
-  const centerSector = SECTORS_DATA[centerIdx];
-  const rightSector = SECTORS_DATA[mod(centerIdx + 1, SECTORS_DATA.length)];
-
-  const rotate = useCallback((direction) => {
-    setIsSwapping(true);
-    setTimeout(() => {
-      setCenterIdx((prev) =>
-        mod(prev + (direction === "next" ? 1 : -1), SECTORS_DATA.length)
-      );
-      setIsSwapping(false);
-    }, 200);
-  }, []);
-
-  const resetTimer = useCallback(() => {
-    if (timerRef.current) clearInterval(timerRef.current);
-    timerRef.current = setInterval(() => rotate("next"), 10000);
-  }, [rotate]);
+  const hostRef = useRef(null);
+  const sectionRef = useRef(null);
+  const dialogRef = useRef(null);
+  const closeBtnRef = useRef(null);
+  const nextBtnRef = useRef(null);
+  const moreBtnRefs = useRef([]);
+  const lastButtonRef = useRef(null);
+  const lastPointerRef = useRef(null);
+  const touchRef = useRef(null);
 
   useEffect(() => {
-    timerRef.current = setInterval(() => rotate("next"), 10000);
-    return () => {
-      if (timerRef.current) clearInterval(timerRef.current);
-    };
-  }, [rotate]);
+    const host = hostRef.current;
+    if (!host) return;
 
-  const cards = [
-    { sector: leftSector, featured: false, href: "#buy-side" },
-    { sector: centerSector, featured: true, href: "#capital" },
-    { sector: rightSector, featured: false, href: "#exits" },
-  ];
+    let raf2 = 0;
+    const raf1 = requestAnimationFrame(() => {
+      raf2 = requestAnimationFrame(() => {
+        sectionRef.current?.classList.add("ready");
+      });
+    });
+
+    const observer = new ResizeObserver(() => {
+      const nextSingle = host.clientWidth < 790;
+      setIsSingle((prev) => (prev !== nextSingle ? nextSingle : prev));
+    });
+    observer.observe(host);
+
+    return () => {
+      cancelAnimationFrame(raf1);
+      cancelAnimationFrame(raf2);
+      observer.disconnect();
+    };
+  }, []);
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!modalSector || !dialog || dialog.open) return;
+    dialog.showModal();
+    dialog.scrollTop = 0;
+    closeBtnRef.current?.focus({ preventScroll: true });
+  }, [modalSector]);
+
+  function select(index) {
+    const nextActive = cyclic(index);
+    setActive(nextActive);
+    setHighlighted(nextActive);
+    setAnnouncement(`${SECTORS[nextActive].name}, ${nextActive + 1} of ${TOTAL}`);
+  }
+
+  function openDetails(sector, trigger) {
+    lastButtonRef.current = trigger;
+    setModalSector(sector);
+  }
+
+  function handleDialogClose() {
+    const trigger = lastButtonRef.current;
+    const target = trigger?.closest("article")?.inert
+      ? nextBtnRef.current
+      : trigger;
+    setModalSector(null);
+    target?.focus({ preventScroll: true });
+  }
 
   return (
     <section
+      ref={hostRef}
       id="sectorsSection"
-      aria-label="Our Sectors"
-      className="flex w-full scroll-mt-16 flex-col items-center justify-start overflow-hidden bg-cover bg-center px-0 pt-8 pb-8 transition-all duration-700 lg:min-h-screen lg:px-[clamp(16px,3vw,40px)] lg:pt-[clamp(28px,3vw,42px)] lg:pb-[clamp(36px,4vw,52px)]"
-      style={{
-        backgroundImage: `linear-gradient(180deg, rgba(14, 17, 22, 0.25) 0%, rgba(10, 12, 16, 0.42) 100%), url("${centerSector.img}")`,
-      }}
+      data-pibi-sectors=""
+      className="pibi-sectors-host"
+      aria-label="High-Growth Sectors"
+      aria-roledescription="carousel"
     >
-      <h2 className="mb-6 px-4 text-center text-[22px] font-semibold leading-tight tracking-[-0.025em] text-white drop-shadow-[0_2px_16px_rgba(0,0,0,0.65)] sm:text-[clamp(28px,3.2vw,42px)] sm:font-medium lg:mb-[clamp(22px,2.8vw,34px)]">
-        High-Growth Sectors
-      </h2>
+      <div ref={sectionRef} className="section">
+        <div className="photos" aria-hidden="true">
+          {SECTORS.map((sector, i) => {
+            const [sheet, half] = SCENES[i];
+            const d =
+              cyclic(i - active + Math.floor(TOTAL / 2)) - Math.floor(TOTAL / 2);
+            const isRoom = sheet === 5;
+            const photoStyle = isRoom
+              ? undefined
+              : {
+                  "--crop": half ? "-75%" : "-25%",
+                  "--point": sheet === 4 ? "50%" : "70%",
+                };
 
-      <div className="flex w-full max-w-[1220px] items-center justify-center gap-[clamp(12px,1.8vw,24px)]">
-        <button
-          type="button"
-          aria-label="Previous Sector"
-          onClick={() => {
-            rotate("prev");
-            resetTimer();
+            return (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                key={sector.name}
+                src={ART[sheet]}
+                alt=""
+                draggable={false}
+                className={`${isRoom ? "room " : ""}${d === 0 ? "on" : ""}`.trim()}
+                style={photoStyle}
+              />
+            );
+          })}
+        </div>
+
+        <h2>High-Growth Sectors</h2>
+
+        <div
+          className="carousel"
+          onKeyDown={(e) => {
+            if (e.altKey || e.metaKey || e.ctrlKey) return;
+            const arrow =
+              e.key === "ArrowLeft" ? -1 : e.key === "ArrowRight" ? 1 : 0;
+            if (!arrow) return;
+            e.preventDefault();
+            const inCard = Boolean(e.target.closest(".card"));
+            const nextIndex = cyclic(active + arrow);
+            select(nextIndex);
+            if (inCard) {
+              moreBtnRefs.current[nextIndex]?.focus({ preventScroll: true });
+            }
           }}
-          className="hidden lg:inline-flex h-[46px] w-[46px] shrink-0 cursor-pointer items-center justify-center rounded-full border border-white/35 bg-white/12 text-white backdrop-blur-md transition-all duration-200 hover:scale-105 hover:border-white/75 hover:bg-white/25 active:scale-95"
         >
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            className="h-5 w-5"
+          <button
+            type="button"
+            className="arrow back"
+            aria-label="Previous sector"
+            onClick={() => select(active - 1)}
           >
-            <line x1="19" y1="12" x2="5" y2="12" />
-            <polyline points="12 19 5 12 12 5" />
-          </svg>
-        </button>
+            <SectorIcon name="move" />
+          </button>
 
-        <div className="flex w-full min-w-0 items-stretch justify-center gap-3.5 overflow-hidden lg:grid lg:max-w-[1060px] lg:flex-1 lg:grid-cols-3 lg:gap-[clamp(16px,2vw,24px)] lg:overflow-visible">
-          {cards.map(({ sector, featured, href }, idx) => (
-            <article
-              key={`${idx}-${sector.name}`}
-              className={`flex min-h-[430px] w-[68vw] max-w-[265px] shrink-0 flex-col items-start justify-between px-5 py-7 transition-all duration-250 lg:h-[490px] lg:min-h-[490px] lg:w-auto lg:max-w-none lg:shrink lg:px-[clamp(24px,2.5vw,32px)] lg:py-[clamp(28px,3vw,38px)] ${
-                featured
-                  ? "border border-white/20 border-b-[3px] border-b-[#2ec4b6] bg-cover bg-center text-white shadow-[0_24px_54px_rgba(0,0,0,0.42)]"
-                  : "border border-[#101820]/6 bg-[#f6f7f9] text-[#181c20]"
-              }`}
-              style={
-                featured
-                  ? {
-                      backgroundImage: `linear-gradient(180deg, rgba(16, 20, 28, 0.22) 0%, rgba(10, 12, 16, 0.50) 100%), url("${sector.img}")`,
-                    }
-                  : undefined
+          <div
+            className="window"
+            onTouchStart={(e) => {
+              touchRef.current =
+                e.touches.length === 1
+                  ? { x: e.touches[0].clientX, y: e.touches[0].clientY }
+                  : null;
+            }}
+            onTouchEnd={(e) => {
+              const touch = touchRef.current;
+              if (!touch) return;
+              const delta = e.changedTouches[0].clientX - touch.x;
+              const dy = e.changedTouches[0].clientY - touch.y;
+              if (Math.abs(delta) > 40 && Math.abs(delta) > 1.45 * Math.abs(dy)) {
+                select(active + (delta > 0 ? -1 : 1));
               }
-            >
-              <div
-                className={`transition-opacity duration-200 ${
-                  isSwapping ? "opacity-20" : "opacity-100"
-                }`}
-              >
-                <div className="mb-4 flex items-center gap-3 lg:mb-[18px] lg:gap-4">
-                  <span
-                    aria-hidden="true"
-                    className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-[linear-gradient(135deg,#1f6fb2,#2ec4b6)] text-white lg:h-11 lg:w-11"
+              touchRef.current = null;
+            }}
+            onTouchCancel={() => {
+              touchRef.current = null;
+            }}
+          >
+            <div className="track">
+              {SECTORS.map((sector, i) => {
+                const d =
+                  cyclic(i - active + Math.floor(TOTAL / 2)) -
+                  Math.floor(TOTAL / 2);
+                const step = Math.max(-2, Math.min(2, d));
+                const shown = Math.abs(d) <= (isSingle ? 0 : 1);
+                const isSelected = d === 0;
+                const isHighlighted = highlighted === i;
+
+                const cardClasses = [
+                  "card",
+                  !shown ? "outside" : "",
+                  isSelected ? "selected" : "",
+                  isHighlighted ? "highlight" : "",
+                ]
+                  .filter(Boolean)
+                  .join(" ");
+
+                return (
+                  <article
+                    key={sector.name}
+                    className={cardClasses}
+                    aria-label={sector.name}
+                    aria-hidden={!shown}
+                    inert={!shown}
+                    style={{ "--pos": step }}
+                    onPointerMove={(event) => {
+                      if (event.pointerType !== "mouse" || event.buttons || !shown) {
+                        return;
+                      }
+                      if (
+                        lastPointerRef.current &&
+                        event.clientX === lastPointerRef.current.x &&
+                        event.clientY === lastPointerRef.current.y
+                      ) {
+                        return;
+                      }
+                      lastPointerRef.current = {
+                        x: event.clientX,
+                        y: event.clientY,
+                      };
+                      setHighlighted(i);
+                    }}
+                    onPointerDown={(event) => {
+                      if (event.button !== 0) return;
+                      lastPointerRef.current = {
+                        x: event.clientX,
+                        y: event.clientY,
+                      };
+                      setHighlighted(i);
+                    }}
+                    onPointerLeave={() => {
+                      setHighlighted((prev) => (prev === i ? active : prev));
+                    }}
+                    onPointerCancel={() => setHighlighted(active)}
+                    onClick={() => {
+                      if (window.getSelection?.()?.isCollapsed === false) return;
+                      if (i !== active) select(i);
+                    }}
                   >
-                    <SectorIcon iconKey={sector.icon} />
-                  </span>
-                  <h3 className="text-[15px] sm:text-[clamp(16px,1.35vw,19px)] font-semibold leading-tight tracking-[-0.015em]">
-                    {sector.name}
-                  </h3>
-                </div>
-                <div
-                  className={`mb-4 h-[1.5px] w-[30px] lg:mb-5 lg:w-[34px] ${
-                    featured ? "bg-white/40" : "bg-[#101820]/25"
-                  }`}
-                />
-                <p
-                  className={`mb-6 text-[12.5px] sm:text-[clamp(13px,1vw,14.5px)] leading-[1.6] lg:mb-7 lg:leading-[1.65] ${
-                    featured ? "text-white/88" : "text-[#555c63]"
-                  }`}
-                >
-                  {sector.desc}
-                </p>
+                    <div className="label">
+                      <span className="tile">
+                        <SectorIcon name={sector.icon} />
+                      </span>
+                      <h3>{sector.name}</h3>
+                    </div>
+                    <div className="line" />
+                    <p>{sector.description}</p>
+                    <button
+                      ref={(el) => {
+                        moreBtnRefs.current[i] = el;
+                      }}
+                      className="more"
+                      aria-haspopup="dialog"
+                      aria-label={`Read more about ${sector.name}`}
+                      type="button"
+                      onFocus={(e) => {
+                        if (e.currentTarget.matches(":focus-visible")) {
+                          setHighlighted(i);
+                        }
+                      }}
+                      onBlur={() => setHighlighted(active)}
+                      onClick={(ev) => {
+                        ev.stopPropagation();
+                        openDetails(sector, ev.currentTarget);
+                      }}
+                    >
+                      Read More <SectorIcon name="move" />
+                    </button>
+                  </article>
+                );
+              })}
+            </div>
+          </div>
+
+          <button
+            ref={nextBtnRef}
+            type="button"
+            className="arrow forward"
+            aria-label="Next sector"
+            onClick={() => select(active + 1)}
+          >
+            <SectorIcon name="move" />
+          </button>
+        </div>
+
+        <div role="status" className="sr" aria-live="polite" aria-atomic="true">
+          {announcement}
+        </div>
+      </div>
+
+      <dialog
+        ref={dialogRef}
+        aria-labelledby={topicId}
+        onClick={(event) => {
+          if (event.target === dialogRef.current) {
+            dialogRef.current?.close();
+          }
+        }}
+        onClose={handleDialogClose}
+      >
+        {modalSector && (
+          <div className="inner">
+            <div className="top">
+              <div className="tile">
+                <SectorIcon name={modalSector.icon} />
               </div>
-
-              <a
-                href={href}
-                className={`inline-flex items-center gap-2 rounded bg-[linear-gradient(135deg,#1f6fb2,#2ec4b6)] px-4 py-2 sm:px-5 sm:py-2.5 text-[12px] sm:text-[13px] font-medium text-white no-underline transition-all duration-200 hover:-translate-y-px hover:brightness-105 hover:shadow-[0_10px_24px_rgba(31,111,178,0.28)] ${
-                  isSwapping ? "opacity-20" : "opacity-100"
-                }`}
+              <button
+                ref={closeBtnRef}
+                type="button"
+                className="close"
+                aria-label="Close details"
+                onClick={() => dialogRef.current?.close()}
               >
-                Read More ↗
-              </a>
-            </article>
-          ))}
-        </div>
-
-        <button
-          type="button"
-          aria-label="Next Sector"
-          onClick={() => {
-            rotate("next");
-            resetTimer();
-          }}
-          className="hidden lg:inline-flex h-[46px] w-[46px] shrink-0 cursor-pointer items-center justify-center rounded-full border border-white/35 bg-white/12 text-white backdrop-blur-md transition-all duration-200 hover:scale-105 hover:border-white/75 hover:bg-white/25 active:scale-95"
-        >
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            className="h-5 w-5"
-          >
-            <line x1="5" y1="12" x2="19" y2="12" />
-            <polyline points="12 5 19 12 12 19" />
-          </svg>
-        </button>
-      </div>
-
-      {/* Mobile Bottom Controls: Arrow + Dots + Arrow */}
-      <div className="mt-5 flex items-center justify-center gap-4 lg:hidden">
-        <button
-          type="button"
-          aria-label="Previous Sector"
-          onClick={() => {
-            rotate("prev");
-            resetTimer();
-          }}
-          className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-white/25 bg-white/10 text-white/90 backdrop-blur-md transition-all duration-200 hover:bg-white/20 active:scale-95"
-        >
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            className="h-4 w-4"
-          >
-            <line x1="19" y1="12" x2="5" y2="12" />
-            <polyline points="12 19 5 12 12 5" />
-          </svg>
-        </button>
-
-        <div className="flex items-center gap-2" aria-hidden="true">
-          <span className="h-1.5 w-1.5 rounded-full bg-white/30" />
-          <span className="h-1.5 w-5 rounded-full bg-[#2ec4b6]" />
-          <span className="h-1.5 w-1.5 rounded-full bg-white/30" />
-        </div>
-
-        <button
-          type="button"
-          aria-label="Next Sector"
-          onClick={() => {
-            rotate("next");
-            resetTimer();
-          }}
-          className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-white/25 bg-white/10 text-white/90 backdrop-blur-md transition-all duration-200 hover:bg-white/20 active:scale-95"
-        >
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            className="h-4 w-4"
-          >
-            <line x1="5" y1="12" x2="19" y2="12" />
-            <polyline points="12 5 19 12 12 19" />
-          </svg>
-        </button>
-      </div>
+                <SectorIcon name="plus" />
+              </button>
+            </div>
+            <h3 id={topicId}>{modalSector.name}</h3>
+            <dl>
+              {modalSector.focus.map(([area, text]) => (
+                <div key={area}>
+                  <dt>{area}</dt>
+                  <dd>{text}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        )}
+      </dialog>
     </section>
   );
 }
