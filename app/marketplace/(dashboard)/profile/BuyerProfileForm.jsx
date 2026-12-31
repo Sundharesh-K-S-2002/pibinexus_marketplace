@@ -184,11 +184,14 @@ export function BuyerProfileForm({
           aumStatementUrl: mandate.aumStatementUrl || "",
           secRegistrationUrl: mandate.secRegistrationUrl || "",
           companyDescription:
-            (isComp ? u.company?.description : mandate.companyDescription) ||
-            mandate.companyDescription ||
-            "",
+            (isComp
+              ? u.company?.description
+              : u.individualProfile?.bio || mandate.companyDescription) || "",
           foundedYear: mandate.foundedYear || "",
-          headquarters: mandate.headquarters || "",
+          headquarters:
+            (isComp
+              ? u.headquarters
+              : u.individualProfile?.location || mandate.headquarters) || "",
           capitalAvailable: mandate.capitalAvailable ?? mandate.capitalValue ?? "",
           teamSize: mandate.teamSize || "",
           keyPartnersText: (mandate.keyPartners || []).join(", "),

@@ -7,6 +7,7 @@ import {
   companies,
   companyMembers,
   investmentMandates,
+  individualBuyerProfiles,
   buyerInvestorCompanyProfiles,
 } from '../../../../db/schema';
 import { eq, inArray } from 'drizzle-orm';
@@ -95,9 +96,9 @@ export async function GET() {
         websiteUrl: companies.websiteUrl,
         linkedinUrl: companies.linkedinUrl,
         createdAt: users.createdAt,
-        mandateDescription: investmentMandates.companyDescription,
+        individualBio: individualBuyerProfiles.bio,
+        individualLocation: individualBuyerProfiles.location,
         foundedYear: buyerInvestorCompanyProfiles.foundedYear,
-        headquarters: investmentMandates.headquarters,
         capitalAvailable: investmentMandates.capitalAvailable,
         fundingSource: investmentMandates.fundingSource,
         teamSize: buyerInvestorCompanyProfiles.teamSize,
@@ -118,6 +119,7 @@ export async function GET() {
       .leftJoin(companyMembers, eq(users.id, companyMembers.userId))
       .leftJoin(companies, eq(companyMembers.companyId, companies.id))
       .leftJoin(investmentMandates, eq(users.id, investmentMandates.userId))
+      .leftJoin(individualBuyerProfiles, eq(users.id, individualBuyerProfiles.userId))
       .leftJoin(buyerInvestorCompanyProfiles, eq(users.id, buyerInvestorCompanyProfiles.userId))
       .where(inArray(users.role, ['buyer', 'fund_investor']));
 
@@ -130,18 +132,19 @@ export async function GET() {
       const userName = formatFullName(buyer.firstName, buyer.lastName, buyer.email);
       const companyDescription =
         buyer.accountType === 'company'
-          ? buyer.companyDescriptionFromCompany || buyer.mandateDescription || ''
-          : buyer.mandateDescription || '';
-      const location =
-        [buyer.city, buyer.stateRegion, buyer.country].filter(Boolean).join(', ') ||
-        buyer.headquarters ||
-        buyer.targetGeography ||
-        '';
+          ? buyer.companyDescriptionFromCompany || ''
+          : buyer.individualBio || '';
+      const headquarters =
+        buyer.accountType === 'company'
+          ? [buyer.city, buyer.stateRegion, buyer.country].filter(Boolean).join(', ')
+          : buyer.individualLocation || '';
+      const location = headquarters || buyer.targetGeography || '';
       return {
         ...buyer,
         userName,
         name: buyer.companyName || userName,
         companyDescription,
+        headquarters,
         location,
         // Backward-compatible aliases for existing UI components
         capitalValue: buyer.capitalAvailable,

@@ -56,13 +56,12 @@ export const companyMembers = pgTable('company_members', {
 // --- ROLE PROFILES & INVESTMENT MANDATES ---
 
 // Investment Mandate / Matching Criteria for ALL buyers & fund investors (individual & company)
+// Zero-NULL separation: individual bio/location live in `individual_buyer_profiles`;
+// company description/location live in `companies`.
 export const investmentMandates = pgTable('investment_mandates', {
   id: uuid('id').defaultRandom().primaryKey(),
   userId: uuid('user_id').references(() => users.id, { onDelete: 'cascade' }).notNull().unique(),
   buyerRole: text('buyer_role'),
-  // Used for individual buyer/investor bio & location (companies store identity/location on `companies`)
-  companyDescription: text('company_description'),
-  headquarters: text('headquarters'),
   // Core deployable capital fields (common to individual & company)
   capitalAvailable: text('capital_available'),
   fundingSource: text('funding_source'),
@@ -78,6 +77,16 @@ export const investmentMandates = pgTable('investment_mandates', {
   financingMethods: jsonb('financing_methods').default([]).notNull(),
   timelineToCloseDays: integer('timeline_to_close_days'),
   dealBreakers: text('deal_breakers'),
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
+});
+
+// Individual-only buyer & fund_investor details (company accounts have NO row here -> Zero-NULL)
+export const individualBuyerProfiles = pgTable('individual_buyer_profiles', {
+  id: uuid('id').defaultRandom().primaryKey(),
+  userId: uuid('user_id').references(() => users.id, { onDelete: 'cascade' }).notNull().unique(),
+  bio: text('bio'),
+  location: text('location'),
   createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
   updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
 });

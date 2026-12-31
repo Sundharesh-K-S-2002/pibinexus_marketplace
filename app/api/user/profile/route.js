@@ -5,6 +5,7 @@ import {
   companies,
   companyMembers,
   investmentMandates,
+  individualBuyerProfiles,
   buyerInvestorCompanyProfiles,
   sellerProfiles,
 } from '@/db/schema';
@@ -80,6 +81,15 @@ export async function GET() {
       .where(eq(investmentMandates.userId, userId))
       .limit(1);
 
+    const [ibp] =
+      user.accountType === 'individual' && (user.role === 'buyer' || user.role === 'fund_investor')
+        ? await db
+            .select()
+            .from(individualBuyerProfiles)
+            .where(eq(individualBuyerProfiles.userId, userId))
+            .limit(1)
+        : [null];
+
     const [bcp] =
       user.accountType === 'company'
         ? await db
@@ -97,20 +107,18 @@ export async function GET() {
 
     const fullName = formatFullName(user.firstName, user.lastName, user.email);
     const isCompany = user.accountType === 'company';
+    const resolvedDescription = isCompany ? company?.description || '' : ibp?.bio || '';
+    const resolvedHeadquarters = isCompany
+      ? [company?.city, company?.stateRegion, company?.country].filter(Boolean).join(', ')
+      : ibp?.location || '';
 
     const mandatePayload = mandate
       ? {
           buyerRole: mandate.buyerRole || '',
-          companyDescription:
-            (isCompany ? company?.description : mandate.companyDescription) ||
-            mandate.companyDescription ||
-            '',
-          headquarters:
-            (isCompany
-              ? [company?.city, company?.stateRegion, company?.country].filter(Boolean).join(', ')
-              : mandate.headquarters) ||
-            mandate.headquarters ||
-            '',
+          companyDescription: resolvedDescription,
+          headquarters: resolvedHeadquarters,
+          bio: ibp?.bio || '',
+          location: ibp?.location || '',
           capitalAvailable: mandate.capitalAvailable || '',
           fundingSource: mandate.fundingSource || '',
           targetGeography: mandate.targetGeography || '',
@@ -185,13 +193,15 @@ export async function GET() {
             additionalDocumentUrl: sp.additionalDocumentUrl || '',
           }
         : null,
-      companyDescription:
-        (isCompany ? company?.description : mandate?.companyDescription) || '',
+      companyDescription: resolvedDescription,
       foundedYear: bcp?.foundedYear || '',
-      headquarters:
-        (isCompany
-          ? [company?.city, company?.stateRegion, company?.country].filter(Boolean).join(', ')
-          : mandate?.headquarters) || '',
+      headquarters: resolvedHeadquarters,
+      individualProfile: ibp
+        ? {
+            bio: ibp.bio || '',
+            location: ibp.location || '',
+          }
+        : null,
       capitalAvailable: mandate?.capitalAvailable || '',
       targetGeography: mandate?.targetGeography || '',
       teamSize: bcp?.teamSize || '',
@@ -331,9 +341,6 @@ export async function PATCH(req) {
 
     const mandateValues = {
       buyerRole: sanitizeString(body.buyerRole, 80) || (isIndividual ? 'Individual' : 'Company'),
-      // Store bio/location here only for individuals (companies store identity/location on `companies`)
-      companyDescription: isIndividual ? sanitizeString(body.companyDescription, 2000) : null,
-      headquarters: isIndividual ? sanitizeString(body.headquarters, 200) : null,
       capitalAvailable,
       fundingSource: sanitizeString(body.fundingSource, 200),
       targetGeography,
@@ -363,6 +370,31 @@ export async function PATCH(req) {
         .where(eq(investmentMandates.userId, userId));
     } else {
       await db.insert(investmentMandates).values({ userId, ...mandateValues });
+    }
+
+    // Individual-only bio & location -> individual_buyer_profiles (companies have NO row -> Zero-NULL)
+    let individualValues = null;
+    if (isIndividual) {
+      individualValues = {
+        bio: sanitizeString(body.bio ?? body.companyDescription, 2000),
+        location: sanitizeString(body.location ?? body.headquarters, 200),
+        updatedAt: new Date(),
+      };
+
+      const [existingIndividual] = await db
+        .select({ id: individualBuyerProfiles.id })
+        .from(individualBuyerProfiles)
+        .where(eq(individualBuyerProfiles.userId, userId))
+        .limit(1);
+
+      if (existingIndividual) {
+        await db
+          .update(individualBuyerProfiles)
+          .set(individualValues)
+          .where(eq(individualBuyerProfiles.userId, userId));
+      } else {
+        await db.insert(individualBuyerProfiles).values({ userId, ...individualValues });
+      }
     }
 
     // Company accounts: update shared `companies` row + `buyer_investor_company_profiles`
@@ -410,6 +442,7 @@ export async function PATCH(req) {
         data: {
           ...userUpdates,
           ...mandateValues,
+          ...(individualValues || {}),
           ...(companyValues || {}),
           ...(companyProfileValues || {}),
         },
